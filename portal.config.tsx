@@ -1,6 +1,6 @@
 // Flisk Platform: its name, its menu and its screens. The frame around them is the kit (docs/adr/0008).
 import { lazy } from 'react';
-import { CodeBracketIcon, CodeBracketSquareIcon, CommandLineIcon, HomeIcon, QuestionMarkCircleIcon, ScaleIcon, ShieldCheckIcon, Squares2X2Icon } from '@heroicons/react/24/outline';
+import { CodeBracketIcon, CodeBracketSquareIcon, CommandLineIcon, HomeIcon, QuestionMarkCircleIcon, ScaleIcon, DocumentTextIcon, ShieldCheckIcon, Squares2X2Icon } from '@heroicons/react/24/outline';
 import { CodeBracketSquareIcon as CodeSolid, HomeIcon as HomeSolid, ScaleIcon as ScaleSolid, Squares2X2Icon as SquaresSolid } from '@heroicons/react/24/solid';
 import { definePortal } from './kit/config.ts';
 import { ProjectsProvider, useLive } from './src/projects.tsx';
@@ -30,7 +30,8 @@ export default definePortal({
   links: [
     { label: 'Learn', href: 'https://learn.flisk.si/', icon: QuestionMarkCircleIcon },
     { label: 'Source', href: 'https://github.com/flisk-sh/platform', icon: CodeBracketIcon },
-    { label: 'Privacy', href: 'https://github.com/flisk-sh/platform/blob/main/PRIVACY.md', icon: ShieldCheckIcon },
+    { label: 'Privacy', href: '/privacy', icon: ShieldCheckIcon },
+    { label: 'Terms', href: 'https://flisk.si/terms/', icon: DocumentTextIcon },
   ],
   around: ProjectsProvider,
   useLive,

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { FolderIcon } from '@heroicons/react/24/outline';
@@ -29,9 +29,16 @@ test('a file that flisk-sh/gel renews does not change the fingerprint, any other
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('there is no stylesheet and no page of HTML except the empty index.html', () => {
+test('there is no stylesheet and no page of HTML except the empty index.html and the privacy page', () => {
   const files = ['src', 'kit', 'worker', 'public'].flatMap((d) => readdirSync(d, { recursive: true }).map((f) => `${d}/${f}`));
-  expect(files.filter((f) => /\.(css|scss|less|html?)$/.test(f))).toEqual([]);
+  expect(files.filter((f) => /\.(css|scss|less|html?)$/.test(f))).toEqual(['public/privacy/index.html']);
+});
+
+test('the privacy page is one file with no script and no outside stylesheet, and it links the shared terms', () => {
+  const html = readFileSync('public/privacy/index.html', 'utf8');
+  expect(html).not.toMatch(/<script|<link[^>]+stylesheet|@import/i);
+  expect(html).toContain('<a href="https://flisk.si/terms/">Terms</a>');
+  expect(html).toContain('<footer>');
 });
 
 test('every menu item leads to a screen, and no address is used twice', () => {
