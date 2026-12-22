@@ -16,7 +16,7 @@ You can check a site without signing in. Sign in with GitHub to save it as a pro
 
 ## What it does not do yet
 
-- It does not deploy or make keys for you. It opens the service with your project filled in. [ADR 0004](docs/adr/0004-links-now-signed-calls-later.md) says what has to happen first.
+- It deploys with Ship, but it does not make API keys for you. For those it opens the service. [ADR 0006](docs/adr/0006-deploy-from-the-console.md) says what it may do in your name.
 - Analytics is invite only, and Traces takes reports from Flisk's own apps only. The console says so.
 
 ## Use the SDK

@@ -20,7 +20,7 @@ function SiteFacts({ site, repo, result, busy }) {
   );
 }
 
-function Row({ s }) {
+function Row({ s, onOpen }) {
   const { wire } = s;
   const [variant, word] = SAY[wire.state];
   return (
@@ -28,20 +28,22 @@ function Row({ s }) {
       <img src={s.icon} alt="" width="32" height="32" />
       <div className="wire-words">
         <div className="wire-name"><Text weight="semibold">{s.name}</Text><Text type="supporting" color="secondary">{s.product}</Text></div>
-        <Text type="supporting" color="secondary" maxLines={2}>{wire.text}</Text>
+        <div aria-live={s.id === 'ship' ? 'polite' : undefined}><Text type="supporting" color="secondary" maxLines={2}>{wire.text}</Text></div>
       </div>
       <div className="wire-end">
-        {wire.state === 'wait' ? <Spinner size="sm" label={`Checking ${s.name}`} />
+        {wire.state === 'wait' ? <Spinner size="sm" aria-label={`${s.name}: ${wire.text}`} />
           : wire.score !== undefined ? <Badge variant={variant} label={`${Math.round(wire.score)} of 100`} />
-            : wire.state === 'ready' ? null : <Badge variant={variant} label={word} />}
-        {wire.action && <Button size="sm" variant={wire.state === 'ready' && s.id === 'ship' ? 'primary' : 'secondary'} label={wire.action.label} aria-label={`${wire.action.label}: ${s.product}`} href={wire.action.href} target="_blank" rel="noopener" />}
+            : wire.state === 'ready' ? null : <Badge variant={wire.word ? 'error' : variant} label={wire.word ?? word} />}
+        {wire.page && <Button size="sm" label={wire.page.label} aria-label={`${wire.page.label}: ${s.product}`} href={wire.page.href} target="_blank" rel="noopener" />}
+        {wire.action && <Button size="sm" variant={s.id === 'ship' && wire.state === 'ready' ? 'primary' : 'secondary'} label={wire.action.label} aria-label={`${wire.action.label}: ${s.product}`}
+          {...(wire.action.opens ? { onClick: () => onOpen(wire.action.opens) } : { href: wire.action.href, target: '_blank', rel: 'noopener' })} />}
       </div>
     </li>
   );
 }
 
-export function Wires({ site = '', repo = '', results = {}, busy = false, level = 2 }) {
-  const wires = readWires({ site, repo, results, busy });
+export function Wires({ site = '', repo = '', results = {}, busy = false, level = 2, ship, onOpen }) {
+  const wires = readWires({ site, repo, results, busy, ship });
   const H = wires.length * ROW;
   const on = countOn(wires);
   return (
@@ -61,7 +63,7 @@ export function Wires({ site = '', repo = '', results = {}, busy = false, level 
           return <g key={s.id} className={`is-${s.wire.state}`}><path d={d} />{s.wire.state === 'on' && <path className="pulse" d={d} pathLength="100" />}</g>;
         })}
       </svg>
-      <ul className="wire-list">{wires.map((s) => <Row key={s.id} s={s} />)}</ul>
+      <ul className="wire-list">{wires.map((s) => <Row key={s.id} s={s} onOpen={onOpen} />)}</ul>
     </section>
   );
 }

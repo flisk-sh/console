@@ -2,6 +2,7 @@
 import { runChecks } from './check.js';
 import { parseRepo, parseSite } from './hosts.js';
 import { COOKIE, makeSession, readCookie, readSession, SESSION_SECONDS, setCookie, STATE_COOKIE } from './session.js';
+import { canCallShip, ShipError, shipClient } from './ship.js';
 import { verifyToken } from './token.js';
 
 export { Account } from './projects.js';
@@ -86,6 +87,30 @@ async function projects(req, env, user, id, deps) {
   return pass(await account.fetch('https://account/', { method: 'POST', body: JSON.stringify(project) }));
 }
 
+// An action in another service needs a sign-in from the last 24 hours: a GitHub name can change owner, and an old session must not
+// act for the new one (flisk-sh/connectors ADR 0132).
+const FRESH_MS = 24 * 3600_000;
+
+async function ship(req, env, user, url, deps) {
+  const reading = req.method === 'GET';
+  const what = url.pathname.slice('/api/ship'.length);
+  const now = deps.now ?? Date.now();
+  if (!canCallShip(env)) return fail(503, 'Deploying from here is not set up yet. Open Ship to deploy.');
+  const client = shipClient(env, user.login, now);
+  try {
+    if (reading && what.startsWith('/deployments/')) return json(await client.deployment(what.slice('/deployments/'.length)));
+    if (!(reading && what === '') && !(req.method === 'POST' && (what === '/deploy' || what === '/stop'))) return fail(405, 'Method not allowed.');
+    const repo = parseRepo(reading ? url.searchParams.get('repo') : (await req.json().catch(() => null))?.repo);
+    if (!repo) return fail(400, 'Write the repository as owner/name.');
+    if (reading) return json({ app: await client.find(repo) });
+    if (now - user.since > FRESH_MS) return json({ error: 'Sign in again first. For your safety, this needs a sign-in from the last 24 hours.', needs: 'signin' }, 401);
+    return what === '/deploy' ? json(await client.deploy(repo), 202) : json(await client.stop(repo));
+  } catch (e) {
+    if (e instanceof ShipError) return json({ error: e.message, needs: e.needs }, e.status);
+    throw e;
+  }
+}
+
 export async function handle(req, env, ctx, deps = {}) {
   const url = new URL(req.url);
   const path = url.pathname;
@@ -115,7 +140,7 @@ export async function handle(req, env, ctx, deps = {}) {
   if (path === '/auth/logout' && req.method === 'POST') return json({ ok: true }, 200, { 'set-cookie': setCookie(COOKIE, '', 0) });
   if (path === '/api/check' && reading) return check(req, env, ctx, url, deps);
 
-  if (path === '/api/me' || path === '/api/projects' || path.startsWith('/api/projects/')) {
+  if (path === '/api/me' || path === '/api/projects' || path.startsWith('/api/projects/') || path === '/api/ship' || path.startsWith('/api/ship/')) {
     const user = await readSession(env.SESSION_SECRET, req, deps.now);
     if (path === '/api/me' && reading) return json({ login: user?.login ?? null });
     if (!user) return fail(401, 'Sign in first.');
@@ -124,6 +149,7 @@ export async function handle(req, env, ctx, deps = {}) {
       await env.ACCOUNTS.get(env.ACCOUNTS.idFromName(`github:${user.id}`)).fetch('https://account/', { method: 'DELETE' });
       return json({ ok: true }, 200, { 'set-cookie': setCookie(COOKIE, '', 0) });
     }
+    if (path.startsWith('/api/ship')) return ship(req, env, user, url, deps);
     return projects(req, env, user, path.slice('/api/projects/'.length), deps);
   }
   return fail(404, 'Not found.');

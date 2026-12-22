@@ -20,7 +20,9 @@ import catalog from './data/catalog.json';
 import compare from './data/compare.json';
 import { go } from './router.js';
 import { samples } from './samples.js';
+import { ShipDialog } from './ShipDialog.jsx';
 import { useCheck } from './useCheck.js';
+import { useShip } from './useShip.js';
 import { Wires } from './Wires.jsx';
 
 /** What a person typed: { site, repo } or { error }. `want` is 'site' or 'repo' for a box that takes only one of them. */
@@ -132,6 +134,8 @@ export function Overview({ me, projects, error, onSaved }) {
 
 export function Project({ p, onChanged }) {
   const check = useCheck({ site: p.site, repo: p.repo });
+  const ship = useShip(p.repo);
+  const [deploying, setDeploying] = useState(false);
   const [tab, setTab] = useState('wires');
   const [problem, setProblem] = useState('');
   const [sure, setSure] = useState(false);
@@ -154,7 +158,8 @@ export function Project({ p, onChanged }) {
       {(problem || check.error) && <Banner status="error" title={problem || check.error} />}
       {!(p.site && p.repo) && <Field label={p.site ? 'Add its GitHub repository' : 'Add its website'} description={p.site ? 'Turns on deploy, README and pull request checks' : 'Turns on analytics, AI and link checks'} placeholder={p.site ? 'owner/repo' : 'example.com'} button="Add" want={p.site ? 'repo' : 'site'} onTarget={addOther} />}
       <TabList value={tab} onChange={setTab} hasDivider><Tab value="wires" label="Connections" /><Tab value="code" label="Code for this project" /></TabList>
-      {tab === 'wires' ? <Wires site={p.site} repo={p.repo} {...check} /> : <Samples site={p.site} repo={p.repo} />}
+      {tab === 'wires' ? <Wires site={p.site} repo={p.repo} {...check} ship={ship} onOpen={() => setDeploying(true)} /> : <Samples site={p.site} repo={p.repo} />}
+      {ship && <ShipDialog repo={p.repo} app={ship.app} isOpen={deploying} setOpen={setDeploying} onDone={ship.again} />}
     </VStack>
   );
 }

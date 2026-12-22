@@ -1,5 +1,6 @@
 // The wires of the console: every service a site can connect to, and what the live check says about each.
-// To add a service, add an entry. `read(ctx)` is pure: { site, repo, results, busy } in, one wire out.
+// To add a service, add an entry. `read(ctx)` is pure: { site, repo, results, busy, ship } in, one wire out.
+//   action: a link { label, href }, or { label, opens } for a dialog of the console. page: a second link.
 //   state: 'on' (seen by the check) · 'todo' (checked, something to fix or install) · 'ready' (open, nothing to see)
 //          'closed' (not open to everyone) · 'unknown' (could not be checked) · 'wait' (being checked)
 const plain = (state, text, action) => ({ state, text, action });
@@ -13,11 +14,28 @@ function scored(result, busy, { good, page, noun }) {
   return { ...plain(result.score >= good ? 'on' : 'todo', result.score >= good && !fixes ? noun : fixes || noun, page), score: result.score };
 }
 
+const SHIP_STEPS = ['Starting a computer', 'Getting the code', 'Building', 'Going online'];
+// `ship` is what Ship says about this repository for the signed-in person. Without it (signed out, not a saved project) or when
+// Ship cannot be asked, the button opens Ship itself, so a person is never stuck here.
+function shipWire(repo, ship) {
+  const link = open('Deploy', `https://ship.flisk.si/?repo=${encodeURIComponent(repo)}`);
+  const ask = (label) => ({ label, opens: 'ship' });
+  if (!ship) return plain('ready', 'Its computer sleeps 30 minutes after a deploy and wakes on a visit', link);
+  if (ship.loading) return plain('wait', 'Asking Ship');
+  if (ship.error) return plain('unknown', ship.error, link);
+  const { app } = ship;
+  if (app?.status === 'queued' || app?.status === 'running') return plain('wait', `${SHIP_STEPS[app.step ?? 0]}…`);
+  if (app?.status === 'failed') return { ...plain('todo', app.reason || 'Ship has the log', ask('Try again')), word: 'Failed' };
+  if (app?.status === 'live' || app?.sleeping) return { ...plain('on', app.sleeping ? `Asleep, wakes on a visit: ${app.domain}` : app.domain, ask('Manage')), page: open('Open', `https://${app.domain}`) };
+  if (app?.status === 'stopped') return plain('ready', 'Stopped. Deploy to put it online again', ask('Deploy'));
+  return plain('ready', 'Not online yet', ask('Deploy'));
+}
+
 export const SERVICES = [
   {
     id: 'ship', name: 'Deploy', product: 'Ship', icon: '/marks/ship.svg', group: 'Run',
     about: 'Puts your repository online from its address',
-    read: ({ repo }) => (repo ? plain('ready', 'Its computer sleeps 30 minutes after a deploy and wakes on a visit', open('Deploy', `https://ship.flisk.si/?repo=${encodeURIComponent(repo)}`)) : NEED_REPO),
+    read: ({ repo, ship }) => (repo ? shipWire(repo, ship) : NEED_REPO),
   },
   {
     id: 'inference', name: 'AI', product: 'Inference', icon: '/icons/flisk-inference.svg', group: 'Run',

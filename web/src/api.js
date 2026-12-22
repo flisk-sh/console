@@ -7,7 +7,7 @@ async function call(path, init) {
     throw new Error('No connection. Check your network and try again.');
   }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(body.error || `The server answered ${res.status}.`), { status: res.status });
+  if (!res.ok) throw Object.assign(new Error(body.error || `The server answered ${res.status}.`), { status: res.status, needs: body.needs });
   return body;
 }
 export const getMe = () => call('/api/me');
@@ -16,6 +16,11 @@ export const addProject = (p) => call('/api/projects', { method: 'POST', headers
 export const removeProject = (id) => call(`/api/projects/${id}`, { method: 'DELETE' });
 export const signOut = () => call('/auth/logout', { method: 'POST' });
 export const deleteMyData = () => call('/api/me', { method: 'DELETE' });
+const post = (path, body) => call(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+export const shipApp = (repo) => call(`/api/ship?${new URLSearchParams({ repo })}`);
+export const shipDeployment = (id) => call(`/api/ship/deployments/${id}`);
+export const shipDeploy = (repo) => post('/api/ship/deploy', { repo });
+export const shipStop = (repo) => post('/api/ship/stop', { repo });
 export const signInUrl = (next = location.pathname + location.search) => `/auth/start?next=${encodeURIComponent(next)}`;
 
 /** Splits a stream of JSON lines. Returns the objects so far and the unfinished rest. */

@@ -12,7 +12,9 @@ You sign in at login.flisk.si with GitHub. We get your GitHub name and number. W
 
 We store your projects: a name, a website address, a repository name and the date you added it. They are stored under your GitHub number, and only you can read them.
 
-**Delete my data** in the account menu removes all of it at once.
+When you open a project, we ask Ship whether its repository is online, in your name. When you press Deploy or Stop, we tell Ship to do it. Ship keeps its own record of your apps. We keep no copy.
+
+**Delete my data** in the account menu removes all of it at once. It does not stop or delete apps on Ship.
 
 ## In your browser
 

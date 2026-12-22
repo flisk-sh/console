@@ -1,6 +1,6 @@
 # 0004. One-click actions: links now, signed calls later
 
-Status: Accepted (2026-12-22)
+Status: Accepted (2026-12-22). Step 2 is done for Ship: [0006](0006-deploy-from-the-console.md).
 
 ## In short
 
