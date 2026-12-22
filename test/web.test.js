@@ -5,6 +5,7 @@ import { summary } from '../src/Connections.tsx';
 import { readTarget } from '../src/target.ts';
 import { shipPage, takeLines } from '../src/api.ts';
 import catalog from '../src/data/catalog.json';
+import notWires from '../src/data/not-wires.json';
 import compare from '../src/data/compare.json';
 import { samples } from '../src/samples.ts';
 import { countOn, readWires, SERVICES } from '../src/services.ts';
@@ -33,6 +34,23 @@ test('a wire says what the check saw', () => {
 test('a link to Ship names the account used here, only when there is one', () => {
   expect(shipPage('o/r', 'ana')).toBe('https://ship.flisk.si/?repo=o%2Fr#account=ana');
   expect(shipPage('o/r')).toBe('https://ship.flisk.si/?repo=o%2Fr');
+});
+test('every Flisk product is a wire, or says why not (docs/adr/0007)', () => {
+  const wired = SERVICES.map((s) => s.host);
+  const hosts = new Set(catalog.flatMap((g) => g.items).map((i) => new URL(i.url).host).filter((h) => h.endsWith('.flisk.si')));
+  expect([...hosts].filter((h) => !wired.includes(h) && !notWires[h])).toEqual([]);
+  expect(wired.filter((h) => notWires[h])).toEqual([]);
+});
+test('the four newer checks say what they saw', () => {
+  const w = wires({ site: 'shop.a.com', repo: 'o/r', results: {
+    mail: { state: 'ok', none: true, domain: 'shop.a.com' }, pins: { state: 'ok', score: 60, fixes: ['pin 2 of 5 actions'] },
+    versions: { state: 'ok', score: 100, fixes: [] }, stars: { state: 'ok', found: true, stars: 1234 },
+  } });
+  expect(w.mail).toMatchObject({ state: 'ready', text: 'No email on shop.a.com' });
+  expect(w.pins).toMatchObject({ state: 'todo', score: 60, text: 'Fix first: pin 2 of 5 actions' });
+  expect(w.versions).toMatchObject({ state: 'on', text: 'Every version is still supported' });
+  expect(w.stars).toMatchObject({ state: 'on', text: '1,234 stars on Ranker' });
+  expect(wires({ repo: 'o/r', results: { stars: { state: 'ok', found: false } } }).stars).toMatchObject({ state: 'ready', action: { label: 'Add it' } });
 });
 test('a site that is down does not say anything about its analytics', () => {
   expect(wires({ site: 'a.com', results: { site: { state: 'bad' } } }).analytics.state).toBe('unknown');

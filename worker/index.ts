@@ -10,7 +10,7 @@ export { Account } from './projects.js';
 interface Service { fetch(req: Request): Promise<Response> }
 export interface Env extends PortalEnv {
   ACCOUNTS: { idFromName(name: string): unknown; get(id: unknown): { fetch(url: string, init?: RequestInit): Promise<Response> } };
-  CITABLE: Service; LINK_PREVIEW: Service; README: Service; SHIP?: Service;
+  CITABLE: Service; LINK_PREVIEW: Service; README: Service; MAIL: Service; PINS: Service; VERSIONS: Service; RANKER: Service; SHIP?: Service;
   CHECK_LIMIT?: { limit(of: { key: string }): Promise<{ success: boolean }> };
 }
 

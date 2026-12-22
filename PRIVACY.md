@@ -4,7 +4,7 @@ What platform.flisk.si keeps, and who it talks to. A person can check a site wit
 
 ## When you check a site
 
-The address you type goes to our server, which opens that page, and to three other Flisk services: Citable, Link Preview and README Score. The result is kept for 5 minutes, so the next person who checks the same site gets it faster. We count checks for each network address for one minute, to stop abuse.
+The address you type goes to our server, which opens that page, and to other Flisk services: Citable, Link Preview and Email Domain Score for a website, and README Score, Actions Pin Check, Still Supported and Ranker for a repository. The result is kept for 5 minutes, so the next person who checks the same site gets it faster. We count checks for each network address for one minute, to stop abuse.
 
 ## When you sign in
 

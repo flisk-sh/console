@@ -41,6 +41,22 @@ service = "link-preview"
 binding = "README"
 service = "readme-score"
 
+[[services]]
+binding = "MAIL"
+service = "mail-score"
+
+[[services]]
+binding = "PINS"
+service = "pin-check"
+
+[[services]]
+binding = "VERSIONS"
+service = "eol-check"
+
+[[services]]
+binding = "RANKER"
+service = "flisk-ranker"
+
 # Deploys, for the signed-in person. The key FS1_KEY_<time> is set by flisk-sh/secrets, never by hand.
 [[services]]
 binding = "SHIP"

@@ -1,4 +1,4 @@
-// What `bun run dev` gives the Worker instead of the live bindings. The three check services are the real public ones.
+// What `bun run dev` gives the Worker instead of the live bindings. The check services are the real public ones.
 // Ship is a stand-in: a "deploy" takes about 20 seconds and starts nothing. A repository named "broken" fails to build.
 // Projects are kept in memory, in the real class over SQLite. The key is made for this run.
 import { Account } from '../worker/projects.js';
@@ -48,5 +48,5 @@ const SHIP = {
 
 export async function devEnv() {
   const caller = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']) as CryptoKeyPair;
-  return { ACCOUNTS, SHIP, CITABLE: live, LINK_PREVIEW: live, README: live, FS1_KEY_202612220000: b64u(await crypto.subtle.exportKey('pkcs8', caller.privateKey) as ArrayBuffer) };
+  return { ACCOUNTS, SHIP, CITABLE: live, LINK_PREVIEW: live, README: live, MAIL: live, PINS: live, VERSIONS: live, RANKER: live, FS1_KEY_202612220000: b64u(await crypto.subtle.exportKey('pkcs8', caller.privateKey) as ArrayBuffer) };
 }

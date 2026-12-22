@@ -1,0 +1,15 @@
+// Drawn for 0007-the-missing-services.md. Redraw: dot -Tsvg docs/adr/0007-before.dot -o docs/adr/0007-before.svg
+digraph before {
+  rankdir=LR; nodesep=0.35; ranksep=1.4; bgcolor="white"; pad=0.2; fontname="Helvetica"; fontsize=17; labelloc=t;
+  label=<<b>Before: 10 services on a project page</b><br/><font point-size="13">red = can answer, but not connected</font><br/> >;
+  node [fontname="Helvetica", fontsize=15, shape=box, style="rounded,filled", fillcolor="white", color="#4a74c9", margin="0.16,0.1"];
+  edge [color="#7a7f87"];
+  project [label=<<b>Your project</b><br/><font point-size="12">a website, a repository</font>>];
+  page [label=<<b>platform.flisk.si</b>>, fillcolor="#1f2a44", fontcolor="white", color="#1f2a44"];
+  run [label=<<b>Run</b><br/><font point-size="12">Ship, Inference, Fleet, Connectors</font>>];
+  watch [label=<<b>Watch</b><br/><font point-size="12">Analytics, Traces</font>>];
+  check [label=<<b>Check</b><br/><font point-size="12">Citable, Link Preview, README Score, GEL</font>>];
+  missing [label=<<b>Not here</b><br/><font point-size="12">email, pinned actions, supported versions, stars</font>>, fillcolor="#fbe3e3", color="#c0392b"];
+  project -> page; page -> run; page -> watch; page -> check;
+  page -> missing [style=dashed, color="#c0392b", arrowhead=tee];
+}

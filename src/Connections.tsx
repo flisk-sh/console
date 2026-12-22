@@ -30,7 +30,9 @@ function Act({ action, s, isMain, onOpen }: { action: Action; s: Connected; isMa
 
 export function Connections({ onOpen, ...known }: Known & { onOpen?: () => void }) {
   const isPhone = useMediaQuery('(max-width: 767px)');
-  const wires = readWires(known);
+  const seen = readWires(known);
+  // What needs fixing comes first in its group (docs/adr/0007), once the check is done, so no line moves while a person reads.
+  const wires = known.busy ? seen : [...seen.filter((s) => s.wire.state === 'todo'), ...seen.filter((s) => s.wire.state !== 'todo')];
   return (
     <VStack gap={8}>
       {GROUPS.map(([group, about]) => (

@@ -10,7 +10,7 @@ interface Deployment { id: string; status: string; step?: number; reason?: strin
 export interface Result {
   check: string; state?: string; message?: string; at?: number;
   ms?: number; host?: string | null; analytics?: { found: boolean; domain?: string | null };
-  score?: number; fixes?: string[]; found?: boolean;
+  score?: number; fixes?: string[]; found?: boolean; none?: boolean; domain?: string; stars?: number;
 }
 export type Results = Record<string, Result>;
 
