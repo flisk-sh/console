@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { toCatalog, toCompare } from '../scripts/sync-content.mjs';
+import { accountMenu } from '../web/src/account-menu.js';
 import { shipPage, takeLines } from '../web/src/api.js';
 import catalog from '../web/src/data/catalog.json';
 import compare from '../web/src/data/compare.json';
@@ -65,4 +66,14 @@ test('every link to this repository uses the name in package.json', async () => 
     const links = [...(await text(path)).matchAll(/github\.com\/(flisk-sh\/[\w.-]+)/g)].map((m) => m[1]);
     expect({ path, links: [...new Set(links)] }).toEqual({ path, links: [repo] });
   }
+});
+test('every row of the account menu has an icon, and Delete my data only asks', () => {
+  const pressed = [];
+  const on = Object.fromEntries(['setScheme', 'openAccount', 'switchAccount', 'signOut', 'askDelete'].map((k) => [k, () => pressed.push(k)]));
+  const rows = accountMenu({ me: 'ana', scheme: 'dark', ...on }).flatMap((s) => s.items);
+  for (const r of rows) expect([r.label, !!r.icon]).toEqual([r.label, true]);
+  expect(rows.map((r) => r.label)).toEqual(['Same as my computer', 'Light', 'Dark (now)', 'Flisk Account', 'Switch account', 'Sign out', 'Delete my data…']);
+  rows.at(-1).onClick();
+  expect(pressed).toEqual(['askDelete']);
+  expect(accountMenu({ me: null, scheme: 'light', ...on })).toHaveLength(1); // signed out: only the look
 });

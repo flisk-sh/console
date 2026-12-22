@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { AppShell } from '@astryxdesign/core/AppShell';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { Banner } from '@astryxdesign/core/Banner';
@@ -12,6 +13,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { createStaticSource } from '@astryxdesign/core/Typeahead';
 import { CodeBracketIcon, FolderIcon, HomeIcon, MagnifyingGlassIcon, ScaleIcon, Squares2X2Icon } from '@heroicons/react/24/outline';
+import { accountMenu } from './account-menu.js';
 import { deleteMyData, getMe, listProjects, signInUrl, signOut, SWITCHED, switchUrl } from './api.js';
 import catalog from './data/catalog.json';
 import { Check, Compare, Connect, NotFound, Overview, Project, Services, Start } from './pages.jsx';
@@ -19,27 +21,26 @@ import { go, useRoute } from './router.js';
 
 const NAV = [['/', 'Home', HomeIcon], ['/services', 'Services', Squares2X2Icon], ['/connect', 'SDK and API', CodeBracketIcon], ['/compare', 'Compare clouds', ScaleIcon]];
 const TITLES = { '/services': 'Services', '/connect': 'SDK and API', '/compare': 'Compare clouds', '/check': 'Site check' };
-const SCHEMES = [['system', 'Same as my computer'], ['light', 'Light'], ['dark', 'Dark']];
 const openTab = (url) => window.open(url, '_blank', 'noopener');
 
 function Account({ me, scheme, setScheme }) {
   const [sure, setSure] = useState(false);
   const leave = async (how) => { try { await how(); } catch (e) { if (e.needs === 'reload') return; throw e; } location.assign('/'); };
-  const look = SCHEMES.map(([id, label]) => ({ label: `${label}${scheme === id ? ' (now)' : ''}`, onClick: () => setScheme(id) }));
   return (
     <VStack gap={2}>
       {!me && <Button variant="primary" label="Sign in with GitHub" href={signInUrl()} width="100%" />}
       <DropdownMenu
         button={{ label: me || 'Appearance', variant: 'ghost', width: '100%', icon: me ? <Avatar src={`https://github.com/${me}.png?size=48`} name={me} size="xsm" tooltip={false} /> : undefined }}
-        items={[
-          { type: 'section', title: 'Appearance', items: look },
-          ...(me ? [{ type: 'section', title: 'Account', items: [
-            { label: 'Flisk Account', onClick: () => openTab('https://account.flisk.si/') },
-            { label: 'Switch account', onClick: () => location.assign(switchUrl) },
-            { label: 'Sign out', onClick: () => leave(signOut) },
-            sure ? { label: 'Yes, delete all my projects', onClick: () => leave(deleteMyData) } : { label: 'Delete my data…', onClick: () => setSure(true) },
-          ] }] : []),
-        ]} />
+        items={accountMenu({
+          me, scheme, setScheme,
+          openAccount: () => openTab('https://account.flisk.si/'),
+          switchAccount: () => location.assign(switchUrl),
+          signOut: () => leave(signOut),
+          askDelete: () => setSure(true),
+        })} />
+      <AlertDialog isOpen={sure} onOpenChange={setSure} title="Delete your data here?"
+        description="This removes all your projects from Flisk Platform and signs you out. It cannot be undone. Your apps on Ship and your connections stay."
+        cancelLabel="Keep it" actionLabel="Delete all" onAction={async () => { await leave(deleteMyData); setSure(false); }} />
     </VStack>
   );
 }
