@@ -26,9 +26,9 @@
     "status": "active"
    },
    {
-    "name": "Platform",
-    "url": "https://platform.flisk.si",
-    "icon": "platform",
+    "name": "Console",
+    "url": "https://console.flisk.si",
+    "icon": "console",
     "text": "Connect your website to deploy, AI, analytics and checks from one console.",
     "status": "active"
    },
