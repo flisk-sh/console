@@ -1,0 +1,42 @@
+// Calls to this site's own API. An error always carries words a person can read.
+async function call(path, init) {
+  let res;
+  try {
+    res = await fetch(path, init);
+  } catch {
+    throw new Error('No connection. Check your network and try again.');
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(body.error || `The server answered ${res.status}.`), { status: res.status });
+  return body;
+}
+export const getMe = () => call('/api/me');
+export const listProjects = () => call('/api/projects').then((b) => b.projects);
+export const addProject = (p) => call('/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p) }).then((b) => b.project);
+export const removeProject = (id) => call(`/api/projects/${id}`, { method: 'DELETE' });
+export const signOut = () => call('/auth/logout', { method: 'POST' });
+export const deleteMyData = () => call('/api/me', { method: 'DELETE' });
+export const signInUrl = (next = location.pathname + location.search) => `/auth/start?next=${encodeURIComponent(next)}`;
+
+/** Splits a stream of JSON lines. Returns the objects so far and the unfinished rest. */
+export function takeLines(buffer) {
+  const parts = buffer.split('\n');
+  const rest = parts.pop();
+  return { items: parts.filter(Boolean).map((l) => JSON.parse(l)), rest };
+}
+
+/** The live check. onResult gets each check as it arrives. */
+export async function runCheck({ site, repo }, onResult, signal) {
+  const q = new URLSearchParams({ ...(site && { site }), ...(repo && { repo }) });
+  const res = await fetch(`/api/check?${q}`, { signal });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `The check answered ${res.status}.`);
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const { items, rest } = takeLines(buffer + value);
+    buffer = rest;
+    items.forEach(onResult);
+  }
+}

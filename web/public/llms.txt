@@ -1,0 +1,22 @@
+# Flisk Platform
+
+> One console for every Flisk service. Type a website or a GitHub repository and see what is connected: deploy, AI, analytics and checks. Free. A check needs no sign-in; saving a project needs a Flisk Account (GitHub).
+
+## API
+
+- GET https://platform.flisk.si/api/check?site=example.com&repo=owner/name: the live check. One JSON object per line, each with `check` (site, citable, preview, readme, gel) and `state` (ok, bad, unknown). 20 checks a minute. Results are kept for 5 minutes.
+
+## SDK
+
+- https://platform.flisk.si/sdk.js: one ES module with no dependencies. `createFlisk({ inferenceKey, fleetKey })` gives `ai.ask`, `ai.chat`, `pods.start`, `pods.run`, `pods.stop`, `check.citable`, `check.linkPreview`, `check.readme` and `track`. Keep keys on a server.
+
+## Not open yet
+
+- Traces takes reports from Flisk's own apps only.
+- Analytics is invite only.
+- The console opens the service's own page to deploy or make a key. It does not do this for you yet.
+
+## Links
+
+- Source and decisions: https://github.com/flisk-sh/console
+- All Flisk products: https://flisk.si

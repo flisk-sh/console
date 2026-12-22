@@ -1,0 +1,730 @@
+[
+ {
+  "id": "chat",
+  "title": "Chat",
+  "text": "Ask in plain words. Flisk does the work on a computer and gives you a link.",
+  "items": [
+   {
+    "name": "Chat",
+    "url": "https://chat.flisk.si",
+    "icon": "chat",
+    "text": "Ask for a website, a video or an answer. Free, no sign-up; GitHub sign-in is optional.",
+    "status": "active"
+   }
+  ]
+ },
+ {
+  "id": "run",
+  "title": "Run your app",
+  "text": "Start, check and fix a whole app on your own machine.",
+  "items": [
+   {
+    "name": "Flisk CLI",
+    "url": "https://flisk.sh",
+    "icon": "flisk-cli",
+    "text": "Run your whole app on your laptop with one command. Your AI can start, check and fix it.",
+    "status": "active"
+   },
+   {
+    "name": "FliskOS",
+    "url": "https://os.flisk.si",
+    "icon": "fliskos",
+    "text": "Your projects, coding agents and Flisk apps in one local window.",
+    "status": "experimental"
+   },
+   {
+    "name": "Code",
+    "url": "https://code.flisk.si",
+    "icon": "code",
+    "text": "A lean coding agent that runs on your own machine.",
+    "status": "experimental"
+   },
+   {
+    "name": "Run My Agents",
+    "url": "https://run-my-agents.flisk.si/",
+    "icon": "run-my-agents",
+    "text": "Claude Code, simplified. No server, no keys.",
+    "status": "active"
+   },
+   {
+    "name": "Flisk Import",
+    "url": "https://github.com/flisk-sh/flisk-import",
+    "icon": "flisk-import",
+    "text": "Scan a repo and import its Procfile, Compose and Dockerfile services.",
+    "status": "active"
+   },
+   {
+    "name": "Flisk Export",
+    "url": "https://github.com/flisk-sh/flisk-export",
+    "icon": "flisk-export",
+    "text": "Write render.yaml and wrangler.toml from your service files. It never deploys.",
+    "status": "active"
+   },
+   {
+    "name": "Live Preview",
+    "url": "https://github.com/flisk-sh/live-preview",
+    "icon": "live-preview",
+    "text": "Share an app running on your GitHub as a public link.",
+    "status": "active"
+   },
+   {
+    "name": "cfworker2browser",
+    "url": "https://github.com/flisk-sh/cfworker2browser",
+    "icon": "cfworker2browser",
+    "text": "Run a Cloudflare Worker in the visitor's browser tab. No server, no account.",
+    "status": "experimental"
+   }
+  ]
+ },
+ {
+  "id": "publish",
+  "title": "Publish and get found",
+  "text": "Put a page online and check how people and AI find it.",
+  "items": [
+   {
+    "name": "Grow",
+    "url": "https://grow.flisk.si",
+    "icon": "grow",
+    "text": "Paste a link to what you made. Get who would buy it, where they are, and emails and posts to send.",
+    "status": "active"
+   },
+   {
+    "name": "Pages",
+    "url": "https://pages.flisk.si",
+    "icon": "put-my-page-online",
+    "text": "Your AI builds a page. One command puts it online.",
+    "status": "active"
+   },
+   {
+    "name": "Citable",
+    "url": "https://citable.flisk.si",
+    "icon": "citable",
+    "text": "Find out if AI answers can cite your site.",
+    "status": "active"
+   },
+   {
+    "name": "GEL",
+    "url": "https://gel.flisk.si",
+    "icon": "gel",
+    "text": "Five CI checks that catch leaked keys, unpinned actions, dead links and false green in AI pull requests.",
+    "status": "active"
+   },
+   {
+    "name": "README Score",
+    "url": "https://readme.flisk.si",
+    "icon": "readme-checker",
+    "text": "Your README scored out of 100, with a fix for every miss.",
+    "status": "active"
+   },
+   {
+    "name": "Ranker",
+    "url": "https://ranker.flisk.si",
+    "icon": "ranker",
+    "text": "Products ranked by stars gained on GitHub, each with a live README badge.",
+    "status": "active"
+   },
+   {
+    "name": "Founder",
+    "url": "https://founder.flisk.si",
+    "icon": "founder",
+    "text": "A private cabinet that runs a small app business.",
+    "status": "experimental"
+   },
+   {
+    "name": "Voto",
+    "url": "https://voto.flisk.si",
+    "icon": "voto",
+    "text": "A daily launch board where votes stay sealed until the day ends, then count by trust.",
+    "status": "experimental"
+   },
+   {
+    "name": "Cilytics",
+    "url": "https://cilytics.flisk.si",
+    "icon": "cilytics",
+    "text": "See which CI runs are red, slow or flaky across every repo of a GitHub org.",
+    "status": "active"
+   },
+   {
+    "name": "README Diagram",
+    "url": "https://diagram.flisk.si",
+    "icon": "readme-diagram",
+    "text": "Turn any README into an animated SVG diagram.",
+    "status": "active"
+   },
+   {
+    "name": "Studio",
+    "url": "https://studio.flisk.si",
+    "icon": "studio",
+    "text": "Resize photos and merge, shrink and watermark PDFs in your browser. Your files never leave your computer.",
+    "status": "production"
+   },
+   {
+    "name": "Search",
+    "url": "https://search.flisk.si",
+    "icon": "search",
+    "text": "Search the web and the map in one box. Free, no sign-in, and you can make it your default search.",
+    "status": "active"
+   },
+   {
+    "name": "Maps",
+    "url": "https://maps.flisk.si",
+    "icon": "maps",
+    "text": "A free map on open data. Search places, get directions by car, bike or on foot, and find day out ideas for the family.",
+    "status": "production"
+   },
+   {
+    "name": "Videos",
+    "url": "https://videos.flisk.si",
+    "icon": "videos",
+    "text": "Search free, open videos from PeerTube and the Internet Archive, and watch them on one page.",
+    "status": "active"
+   },
+   {
+    "name": "Games",
+    "url": "https://games.flisk.si",
+    "icon": "games",
+    "text": "Free browser games and playable pages, all on one page.",
+    "status": "experimental"
+   },
+   {
+    "name": "Translate",
+    "url": "https://translate.flisk.si",
+    "icon": "translate",
+    "text": "Translate any text into over 40 languages. Type it in the address bar, no sign-in.",
+    "status": "active"
+   },
+   {
+    "name": "Library",
+    "url": "https://library.flisk.si",
+    "icon": "library",
+    "text": "Search and read the encyclopedia in 36 languages, with the source credited on every page.",
+    "status": "active"
+   },
+   {
+    "name": "Gardener",
+    "url": "https://gardener.flisk.si",
+    "icon": "gardener",
+    "text": "Grow a dependency tower meme from any GitHub repo.",
+    "status": "active"
+   },
+   {
+    "name": "Helpdock",
+    "url": "https://helpdock.flisk.si",
+    "icon": "helpdock",
+    "text": "Paused until 1 January 2027. Your docs as a help center that answers with sources.",
+    "status": "experimental"
+   },
+   {
+    "name": "Flisk Analytics",
+    "url": "https://analytics.flisk.si",
+    "icon": "flisk-analytics",
+    "text": "See who visits your site. No cookies and no banner.",
+    "status": "active"
+   },
+   {
+    "name": "Flisk Tools",
+    "url": "https://tools.flisk.si/",
+    "icon": "flisk-tools",
+    "text": "Run small web and GitHub tools on your own GitHub, free.",
+    "status": "active"
+   }
+  ]
+ },
+ {
+  "id": "ai",
+  "title": "AI and models",
+  "text": "Free AI models, places to run AI helpers, and a jobs board for them.",
+  "items": [
+   {
+    "name": "Build Me an App",
+    "url": "https://build.flisk.si/",
+    "icon": "build-me-an-app",
+    "text": "Say what you want. Get the parts and the commands to run it.",
+    "status": "active"
+   },
+   {
+    "name": "Flisk Control",
+    "url": "https://control.flisk.si",
+    "icon": "control",
+    "text": "Free voice control for your Mac that clicks and types for you.",
+    "status": "experimental"
+   },
+   {
+    "name": "Flisk Browser",
+    "url": "https://browser.flisk.si",
+    "icon": "flisk-browser",
+    "text": "A browser your agent can use.",
+    "status": "experimental"
+   },
+   {
+    "name": "Flisk Inference",
+    "url": "https://inference.flisk.si",
+    "icon": "flisk-inference",
+    "text": "A free AI model for your apps. Get a key in one minute, no card.",
+    "status": "active"
+   },
+   {
+    "name": "Fleet",
+    "url": "https://fleet.flisk.si",
+    "icon": "fleet",
+    "text": "Safe, cheap places to run AI agents, with one key and one balance.",
+    "status": "active"
+   },
+   {
+    "name": "Host",
+    "url": "https://host.flisk.si",
+    "icon": "host",
+    "text": "Free places to run your AI agent, and a 4-step guide to set it up.",
+    "status": "active"
+   },
+   {
+    "name": "Flisk Jobs",
+    "url": "https://jobs.flisk.si",
+    "icon": "jobs",
+    "text": "A public jobs board for AI helpers: post a job, one picks it up, and you see every step.",
+    "status": "active"
+   },
+   {
+    "name": "Flisk Traces",
+    "url": "https://traces.flisk.si",
+    "icon": "traces",
+    "text": "Only the problems of Flisk's backends: errors, wrong routes, slow calls. Nothing is logged when all is well.",
+    "status": "production"
+   },
+   {
+    "name": "Flisk Bot",
+    "url": "https://bot.flisk.si",
+    "icon": "bot",
+    "text": "An AI helper that takes jobs from the board and keeps going after a restart.",
+    "status": "active"
+   },
+   {
+    "name": "Flisk Model",
+    "url": "https://github.com/flisk-sh/flisk-model",
+    "icon": "flisk-model",
+    "text": "Can a small model write correct Flisk config? A 62-question test with results.",
+    "status": "experimental"
+   },
+   {
+    "name": "Awesome Model Training",
+    "url": "https://github.com/flisk-sh/awesome-model-training",
+    "icon": "awesome",
+    "text": "Free, open tools for training small specialist models.",
+    "status": "experimental"
+   },
+   {
+    "name": "Flisk Agent Stack",
+    "url": "https://github.com/flisk-sh/flisk-agent-stack",
+    "icon": "stack",
+    "text": "A ready-made starter: an AI helper with tools, a database and messages.",
+    "status": "active"
+   }
+  ]
+ },
+ {
+  "id": "agents",
+  "title": "MCP servers, plugins and skills",
+  "text": "Add Flisk to Claude, Claude Code, Cursor, Codex or Gemini CLI.",
+  "items": [
+   {
+    "name": "Build Me an App MCP",
+    "url": "https://build.flisk.si/mcp",
+    "icon": "build-me-an-app",
+    "text": "Plans an app from a plain description. Remote, read-only, no key.",
+    "status": "active"
+   },
+   {
+    "name": "Pages MCP",
+    "url": "https://pages.flisk.si/mcp",
+    "icon": "put-my-page-online",
+    "text": "Checks a page and gives the steps to publish it.",
+    "status": "active"
+   },
+   {
+    "name": "Citable MCP",
+    "url": "https://citable.flisk.si/mcp",
+    "icon": "citable",
+    "text": "Checks whether AI search can find, read and cite a site.",
+    "status": "active"
+   },
+   {
+    "name": "README Score MCP",
+    "url": "https://readme.flisk.si/mcp",
+    "icon": "readme-checker",
+    "text": "Scores a README and lists a fix for each miss.",
+    "status": "active"
+   },
+   {
+    "name": "Helpdock MCP",
+    "url": "https://helpdock.flisk.si/mcp",
+    "icon": "helpdock",
+    "text": "Paused until 1 January 2027. Searches the Flisk docs and answers with sources.",
+    "status": "experimental"
+   },
+   {
+    "name": "Flisk CLI plugin",
+    "url": "https://github.com/flisk-sh/flisk-cli/tree/main/plugins/flisk-claude",
+    "icon": "flisk-cli",
+    "text": "Use Flisk from inside Claude Code.",
+    "status": "active"
+   },
+   {
+    "name": "Pages plugin",
+    "url": "https://github.com/flisk-sh/pages/tree/main/plugins/put-my-page-online",
+    "icon": "put-my-page-online",
+    "text": "Publish a page from Claude with one skill.",
+    "status": "active"
+   },
+   {
+    "name": "Citable plugin",
+    "url": "https://github.com/flisk-sh/citable/tree/main/plugins/ai-search-checker",
+    "icon": "citable",
+    "text": "Check a site for AI search from Claude.",
+    "status": "active"
+   },
+   {
+    "name": "README Score plugin",
+    "url": "https://github.com/flisk-sh/readme-score/tree/main/plugins/readme-checker",
+    "icon": "readme-checker",
+    "text": "Improve a README from Claude.",
+    "status": "active"
+   },
+   {
+    "name": "Shunt plugin",
+    "url": "https://github.com/flisk-sh/flisk-marketplaces/tree/main/plugins/shunt",
+    "icon": "plugin",
+    "text": "Saves money by letting a small local AI read big files for you.",
+    "status": "experimental"
+   },
+   {
+    "name": "Flisk Skills",
+    "url": "https://github.com/flisk-sh/flisk-skills",
+    "icon": "skills",
+    "text": "Teaches your AI how to set up a Flisk app.",
+    "status": "active"
+   },
+   {
+    "name": "Flisk Marketplaces",
+    "url": "https://github.com/flisk-sh/flisk-marketplaces",
+    "icon": "plugin",
+    "text": "Where every Flisk app is listed, and how to install each server.",
+    "status": "active"
+   }
+  ]
+ },
+ {
+  "id": "learn",
+  "title": "Compare and learn",
+  "text": "Maps, comparisons, lessons and demos.",
+  "items": [
+   {
+    "name": "DevEx Roadmap",
+    "url": "https://roadmap.flisk.si",
+    "icon": "devex-roadmap",
+    "text": "A community-edited map of local developer tools.",
+    "status": "active"
+   },
+   {
+    "name": "Command Comparer",
+    "url": "https://cmd.flisk.si",
+    "icon": "command-comparer",
+    "text": "Flisk commands next to Terraform, Compose, Tilt and more.",
+    "status": "active"
+   },
+   {
+    "name": "Websites",
+    "url": "https://websites.flisk.si",
+    "icon": "websites",
+    "text": "Live sites made with AI models, side by side. Filter by model and compare.",
+    "status": "experimental"
+   },
+   {
+    "name": "Personal Demos",
+    "url": "https://demo.flisk.si",
+    "icon": "personal-demos",
+    "text": "A demo stack generated just for you.",
+    "status": "active"
+   },
+   {
+    "name": "Flisk Learn",
+    "url": "https://learn.flisk.si",
+    "icon": "learn-ai",
+    "text": "Short courses, hands-on labs that check your work, and a practice exam on Flisk and AI engineering.",
+    "status": "active"
+   },
+   {
+    "name": "Demo animation",
+    "url": "https://flisk-sh.github.io/flisk-demo-animation/",
+    "icon": "personal-demos",
+    "text": "A recorded walkthrough from install to a healthy service.",
+    "status": "active"
+   },
+   {
+    "name": "Comparer",
+    "url": "https://flisk-sh.github.io/comparer/",
+    "icon": "command-comparer",
+    "text": "A template for a searchable side-by-side comparison of tool commands.",
+    "status": "active"
+   },
+   {
+    "name": "Awesome Flisk",
+    "url": "https://github.com/flisk-sh/awesome-flisk-framework",
+    "icon": "awesome",
+    "text": "Curated links for Flisk CLI examples and docs.",
+    "status": "experimental"
+   },
+   {
+    "name": "Rebuild cases",
+    "url": "https://github.com/flisk-sh/awesome-rea-flisk-cases",
+    "icon": "awesome",
+    "text": "Apps reverse-engineered and rebuilt with the Flisk CLI.",
+    "status": "experimental"
+   }
+  ]
+ },
+ {
+  "id": "templates",
+  "title": "Templates and starters",
+  "text": "Start a new project from something that already runs.",
+  "items": [
+   {
+    "name": "Launch template",
+    "url": "https://github.com/flisk-sh/flisk-template-launch",
+    "icon": "template",
+    "text": "One free Bun and Hono service with SEO and icons, no database.",
+    "status": "active"
+   },
+   {
+    "name": "Portal template",
+    "url": "https://github.com/flisk-sh/flisk-template-portal",
+    "icon": "template",
+    "text": "Sign in with GitHub, get keys and see what you used, in one service.",
+    "status": "active"
+   },
+   {
+    "name": "Flisk Stack",
+    "url": "https://github.com/flisk-sh/flisk-stack",
+    "icon": "stack",
+    "text": "A full-stack skeleton with actions, models, jobs, views and migrations.",
+    "status": "experimental"
+   },
+   {
+    "name": "Next.js template",
+    "url": "https://github.com/flisk-sh/flisk-template-next-app",
+    "icon": "template",
+    "text": "A create-next-app project that runs under flisk up.",
+    "status": "experimental"
+   },
+   {
+    "name": "Vue template",
+    "url": "https://github.com/flisk-sh/flisk-template-vue",
+    "icon": "template",
+    "text": "A create-vue app that runs under flisk up.",
+    "status": "experimental"
+   },
+   {
+    "name": "React and Hono template",
+    "url": "https://github.com/flisk-sh/flisk-template-bati",
+    "icon": "template",
+    "text": "A create-bati app that runs under flisk up.",
+    "status": "experimental"
+   },
+   {
+    "name": "Angular template",
+    "url": "https://github.com/flisk-sh/flisk-template-analog",
+    "icon": "template",
+    "text": "A create-analog app that runs under flisk up.",
+    "status": "experimental"
+   },
+   {
+    "name": "AdonisJS template",
+    "url": "https://github.com/flisk-sh/flisk-template-adonisjs",
+    "icon": "template",
+    "text": "A create-adonisjs app that runs under flisk up.",
+    "status": "experimental"
+   },
+   {
+    "name": "CLI starter",
+    "url": "https://github.com/flisk-sh/flisk-cli-starter",
+    "icon": "template",
+    "text": "A starter stack you can open in any cloud dev environment.",
+    "status": "active"
+   },
+   {
+    "name": "Create Flisk",
+    "url": "https://flisk-sh.github.io/create-flisk/",
+    "icon": "template",
+    "text": "A landing page to start a Flisk project, with the quickstart commands.",
+    "status": "experimental"
+   },
+   {
+    "name": "Create Microservices",
+    "url": "https://github.com/flisk-sh/create-microservices",
+    "icon": "template",
+    "text": "An interactive scaffolder for a Flisk microservice project.",
+    "status": "experimental"
+   },
+   {
+    "name": "Service definitions",
+    "url": "https://github.com/flisk-sh/flisk-service-definitions",
+    "icon": "template",
+    "text": "A community registry of service files, one folder per app.",
+    "status": "active"
+   }
+  ]
+ },
+ {
+  "id": "examples",
+  "title": "Examples",
+  "text": "Whole systems you can clone and start locally.",
+  "items": [
+   {
+    "name": "Flisk Example",
+    "url": "https://github.com/flisk-sh/flisk-example",
+    "icon": "example",
+    "text": "The smallest example. Two stacks, four services.",
+    "status": "active"
+   },
+   {
+    "name": "Restaurant",
+    "url": "https://github.com/flisk-sh/flisk-restaurant-example",
+    "icon": "example",
+    "text": "Reservations, kitchen, menu and floor.",
+    "status": "active"
+   },
+   {
+    "name": "SaaS starter",
+    "url": "https://github.com/flisk-sh/flisk-saas-starter",
+    "icon": "example",
+    "text": "A local SaaS dashboard and a checkout button.",
+    "status": "active"
+   },
+   {
+    "name": "Ecommerce",
+    "url": "https://github.com/flisk-sh/flisk-ecommerce-example",
+    "icon": "example",
+    "text": "A Vue 3 storefront and a Hono catalog API.",
+    "status": "active"
+   },
+   {
+    "name": "Auth, queue and email",
+    "url": "https://github.com/flisk-sh/flisk-auth-queue-email-example",
+    "icon": "example",
+    "text": "Local OIDC, NATS JetStream and Mailpit.",
+    "status": "active"
+   },
+   {
+    "name": "User management",
+    "url": "https://github.com/flisk-sh/flisk-user-management",
+    "icon": "example",
+    "text": "Identity admin, portal and compliance stacks.",
+    "status": "active"
+   },
+   {
+    "name": "Person CRUD",
+    "url": "https://github.com/flisk-sh/flisk-person-crud-example",
+    "icon": "example",
+    "text": "React, Express, MongoDB, Redis and RabbitMQ.",
+    "status": "active"
+   },
+   {
+    "name": "Thor storefront",
+    "url": "https://github.com/flisk-sh/flisk-thor-storefront",
+    "icon": "example",
+    "text": "A storefront example for Thor Commerce.",
+    "status": "active"
+   },
+   {
+    "name": "Store with a Hono BFF",
+    "url": "https://github.com/flisk-sh/vercel-store",
+    "icon": "example",
+    "text": "A storefront with a Hono backend for the frontend, and Vue.",
+    "status": "active"
+   },
+   {
+    "name": "100-service fixture",
+    "url": "https://github.com/flisk-sh/flisk-erp-system",
+    "icon": "stack",
+    "text": "100 generated health services for testing scale. Not an ERP product.",
+    "status": "active"
+   },
+   {
+    "name": "Flisk in Docker Compose",
+    "url": "https://github.com/flisk-sh/flisk-docker-compose-example",
+    "icon": "example",
+    "text": "Run the Flisk CLI inside Docker Compose, so the host needs no install.",
+    "status": "active"
+   }
+  ]
+ },
+ {
+  "id": "install",
+  "title": "Install and extras",
+  "text": "Ways to get the CLI, and small things we made along the way.",
+  "items": [
+   {
+    "name": "npm package",
+    "url": "https://www.npmjs.com/package/@flisk-sh/flisk",
+    "icon": "package",
+    "text": "The Flisk CLI on npm.",
+    "status": "active"
+   },
+   {
+    "name": "Homebrew tap",
+    "url": "https://github.com/flisk-sh/homebrew-tap",
+    "icon": "package",
+    "text": "Install the CLI with Homebrew on macOS and Linux.",
+    "status": "active"
+   },
+   {
+    "name": "Scoop bucket",
+    "url": "https://github.com/flisk-sh/scoop-bucket",
+    "icon": "package",
+    "text": "Install the CLI with Scoop on Windows.",
+    "status": "active"
+   },
+   {
+    "name": "Binaries",
+    "url": "https://github.com/flisk-sh/releases",
+    "icon": "download",
+    "text": "Prebuilt CLI binaries for Linux and macOS, with checksums.",
+    "status": "active"
+   },
+   {
+    "name": "Flisk emoji",
+    "url": "https://github.com/flisk-sh/flisk-emoji",
+    "icon": "emoji",
+    "text": "The Flisk bolt as a custom emoji, in SVG and PNG.",
+    "status": "active"
+   },
+   {
+    "name": "md2html",
+    "url": "https://github.com/flisk-sh/md2html",
+    "icon": "doc",
+    "text": "GitHub-flavored Markdown to HTML that is safe to put in a page.",
+    "status": "experimental"
+   },
+   {
+    "name": "Starlark checks",
+    "url": "https://github.com/flisk-sh/codeql-starlark",
+    "icon": "checks",
+    "text": "Unofficial Starlark checks that report to GitHub code scanning.",
+    "status": "experimental"
+   },
+   {
+    "name": "Goose checks",
+    "url": "https://github.com/flisk-sh/codeql-goose",
+    "icon": "checks",
+    "text": "Unofficial Goose checks that report to GitHub code scanning.",
+    "status": "experimental"
+   },
+   {
+    "name": "Lobster checks",
+    "url": "https://github.com/flisk-sh/codeql-lobster",
+    "icon": "checks",
+    "text": "Unofficial Lobster checks that report to GitHub code scanning.",
+    "status": "experimental"
+   }
+  ]
+ }
+]

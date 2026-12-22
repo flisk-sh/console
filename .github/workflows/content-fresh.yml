@@ -1,0 +1,26 @@
+# Fails when the product list, an icon or the cloud comparison changed in the repository that owns it and was not synced here.
+# Fix: bun run sync <flisk.si checkout> <learn checkout>, then open a pull request.
+name: Content is fresh
+
+on:
+  schedule:
+    - cron: "37 5 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { repository: flisk-sh/flisk.si, path: .sources/flisk.si, persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { repository: flisk-sh/learn, path: .sources/learn, persist-credentials: false }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - run: bun scripts/sync-content.mjs .sources/flisk.si .sources/learn
+      - run: git add -A web/src/data web/public/icons && git diff --cached --exit-code --stat

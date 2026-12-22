@@ -1,0 +1,146 @@
+{
+ "checked": "2026-12-22",
+ "vendors": [
+  "AWS",
+  "Google Cloud",
+  "Vercel"
+ ],
+ "rows": [
+  {
+   "id": "platform",
+   "name": "Platform",
+   "use": "See everything in one place",
+   "aws": "Management Console",
+   "google": "Google Cloud console",
+   "vercel": "Vercel dashboard"
+  },
+  {
+   "id": "flisk-cli",
+   "name": "Flisk CLI",
+   "use": "Run the app on your computer",
+   "aws": "SAM local",
+   "google": "Cloud Code",
+   "vercel": "vercel dev"
+  },
+  {
+   "id": "build-me-an-app",
+   "name": "Build Me an App",
+   "use": "Start an app from a sentence",
+   "aws": null,
+   "google": "AI Studio Build",
+   "vercel": "v0"
+  },
+  {
+   "id": "chat",
+   "name": "Chat",
+   "use": "Ask for a result in plain words",
+   "aws": "Amazon Q Developer",
+   "google": "Gemini Cloud Assist",
+   "vercel": "v0"
+  },
+  {
+   "id": "ship",
+   "name": "Ship",
+   "use": "Put a running app online",
+   "aws": "ECS Express Mode",
+   "google": "Cloud Run",
+   "vercel": "Git deployments"
+  },
+  {
+   "id": "pages",
+   "name": "Pages",
+   "use": "Put a page online",
+   "aws": "S3 website",
+   "google": "Firebase Hosting",
+   "vercel": "Vercel Drop"
+  },
+  {
+   "id": "inference",
+   "name": "Inference",
+   "use": "Call a model from code",
+   "aws": "Bedrock",
+   "google": "Gemini Enterprise Agent Platform",
+   "vercel": "AI Gateway"
+  },
+  {
+   "id": "fleet",
+   "name": "Fleet",
+   "use": "Give an agent a Linux computer",
+   "aws": "EC2",
+   "google": "Compute Engine",
+   "vercel": "Vercel Sandbox"
+  },
+  {
+   "id": "jobs",
+   "name": "Jobs",
+   "use": "Hand work to an agent",
+   "aws": "SQS",
+   "google": "Cloud Tasks",
+   "vercel": "Vercel Queues"
+  },
+  {
+   "id": "run-my-agents",
+   "name": "Run My Agents",
+   "use": "Run many coding agents",
+   "aws": null,
+   "google": "Jules",
+   "vercel": "Vercel Agent"
+  },
+  {
+   "id": "analytics",
+   "name": "Analytics",
+   "use": "See who visits your site",
+   "aws": "CloudWatch RUM",
+   "google": "Google Analytics",
+   "vercel": "Web Analytics"
+  },
+  {
+   "id": "traces",
+   "name": "Traces",
+   "use": "See what broke in production",
+   "aws": "X-Ray",
+   "google": "Cloud Trace",
+   "vercel": "Vercel Tracing"
+  },
+  {
+   "id": "gel",
+   "name": "GEL",
+   "use": "Make every change pass the rules",
+   "aws": "Config rules",
+   "google": "Organization Policy",
+   "vercel": "Conformance"
+  },
+  {
+   "id": "login",
+   "name": "Login",
+   "use": "Know who the visitor is",
+   "aws": "Cognito",
+   "google": "Identity Platform",
+   "vercel": "Sign in with Vercel"
+  },
+  {
+   "id": "connectors",
+   "name": "Connectors",
+   "use": "Reach another service for a person",
+   "aws": "AgentCore Gateway",
+   "google": "Agent Identity",
+   "vercel": "Vercel Connect"
+  },
+  {
+   "id": "citable",
+   "name": "Citable",
+   "use": "See if AI answers can cite you",
+   "aws": null,
+   "google": "Search Console",
+   "vercel": null
+  },
+  {
+   "id": "cilytics",
+   "name": "Cilytics",
+   "use": "See red, slow or unreliable builds",
+   "aws": "CodeBuild reports",
+   "google": null,
+   "vercel": null
+  }
+ ]
+}

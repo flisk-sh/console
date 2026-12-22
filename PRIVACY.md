@@ -1,0 +1,25 @@
+# Privacy
+
+What platform.flisk.si keeps, and who it talks to. A person can check a site without signing in.
+
+## When you check a site
+
+The address you type goes to our server, which opens that page, and to three other Flisk services: Citable, Link Preview and README Score. The result is kept for 5 minutes, so the next person who checks the same site gets it faster. We count checks for each network address for one minute, to stop abuse.
+
+## When you sign in
+
+You sign in at login.flisk.si with GitHub. We get your GitHub name and number. We do not get your email, password or a GitHub token.
+
+We store your projects: a name, a website address, a repository name and the date you added it. They are stored under your GitHub number, and only you can read them.
+
+**Delete my data** in the account menu removes all of it at once.
+
+## In your browser
+
+| Name | What it holds |
+| --- | --- |
+| `__Host-flisk_platform` | A cookie that keeps you signed in for 30 days |
+| `__Host-flisk_platform_state` | A cookie that protects the sign-in while it happens, for 10 minutes |
+| `flisk_platform_scheme` | Light, dark or the same as your computer |
+
+Flisk Analytics counts visits to these pages. It sets no cookies. Your picture comes from github.com when you are signed in.
