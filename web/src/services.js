@@ -1,0 +1,85 @@
+// The wires of the console: every service a site can connect to, and what the live check says about each.
+// To add a service, add an entry. `read(ctx)` is pure: { site, repo, results, busy } in, one wire out.
+//   state: 'on' (seen by the check) · 'todo' (checked, something to fix or install) · 'ready' (open, nothing to see)
+//          'closed' (not open to everyone) · 'unknown' (could not be checked) · 'wait' (being checked)
+const plain = (state, text, action) => ({ state, text, action });
+const open = (label, href) => ({ label, href });
+const NEED_REPO = plain('ready', 'Add a repository to use this');
+
+function scored(result, busy, { good, page, noun }) {
+  if (!result) return busy ? plain('wait', 'Checking') : null;
+  if (result.state !== 'ok') return plain('unknown', result.message);
+  const fixes = result.fixes?.length ? `Fix first: ${result.fixes.slice(0, 2).join(', ')}` : '';
+  return { ...plain(result.score >= good ? 'on' : 'todo', result.score >= good && !fixes ? noun : fixes || noun, page), score: result.score };
+}
+
+export const SERVICES = [
+  {
+    id: 'ship', name: 'Deploy', product: 'Ship', icon: '/marks/ship.svg', group: 'Run',
+    about: 'Puts your repository online from its address',
+    read: ({ repo }) => (repo ? plain('ready', 'Its computer sleeps 30 minutes after a deploy and wakes on a visit', open('Deploy', `https://ship.flisk.si/?repo=${encodeURIComponent(repo)}`)) : NEED_REPO),
+  },
+  {
+    id: 'inference', name: 'AI', product: 'Inference', icon: '/icons/flisk-inference.svg', group: 'Run',
+    about: 'A free model for your app, with one key',
+    read: () => plain('ready', 'Free, with a daily limit that everyone shares', open('Get a key', 'https://inference.flisk.si/')),
+  },
+  {
+    id: 'fleet', name: 'Computers for agents', product: 'Fleet', icon: '/icons/fleet.svg', group: 'Run',
+    about: 'Linux machines on provider accounts you own',
+    read: () => plain('ready', 'You pay your own provider. Flisk adds no fee', open('Get a key', 'https://fleet.flisk.si/developers')),
+  },
+  {
+    id: 'connectors', name: 'Connections', product: 'Connectors', icon: '/marks/connectors.svg', group: 'Run',
+    about: 'GitHub, Slack, Notion and others, with your consent',
+    read: () => plain('ready', 'Kept in your Flisk Account', open('Manage', 'https://account.flisk.si/')),
+  },
+  {
+    id: 'analytics', name: 'Analytics', product: 'Flisk Analytics', icon: '/icons/flisk-analytics.svg', group: 'Watch',
+    about: 'Who visits your site, without cookies',
+    read({ site, results, busy }) {
+      const seen = results.site?.analytics;
+      const invite = open('About', 'https://analytics.flisk.si/');
+      if (!site) return plain('closed', 'Invite only for now', invite);
+      if (!results.site) return busy ? plain('wait', 'Looking for the tag') : plain('closed', 'Invite only for now', invite);
+      if (!seen) return plain('unknown', 'The page could not be read');
+      if (!seen.found) return plain('closed', 'No tag in the page. Invite only for now', invite);
+      const other = seen.domain && seen.domain !== site.split('/')[0];
+      return plain('on', other ? `The tag counts for ${seen.domain}` : 'The tag is in your page', open('Open', 'https://analytics.flisk.si/'));
+    },
+  },
+  {
+    id: 'traces', name: 'Errors and slow calls', product: 'Traces', icon: '/icons/traces.svg', group: 'Watch',
+    about: 'What broke in production',
+    read: () => plain('closed', "Open to Flisk's own apps only, for now", open('About', 'https://traces.flisk.si/')),
+  },
+  {
+    id: 'citable', name: 'Found by AI', product: 'Citable', icon: '/icons/citable.svg', group: 'Check',
+    about: 'Can AI answers read and cite your site',
+    read: ({ site, results, busy }) => (site ? scored(results.citable, busy, { good: 80, noun: 'AI answers can cite this site', page: open('Report', `https://citable.flisk.si/${site.split('/')[0]}`) }) : null) ?? plain('ready', 'Add a website to check it'),
+  },
+  {
+    id: 'preview', name: 'Shared links', product: 'Link Preview', icon: '/marks/link-preview.svg', group: 'Check',
+    about: 'How your link looks in Slack, X and others',
+    read: ({ site, results, busy }) => (site ? scored(results.preview, busy, { good: 80, noun: 'Links look right when shared', page: open('Report', 'https://link-preview.flisk.si/') }) : null) ?? plain('ready', 'Add a website to check it'),
+  },
+  {
+    id: 'readme', name: 'README', product: 'README Score', icon: '/icons/readme-checker.svg', group: 'Check',
+    about: 'Is your README clear, with a fix for each miss',
+    read: ({ repo, results, busy }) => (repo ? scored(results.readme, busy, { good: 80, noun: 'A clear README', page: open('Report', `https://readme.flisk.si/${repo}`) }) : null) ?? NEED_REPO,
+  },
+  {
+    id: 'gel', name: 'Pull request guard', product: 'GEL', icon: '/icons/gel.svg', group: 'Check',
+    about: 'Stops leaked keys and dead links before a merge',
+    read({ repo, results, busy }) {
+      if (!repo) return NEED_REPO;
+      const g = results.gel;
+      if (!g) return busy ? plain('wait', 'Looking for the workflow') : plain('ready', 'Not checked yet');
+      if (g.state !== 'ok') return plain('unknown', g.message);
+      return g.found ? plain('on', 'Its workflow is in your repository', open('About', 'https://gel.flisk.si/')) : plain('todo', 'Not in this repository, or the repository is private', open('Install', 'https://gel.flisk.si/'));
+    },
+  },
+];
+
+export const readWires = (ctx) => SERVICES.map((s) => ({ ...s, wire: s.read({ results: {}, ...ctx }) }));
+export const countOn = (wires) => wires.filter((w) => w.wire.state === 'on').length;

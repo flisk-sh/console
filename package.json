@@ -1,0 +1,33 @@
+{
+  "name": "flisk-console",
+  "description": "platform.flisk.si: one console that connects a website to every Flisk service",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/flisk-sh/console.git"
+  },
+  "engines": {
+    "bun": ">=1.4"
+  },
+  "scripts": {
+    "dev": "bun run build && bun scripts/dev.mjs",
+    "build": "vite build web",
+    "test": "bun test test",
+    "sync": "bun scripts/sync-content.mjs"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "0.7.17",
+    "@astryxdesign/theme-neutral": "0.7.17",
+    "@heroicons/react": "2.2.0",
+    "@stylexjs/stylex": "0.19.2",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.3.0",
+    "vite": "8.3.8"
+  },
+  "homepage": "https://platform.flisk.si"
+}

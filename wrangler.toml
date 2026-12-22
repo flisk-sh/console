@@ -1,0 +1,54 @@
+# platform.flisk.si, the Flisk console. The pages in dist/ are static files, which cost no Worker requests; the Worker runs only for the paths in
+# run_worker_first. Deployed by .github/workflows/deploy.yml, which also makes SESSION_SECRET (scripts/worker-secrets.mjs).
+name = "flisk-platform"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["global_fetch_strictly_public"]
+workers_dev = false
+preview_urls = false
+
+[build]
+command = "bun run build"
+
+[assets]
+directory = "dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/auth/*", "/healthz"]
+
+[vars]
+PUBLIC_ORIGIN = "https://platform.flisk.si"
+LOGIN_ORIGIN = "https://login.flisk.si"
+# login.flisk.si's public key (https://login.flisk.si/key). It is not a secret.
+LOGIN_PUBLIC_KEY = "g_3cGlqaMDf4mM4Bgfv8EO6js7yW_bcSW7cOUpSwLc0"
+
+[[durable_objects.bindings]]
+name = "ACCOUNTS"
+class_name = "Account"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Account"]
+
+[[services]]
+binding = "CITABLE"
+service = "citable"
+
+[[services]]
+binding = "LINK_PREVIEW"
+service = "link-preview"
+
+[[services]]
+binding = "README"
+service = "readme-score"
+
+[[ratelimits]]
+name = "CHECK_LIMIT"
+namespace_id = "7401"
+simple = { limit = 20, period = 60 }
+
+[observability]
+enabled = true
+
+[[routes]]
+pattern = "platform.flisk.si"
+custom_domain = true
