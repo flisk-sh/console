@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { toCatalog, toCompare } from '../scripts/sync-content.mjs';
-import { takeLines } from '../web/src/api.js';
+import { shipPage, takeLines } from '../web/src/api.js';
 import catalog from '../web/src/data/catalog.json';
 import compare from '../web/src/data/compare.json';
 import { samples } from '../web/src/samples.js';
@@ -26,6 +26,10 @@ test('a wire says what the check saw', () => {
   expect(w.readme.state).toBe('on');
   expect(w.gel.state).toBe('todo');
   expect(w.ship.action.href).toBe('https://ship.flisk.si/?repo=o%2Fr');
+});
+test('a link to Ship names the account used here, only when there is one', () => {
+  expect(shipPage('o/r', 'ana')).toBe('https://ship.flisk.si/?repo=o%2Fr#account=ana');
+  expect(shipPage('o/r')).toBe('https://ship.flisk.si/?repo=o%2Fr');
 });
 test('a site that is down does not say anything about its analytics', () => {
   expect(wires({ site: 'a.com', results: { site: { state: 'bad' } } }).analytics.state).toBe('unknown');

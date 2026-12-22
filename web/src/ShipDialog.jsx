@@ -6,9 +6,7 @@ import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
-import { shipDeploy, shipStop, signInUrl } from './api.js';
-
-export const shipPage = (repo) => `https://ship.flisk.si/?repo=${encodeURIComponent(repo)}`;
+import { shipDeploy, shipPage, shipStop, signInUrl } from './api.js';
 
 export function ShipDialog({ repo, app, isOpen, setOpen, onDone }) {
   const [problem, setProblem] = useState(null);
