@@ -47,7 +47,7 @@ const caller = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify
 const env = {
   SHIP, FS1_KEY_202612220000: b64u(await crypto.subtle.exportKey('pkcs8', caller.privateKey)),
   PUBLIC_ORIGIN: origin, LOGIN_ORIGIN: `${origin}/dev-login`, LOGIN_PUBLIC_KEY: b64u(await crypto.subtle.exportKey('raw', keys.publicKey)),
-  SESSION_SECRET: crypto.randomUUID(), ACCOUNTS, CITABLE: live, LINK_PREVIEW: live, README: live,
+  SESSION_SECRET: crypto.randomUUID(), ACCOUNTS, CITABLE: live, LINK_PREVIEW: live, README: live, MAIL: live, PINS: live, VERSIONS: live, RANKER: live,
 };
 
 Bun.serve({
