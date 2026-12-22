@@ -18,15 +18,15 @@
     "sync": "bun scripts/sync-content.mjs"
   },
   "dependencies": {
-    "@astryxdesign/core": "0.7.17",
-    "@astryxdesign/theme-neutral": "0.7.17",
+    "@astryxdesign/core": "0.7.29",
+    "@astryxdesign/theme-neutral": "0.7.29",
     "@heroicons/react": "2.2.0",
     "@stylexjs/stylex": "0.19.2",
-    "react": "19.2.0",
-    "react-dom": "19.2.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "6.3.0",
+    "@vitejs/plugin-react": "6.3.1",
     "vite": "8.4.4"
   },
   "homepage": "https://platform.flisk.si"
