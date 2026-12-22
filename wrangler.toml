@@ -1,5 +1,7 @@
-# platform.flisk.si, the Flisk console. The pages in dist/ are static files, which cost no Worker requests; the Worker runs only for the paths in
-# run_worker_first. Deployed by .github/workflows/deploy.yml, which also makes SESSION_SECRET (scripts/worker-secrets.mjs).
+# console.flisk.si, the Flisk Console. The files in dist/ are static. The Worker runs for the API, for sign-in and once for each page a
+# person opens, so that the old address can send them here (docs/adr/0007). Scripts, icons and the SDK cost no Worker requests.
+# Deployed by .github/workflows/deploy.yml, which also makes SESSION_SECRET (scripts/worker-secrets.mjs).
+# The Worker keeps its first name: its keys, projects and callers hang on it.
 name = "flisk-platform"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
@@ -12,11 +14,13 @@ command = "bun run build"
 
 [assets]
 directory = "dist"
+binding = "ASSETS"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*", "/auth/*", "/healthz"]
+run_worker_first = ["/*", "!/assets/*", "!/icons/*", "!/marks/*", "!/sdk.js", "!/icon.svg", "!/og.png"]
 
 [vars]
-PUBLIC_ORIGIN = "https://platform.flisk.si"
+PUBLIC_ORIGIN = "https://console.flisk.si"
+OLD_HOST = "platform.flisk.si"
 LOGIN_ORIGIN = "https://login.flisk.si"
 # login.flisk.si's public key (https://login.flisk.si/key). It is not a secret.
 LOGIN_PUBLIC_KEY = "g_3cGlqaMDf4mM4Bgfv8EO6js7yW_bcSW7cOUpSwLc0"
@@ -54,6 +58,11 @@ simple = { limit = 20, period = 60 }
 [observability]
 enabled = true
 
+[[routes]]
+pattern = "console.flisk.si"
+custom_domain = true
+
+# The first address. It only redirects, and still serves the SDK.
 [[routes]]
 pattern = "platform.flisk.si"
 custom_domain = true

@@ -1,6 +1,6 @@
 # Privacy
 
-What platform.flisk.si keeps, and who it talks to. A person can check a site without signing in.
+What console.flisk.si keeps, and who it talks to. A person can check a site without signing in.
 
 ## When you check a site
 

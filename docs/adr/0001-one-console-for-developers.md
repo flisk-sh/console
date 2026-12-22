@@ -4,7 +4,7 @@ Status: Accepted (2026-12-22)
 
 ## In short
 
-`platform.flisk.si` is one place to connect a website or an app to everything Flisk has: deploy, AI, analytics, checks, agents. The services stay separate. The console holds no copy of them.
+`console.flisk.si` is one place to connect a website or an app to everything Flisk has: deploy, AI, analytics, checks, agents. The services stay separate. The console holds no copy of them.
 
 ## Context
 

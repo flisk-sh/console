@@ -1,6 +1,6 @@
-# Flisk Platform
+# Flisk Console
 
-**Connect your website to everything.** Type a website or a GitHub repository at [platform.flisk.si](https://platform.flisk.si) and see what is connected: deploy, AI, analytics and checks. One console for every Flisk service, free, for developers.
+**Connect your website to everything.** Type a website or a GitHub repository at [console.flisk.si](https://console.flisk.si) and see what is connected: deploy, AI, analytics and checks. One console for every Flisk service, free, for developers.
 
 You can check a site without signing in. Sign in with GitHub to save it as a project.
 
@@ -22,7 +22,7 @@ You can check a site without signing in. Sign in with GitHub to save it as a pro
 ## Use the SDK
 
 ```sh
-curl -O https://platform.flisk.si/sdk.js
+curl -O https://console.flisk.si/sdk.js
 ```
 
 ```js

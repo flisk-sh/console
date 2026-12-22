@@ -1,4 +1,4 @@
-// Flisk SDK, version 1. One file, no dependencies: https://platform.flisk.si/sdk.js
+// Flisk SDK, version 1. One file, no dependencies: https://console.flisk.si/sdk.js
 // It is a thin layer over public Flisk APIs. You can leave it out and call them yourself.
 //
 //   import { createFlisk } from './sdk.js';          // on your server: download the file next to your code
@@ -6,7 +6,7 @@
 //   const answer = await flisk.ai.ask('Write a haiku about deploys');
 //
 //   <script type="module">                            // in a page: events and checks only, no keys
-//     import { createFlisk } from 'https://platform.flisk.si/sdk.js';
+//     import { createFlisk } from 'https://console.flisk.si/sdk.js';
 //     createFlisk().track('signup');
 //   </script>
 

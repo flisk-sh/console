@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /auth/
 
-Sitemap: https://platform.flisk.si/sitemap.xml
+Sitemap: https://console.flisk.si/sitemap.xml

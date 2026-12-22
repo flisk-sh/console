@@ -1,4 +1,4 @@
-# North Star: platform
+# North Star: console
 
 Serves the org North Star: [docs/NORTH_STAR.md](https://github.com/flisk-sh/.github/blob/main/docs/NORTH_STAR.md).
 

@@ -4,7 +4,7 @@ import { parseSite } from './hosts.js';
 
 const MAX_BYTES = 512 * 1024;
 const TIMEOUT_MS = 10_000;
-const AGENT = 'FliskPlatform/1.0 (+https://platform.flisk.si)';
+const AGENT = 'FliskConsole/1.0 (+https://console.flisk.si)';
 
 /** The first MAX_BYTES of a body as text. The rest is never downloaded. */
 export async function readSome(res, max = MAX_BYTES) {

@@ -7,7 +7,7 @@ export function samples({ site, repo }) {
     {
       id: 'ai', name: 'AI', text: 'A free model behind an OpenAI-style API. The daily limit is shared by everyone, so handle a 429.', link: { label: 'Get a key', href: 'https://inference.flisk.si/' },
       code: [
-        { title: 'Download the SDK next to your code', language: 'bash', code: 'curl -O https://platform.flisk.si/sdk.js' },
+        { title: 'Download the SDK next to your code', language: 'bash', code: 'curl -O https://console.flisk.si/sdk.js' },
         { title: 'server.js', language: 'javascript', code: `import { createFlisk } from './sdk.js';\n\nconst flisk = createFlisk({ inferenceKey: process.env.FLISK_API_KEY });\nconsole.log(await flisk.ai.ask('Name three uses for a paperclip'));` },
         { title: 'The same without the SDK', language: 'bash', code: `curl https://inference.flisk.si/v1/chat/completions \\\n  -H "Authorization: Bearer $FLISK_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"model": "flisk-wolf-chat", "messages": [{"role": "user", "content": "Hello"}]}'` },
       ],
@@ -16,7 +16,7 @@ export function samples({ site, repo }) {
       id: 'checks', name: 'Checks', text: 'Score your site and your README, for example after each deploy. No key.',
       code: [
         { title: 'check.js', language: 'javascript', code: `import { createFlisk } from './sdk.js';\n\nconst flisk = createFlisk();\nconst ai = await flisk.check.citable('${url}');\nconst links = await flisk.check.linkPreview('${url}');\nconst readme = await flisk.check.readme('${r}');\nconsole.log({ ai: ai.score, links: links.score, readme: readme.score });` },
-        { title: 'Everything at once, one JSON line for each check', language: 'bash', code: `curl "https://platform.flisk.si/api/check?${site || !repo ? `site=${site || 'example.com'}` : ''}${!site && repo ? '' : '&'}repo=${r}"` },
+        { title: 'Everything at once, one JSON line for each check', language: 'bash', code: `curl "https://console.flisk.si/api/check?${site || !repo ? `site=${site || 'example.com'}` : ''}${!site && repo ? '' : '&'}repo=${r}"` },
       ],
     },
     {
@@ -27,7 +27,7 @@ export function samples({ site, repo }) {
       id: 'analytics', name: 'Analytics', text: 'Visits without cookies. New sites are invite only for now.', link: { label: 'About Analytics', href: 'https://analytics.flisk.si/' },
       code: [
         { title: 'In the <head> of your page', language: 'html', code: `<script defer data-domain="${domain}" src="https://analytics.flisk.si/a.js"></script>` },
-        { title: 'Count an event', language: 'html', code: `<script type="module">\n  import { createFlisk } from 'https://platform.flisk.si/sdk.js';\n  document.querySelector('#buy').addEventListener('click', () => createFlisk().track('buy'));\n</script>` },
+        { title: 'Count an event', language: 'html', code: `<script type="module">\n  import { createFlisk } from 'https://console.flisk.si/sdk.js';\n  document.querySelector('#buy').addEventListener('click', () => createFlisk().track('buy'));\n</script>` },
       ],
     },
     {

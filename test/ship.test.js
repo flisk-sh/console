@@ -5,7 +5,7 @@ import { callersWithKeys, verifyServiceJwt } from '../src/service-jwt.js';
 import { makeSession } from '../src/session.js';
 import { readWires } from '../web/src/services.js';
 
-const ORIGIN = 'https://platform.flisk.si';
+const ORIGIN = 'https://console.flisk.si';
 const NOW = 1_800_000_000_000;
 const DAY = 24 * 3600_000;
 const KID = '202612220900';

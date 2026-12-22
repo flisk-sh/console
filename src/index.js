@@ -1,4 +1,4 @@
-// platform.flisk.si. The pages are static files, so this Worker runs only for /api, /auth and /healthz.
+// console.flisk.si: the API and sign-in. It also hands out the pages, which are static files, and redirects the old address.
 import { runChecks } from './check.js';
 import { parseRepo, parseSite } from './hosts.js';
 import { COOKIE, makeSession, readCookie, readSession, SESSION_SECONDS, setCookie, STATE_COOKIE } from './session.js';
@@ -116,6 +116,9 @@ export async function handle(req, env, ctx, deps = {}) {
   const path = url.pathname;
   const reading = req.method === 'GET' || req.method === 'HEAD';
 
+  // The site was platform.flisk.si on its first day. 308 keeps the method; a page that was open there has to be loaded again.
+  if (env.OLD_HOST && url.hostname === env.OLD_HOST) return new Response(null, { status: 308, headers: { ...HEADERS, 'cache-control': 'public, max-age=3600', location: `${env.PUBLIC_ORIGIN}${path}${url.search}` } });
+
   if (path === '/healthz') return json({ ok: true });
 
   if (path === '/auth/start' && reading) {
@@ -134,8 +137,10 @@ export async function handle(req, env, ctx, deps = {}) {
     return go(to, [clear, setCookie(COOKIE, await makeSession(env.SESSION_SECRET, user, deps.now), SESSION_SECONDS)]);
   }
 
+  if (env.ASSETS && !/^\/(api|auth)(\/|$)/.test(path)) return env.ASSETS.fetch(req);
+
   // Everything that changes something must come from a page of this site.
-  if (!reading && req.headers.get('origin') !== env.PUBLIC_ORIGIN) return fail(403, 'This request did not come from platform.flisk.si.');
+  if (!reading && req.headers.get('origin') !== env.PUBLIC_ORIGIN) return fail(403, 'This request did not come from console.flisk.si.');
 
   if (path === '/auth/logout' && req.method === 'POST') return json({ ok: true }, 200, { 'set-cookie': setCookie(COOKIE, '', 0) });
   if (path === '/api/check' && reading) return check(req, env, ctx, url, deps);

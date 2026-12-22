@@ -1,6 +1,6 @@
 name: Deploy
 
-# platform.flisk.si deploys itself on every push to main. The steps are shared: flisk-sh/.github deploy-worker.yml.
+# console.flisk.si deploys itself on every push to main. The steps are shared: flisk-sh/.github deploy-worker.yml.
 # flisk-sh/secrets makes and replaces CLOUDFLARE_API_TOKEN, and starts this after it stores a new one.
 on:
   push:
@@ -16,9 +16,9 @@ jobs:
   deploy:
     uses: flisk-sh/.github/.github/workflows/deploy-worker.yml@main
     with:
-      url: https://platform.flisk.si
+      url: https://console.flisk.si
       checks: |
-        / 200 Flisk Platform
+        / 200 Flisk Console
         /healthz 200
         /sdk.js 200 createFlisk
       database: false

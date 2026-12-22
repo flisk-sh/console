@@ -7,7 +7,7 @@ import { Account, MAX_PROJECTS } from '../src/projects.js';
 import { makeSession, SESSION_SECONDS } from '../src/session.js';
 import { plan } from '../scripts/worker-secrets.mjs';
 
-const ORIGIN = 'https://platform.flisk.si';
+const ORIGIN = 'https://console.flisk.si';
 const NOW = 1_800_000_000_000;
 const b64u = (b) => Buffer.from(b).toString('base64url');
 let keys, publicKey;
@@ -214,4 +214,22 @@ test('other paths, and the secret plan', async () => {
   expect((await call('/api/nope')).status).toBe(404);
   expect(plan(['SESSION_SECRET'])).toEqual([]);
   expect(plan([], () => 'r')).toEqual([['SESSION_SECRET', 'r']]);
+});
+
+describe('addresses', () => {
+  const env = () => makeEnv({ OLD_HOST: 'platform.flisk.si', ASSETS: { fetch: async (req) => new Response(`file ${new URL(req.url).pathname}`) } });
+  const at = (url, init) => handle(new Request(url, init), env(), ctx, { now: NOW });
+  test('the old address sends every path to the same path on the new one', async () => {
+    for (const path of ['/', '/check?site=a.com&repo=o%2Fr', '/api/me', '//evil.example/x', '/auth/start?next=/']) {
+      const res = await at(`https://platform.flisk.si${path}`);
+      expect(res.status).toBe(308);
+      expect(res.headers.get('location')).toBe(`${ORIGIN}${path}`);
+      expect(new URL(res.headers.get('location')).origin).toBe(ORIGIN);
+    }
+  });
+  test('pages come from the static files, the API never does', async () => {
+    expect(await (await at(`${ORIGIN}/compare`)).text()).toBe('file /compare');
+    expect((await at(`${ORIGIN}/api/none`)).status).toBe(404);
+    expect(await (await at(`${ORIGIN}/healthz`)).json()).toEqual({ ok: true });
+  });
 });

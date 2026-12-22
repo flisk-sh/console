@@ -84,7 +84,7 @@ export function App({ scheme, setScheme }) {
 
   const project = path.startsWith('/p/') ? projects?.find((p) => `/p/${p.id}` === path) : null;
   const title = project?.name ?? TITLES[path];
-  useEffect(() => { document.title = title ? `${title} · Flisk Platform` : 'Flisk Platform: connect your website to everything'; }, [title]);
+  useEffect(() => { document.title = title ? `${title} · Flisk Console` : 'Flisk Console: connect your website to everything'; }, [title]);
   useEffect(() => { document.getElementById('page')?.scrollIntoView(); }, [path]);
 
   const waiting = me === undefined || (me && !projects);
@@ -103,7 +103,7 @@ export function App({ scheme, setScheme }) {
     <>
       <AppShell variant="section" height="fill" contentPadding={0} sideNav={(
         <SideNav
-          header={<SideNavHeading heading="Flisk Platform" headingHref="/" icon={<img src="/icon.svg" alt="" width="28" height="28" />} />}
+          header={<SideNavHeading heading="Flisk Console" headingHref="/" icon={<img src="/icon.svg" alt="" width="28" height="28" />} />}
           topContent={<Button label="Find anything" variant="secondary" width="100%" icon={<MagnifyingGlassIcon width="16" />} onClick={() => setFinding(true)} tooltip="Command or Ctrl + K" />}
           footer={me === undefined ? null : <Account me={me} scheme={scheme} setScheme={setScheme} />}>
           <SideNavSection title="Console" isHeaderHidden>
