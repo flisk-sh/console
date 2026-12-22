@@ -24,7 +24,7 @@ Large clouds solve this with a console. Theirs starts from a list of services. O
 
 - **Join all products into one app.** Rejected: one failure would stop everything, and each product would lose the ability to work alone.
 - **A page of links.** flisk.si is that already. It cannot say what is connected to *your* site.
-- **Reuse `flisk-sh/platform`.** Rejected: it is an older set of packages with other users. This repository is `flisk-sh/console`.
+- **Build on an older private set of packages with the same name.** Rejected: it has other users. It was renamed on 2026-12-22, and this repository, first called `flisk-sh/console`, became `flisk-sh/platform`.
 
 ## Consequences
 

@@ -54,3 +54,11 @@ test('sync reads the two sources', () => {
   expect(toCatalog(yaml)[0].items).toEqual([{ name: 'N', url: 'https://n.si', icon: 'i', text: 'x', status: 'active' }]);
   expect(compare.rows.length).toBeGreaterThan(10);
 });
+test('every link to this repository uses the name in package.json', async () => {
+  const text = (path) => Bun.file(new URL(`../${path}`, import.meta.url)).text();
+  const repo = JSON.parse(await text('package.json')).repository.url.match(/github\.com\/(.+)\.git$/)[1];
+  for (const path of ['web/src/App.jsx', 'web/public/llms.txt', 'web/public/.well-known/security.txt', 'SECURITY.md']) {
+    const links = [...(await text(path)).matchAll(/github\.com\/(flisk-sh\/[\w.-]+)/g)].map((m) => m[1]);
+    expect({ path, links: [...new Set(links)] }).toEqual({ path, links: [repo] });
+  }
+});

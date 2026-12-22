@@ -114,7 +114,7 @@ export function App({ scheme, setScheme }) {
       )}>
         <div className="page" id="page">
           {page()}
-          <footer className="foot"><Link type="supporting" color="secondary" href="https://flisk.si/">All Flisk products</Link><Link type="supporting" color="secondary" href="https://github.com/flisk-sh/console">Source</Link><Link type="supporting" color="secondary" href="https://github.com/flisk-sh/console/blob/main/PRIVACY.md">Privacy</Link></footer>
+          <footer className="foot"><Link type="supporting" color="secondary" href="https://flisk.si/">All Flisk products</Link><Link type="supporting" color="secondary" href="https://github.com/flisk-sh/platform">Source</Link><Link type="supporting" color="secondary" href="https://github.com/flisk-sh/platform/blob/main/PRIVACY.md">Privacy</Link></footer>
         </div>
       </AppShell>
       <Finder isOpen={finding} setOpen={setFinding} projects={projects} />
