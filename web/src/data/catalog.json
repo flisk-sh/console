@@ -33,6 +33,13 @@
     "status": "active"
    },
    {
+    "name": "Ship",
+    "url": "https://ship.flisk.si",
+    "icon": "ship",
+    "text": "Paste a GitHub repository and get a live link.",
+    "status": "active"
+   },
+   {
     "name": "FliskOS",
     "url": "https://os.flisk.si",
     "icon": "fliskos",
@@ -122,6 +129,41 @@
     "icon": "readme-checker",
     "text": "Your README scored out of 100, with a fix for every miss.",
     "status": "active"
+   },
+   {
+    "name": "Link Preview",
+    "url": "https://link-preview.flisk.si",
+    "icon": "checks",
+    "text": "Find out why a shared link looks broken in Slack, X and others.",
+    "status": "production"
+   },
+   {
+    "name": "Email Domain Score",
+    "url": "https://mail-score.flisk.si",
+    "icon": "checks",
+    "text": "Find out if your mail goes to spam, or if someone can send as you.",
+    "status": "production"
+   },
+   {
+    "name": "Actions Pin Check",
+    "url": "https://pin-check.flisk.si",
+    "icon": "checks",
+    "text": "Find out which GitHub Actions in your project can change under you.",
+    "status": "production"
+   },
+   {
+    "name": "Still Supported",
+    "url": "https://eol-check.flisk.si",
+    "icon": "checks",
+    "text": "Find out which versions in your project are past their end of life.",
+    "status": "production"
+   },
+   {
+    "name": "Real Package",
+    "url": "https://real-package.flisk.si",
+    "icon": "package",
+    "text": "Check that an npm or PyPI package is real before you install it.",
+    "status": "production"
    },
    {
     "name": "Ranker",
