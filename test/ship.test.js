@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 import { decodeJwt, decodeProtectedHeader } from 'jose';
-import { handle } from '../src/index.js';
-import { callersWithKeys, verifyServiceJwt } from '../src/service-jwt.js';
-import { makeSession } from '../src/session.js';
-import { readWires } from '../web/src/services.js';
+import { handle } from '../worker/index.ts';
+import { callersWithKeys, verifyServiceJwt } from '../worker/service-jwt.js';
+import { makeSession } from '../kit/server/session.ts';
+import { readWires } from '../src/services.ts';
 
 const ORIGIN = 'https://platform.flisk.si';
 const NOW = 1_800_000_000_000;

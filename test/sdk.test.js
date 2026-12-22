@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { createFlisk, FliskError } from '../web/public/sdk.js';
+import { createFlisk, FliskError } from '../public/sdk.js';
 
 afterEach(() => { delete globalThis.window; delete globalThis.document; });
 function fake(body, status = 200) {

@@ -1,6 +1,6 @@
 # 0001. One platform over the separate Flisk services
 
-Status: Accepted (2026-12-22)
+Status: Accepted (2026-12-22). The picture of wires in it became a list: ADR 0008
 
 ## In short
 

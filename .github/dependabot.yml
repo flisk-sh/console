@@ -4,6 +4,10 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    ignore:
+      # typescript-eslint, which runs the no-HTML rules, does not work with TypeScript 7 yet.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
     # react and react-dom, and the Astryx packages, only work at the same version, so everything moves together.
     groups:
       packages:

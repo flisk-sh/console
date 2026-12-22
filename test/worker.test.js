@@ -1,10 +1,11 @@
 import { Database } from 'bun:sqlite';
 import { beforeAll, describe, expect, test } from 'bun:test';
-import { findTitle, findTracker, hostedOn, readSome } from '../src/check.js';
-import { parseRepo, parseSite } from '../src/hosts.js';
-import { handle, safeNext } from '../src/index.js';
-import { Account, MAX_PROJECTS } from '../src/projects.js';
-import { makeSession, SESSION_SECONDS } from '../src/session.js';
+import { findTitle, findTracker, hostedOn, readSome } from '../worker/check.js';
+import { parseRepo, parseSite } from '../worker/hosts.js';
+import { safeNext } from '../kit/server/portal.ts';
+import { handle } from '../worker/index.ts';
+import { Account, MAX_PROJECTS } from '../worker/projects.js';
+import { makeSession, SESSION_SECONDS } from '../kit/server/session.ts';
 import { plan } from '../scripts/worker-secrets.mjs';
 
 const ORIGIN = 'https://platform.flisk.si';
@@ -230,7 +231,7 @@ describe('/api/projects', () => {
       expect(await res.json()).toEqual({ error: 'You switched to bob in another tab. Reload this page to go on.', needs: 'reload' });
     }
     // A page from before this rule sends no account: it may look, and must reload to change something.
-    const { 'x-flisk-account': _, ...silent } = bob;
+    const silent = { cookie: bob.cookie, origin: bob.origin };
     expect((await call('/api/me', { env, method: 'DELETE', headers: silent })).status).toBe(409);
     expect(await list(env, { login: 'bob', id: 8 })).toHaveLength(1);
   });
@@ -251,7 +252,7 @@ describe('/api/projects', () => {
 
 test('other paths, and the secret plan', async () => {
   expect((await call('/healthz')).status).toBe(200);
-  expect((await call('/api/nope')).status).toBe(404);
+  expect((await call('/api/nope', { headers: await as() })).status).toBe(404);
   expect(plan(['SESSION_SECRET'])).toEqual([]);
   expect(plan([], () => 'r')).toEqual([['SESSION_SECRET', 'r']]);
 });

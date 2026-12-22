@@ -58,7 +58,7 @@ Code, Chat, Browser, Studio, Run My Agents, Brain, Search, Maps, Translate, Libr
 ### So that none is forgotten
 
 1. Missing products are added in `flisk-sh/flisk.si`, which owns the catalog. They arrive here by the sync that exists.
-2. `web/src/data/not-wires.json` holds a name and one reason for each product that is not a wire. A test fails when a hosted product in the catalog is in neither list.
+2. `src/data/not-wires.json` holds a name and one reason for each product that is not a wire. A test fails when a hosted product in the catalog is in neither list.
 
 ## Options
 
