@@ -122,7 +122,9 @@ export async function handle(req, env, ctx, deps = {}) {
     const state = crypto.randomUUID();
     const back = `${env.PUBLIC_ORIGIN}/auth/done?s=${state}`;
     const next = encodeURIComponent(safeNext(url.searchParams.get('next')));
-    return go(`${env.LOGIN_ORIGIN}/start?return=${encodeURIComponent(back)}`, [setCookie(STATE_COOKIE, `${state}.${next}`, 600)]);
+    // Switch account: GitHub's own picker (flisk-sh/connectors ADR 0133). The session changes only when that sign-in is complete.
+    const pick = url.searchParams.get('switch') === '1' ? '&prompt=select_account' : '';
+    return go(`${env.LOGIN_ORIGIN}/start?return=${encodeURIComponent(back)}${pick}`, [setCookie(STATE_COOKIE, `${state}.${next}`, 600)]);
   }
   if (path === '/auth/done' && reading) {
     const clear = setCookie(STATE_COOKIE, '', 0);
@@ -142,8 +144,13 @@ export async function handle(req, env, ctx, deps = {}) {
 
   if (path === '/api/me' || path === '/api/projects' || path.startsWith('/api/projects/') || path === '/api/ship' || path.startsWith('/api/ship/')) {
     const user = await readSession(env.SESSION_SECRET, req, deps.now);
-    if (path === '/api/me' && reading) return json({ login: user?.login ?? null });
+    if (path === '/api/me' && reading) return json({ login: user?.login ?? null, id: user?.id ?? null });
     if (!user) return fail(401, 'Sign in first.');
+    // The page says which account it was opened with. A tab from before a switch must not show or change the new account's things.
+    const opened = req.headers.get('x-flisk-account');
+    if (opened !== String(user.id) && (opened || !reading)) {
+      return json({ error: opened ? `You switched to ${user.login} in another tab. Reload this page to go on.` : 'This page is out of date. Reload it to go on.', needs: 'reload' }, 409);
+    }
     if (path === '/api/me') {
       if (req.method !== 'DELETE') return fail(405, 'Method not allowed.');
       await env.ACCOUNTS.get(env.ACCOUNTS.idFromName(`github:${user.id}`)).fetch('https://account/', { method: 'DELETE' });

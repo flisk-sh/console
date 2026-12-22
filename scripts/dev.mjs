@@ -1,5 +1,5 @@
 // bun run dev: the platform on http://localhost:8787. It runs the real Worker code with the real public check services.
-// Sign-in is a local stand-in for login.flisk.si: it signs you in as "dev" with a key made for this run.
+// Sign-in is a local stand-in for login.flisk.si: it signs you in as "dev" with a key made for this run. Switch account asks which of two.
 // Ship is a stand-in too: a "deploy" there takes about 20 seconds and starts nothing. A repository named "broken" fails to build.
 // Projects are kept in memory. Run `bunx vite build web --watch` beside it to rebuild the pages as you edit.
 import { Database } from 'bun:sqlite';
@@ -55,7 +55,12 @@ Bun.serve({
   async fetch(req) {
     const url = new URL(req.url);
     if (url.pathname === '/dev-login/start') {
-      const payload = b64u(JSON.stringify({ aud: origin, login: 'dev', id: 1, exp: Date.now() / 1000 + 60 }));
+      const second = url.searchParams.get('pick') === '2';
+      if (url.searchParams.get('prompt') === 'select_account' && !url.searchParams.has('pick')) {
+        const to = (n) => `/dev-login/start?${new URLSearchParams({ return: url.searchParams.get('return'), pick: n })}`.replace(/&/g, '&amp;');
+        return new Response(`<!doctype html><title>Pick an account</title><a href="${to(1)}">dev</a> <a href="${to(2)}">dev-two</a>`, { headers: { 'content-type': 'text/html' } });
+      }
+      const payload = b64u(JSON.stringify({ aud: origin, login: second ? 'dev-two' : 'dev', id: second ? 2 : 1, exp: Date.now() / 1000 + 60 }));
       const back = new URL(url.searchParams.get('return'));
       if (back.origin !== origin) return new Response('no', { status: 400 });
       back.searchParams.set('flisk_token', `${payload}.${b64u(await crypto.subtle.sign('Ed25519', keys.privateKey, Buffer.from(payload)))}`);

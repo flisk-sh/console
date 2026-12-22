@@ -4,6 +4,8 @@
 
 You can check a site without signing in. Sign in with GitHub to save it as a project.
 
+With two GitHub accounts, use **Switch account** in the menu at the bottom left. Each account has its own projects, and Deploy runs as the account you are in.
+
 ## What it does
 
 | Part | What you get |

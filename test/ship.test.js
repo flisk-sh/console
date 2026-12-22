@@ -37,7 +37,7 @@ function fakeShip({ projects = [], deploy = () => Response.json({ id: 'd'.repeat
 const app = (over = {}) => ({ id: 'b'.repeat(16), repo: 'Ana/Shop', target: 'fleet', deployId: 'c'.repeat(16), status: 'live', sleeping: false, domain: 'shop-ana.app.flisk.si', shortDomain: null, ...over });
 const makeEnv = (SHIP) => ({ PUBLIC_ORIGIN: ORIGIN, SESSION_SECRET: 'test-only', SHIP, [`FS1_KEY_${KID}`]: priv });
 async function call(path, { env, body, signedIn = NOW, headers = {}, anonymous } = {}) {
-  const cookie = anonymous ? {} : { cookie: `__Host-flisk_platform=${await makeSession('test-only', { login: 'ana', id: 7 }, signedIn)}` };
+  const cookie = anonymous ? {} : { cookie: `__Host-flisk_platform=${await makeSession('test-only', { login: 'ana', id: 7 }, signedIn)}`, 'x-flisk-account': '7' };
   const res = await handle(new Request(ORIGIN + path, { method: body ? 'POST' : 'GET', headers: { ...cookie, origin: ORIGIN, ...headers }, body: body && JSON.stringify(body) }), env, { waitUntil() {} }, { now: NOW });
   return { status: res.status, body: await res.json() };
 }
