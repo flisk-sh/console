@@ -1,6 +1,6 @@
 // Brings in what other repositories own, so nothing is copied by hand (docs/adr/0001-one-console-for-developers.md):
-//   web/src/data/catalog.json, web/public/icons/*.svg   the products and their icons   flisk-sh/flisk.si
-//   web/src/data/compare.json                           names in other clouds          flisk-sh/learn docs/handbook/compare.js
+//   src/data/catalog.json, public/icons/*.svg   the products and their icons   flisk-sh/flisk.si
+//   src/data/compare.json                           names in other clouds          flisk-sh/learn docs/handbook/compare.js
 // Run: bun scripts/sync-content.mjs <flisk.si checkout> <learn checkout>
 // It reads the committed files at HOME_REF and LEARN_REF (default origin/main), never the working tree.
 import { execFileSync } from 'node:child_process';
@@ -22,7 +22,7 @@ if (import.meta.main) {
   const git = (dir, ...args) => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', maxBuffer: 64 << 20 });
   const homeRef = process.env.HOME_REF || 'origin/main';
   const learnRef = process.env.LEARN_REF || 'origin/main';
-  const out = (path) => new URL(`../web/${path}`, import.meta.url);
+  const out = (path) => new URL(`../${path}`, import.meta.url);
   const save = (path, value) => writeFileSync(out(path), `${JSON.stringify(value, null, 1)}\n`);
 
   const catalog = toCatalog(git(home, 'show', `${homeRef}:_data/catalog.yml`));

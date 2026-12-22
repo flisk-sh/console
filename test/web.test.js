@@ -1,15 +1,17 @@
 import { expect, test } from 'bun:test';
 import { toCatalog, toCompare } from '../scripts/sync-content.mjs';
-import { accountMenu } from '../web/src/account-menu.js';
-import { shipPage, takeLines } from '../web/src/api.js';
-import catalog from '../web/src/data/catalog.json';
-import compare from '../web/src/data/compare.json';
-import { samples } from '../web/src/samples.js';
-import { countOn, readWires, SERVICES } from '../web/src/services.js';
-import { createFlisk } from '../web/public/sdk.js';
+import { checkUrl } from '../src/api.ts';
+import { summary } from '../src/Connections.tsx';
+import { readTarget } from '../src/target.ts';
+import { shipPage, takeLines } from '../src/api.ts';
+import catalog from '../src/data/catalog.json';
+import compare from '../src/data/compare.json';
+import { samples } from '../src/samples.ts';
+import { countOn, readWires, SERVICES } from '../src/services.ts';
+import { createFlisk } from '../public/sdk.js';
 
 const wires = (ctx) => Object.fromEntries(readWires(ctx).map((s) => [s.id, s.wire]));
-const file = (path) => Bun.file(new URL(`../web/public${path}`, import.meta.url)).exists();
+const file = (path) => Bun.file(new URL(`../public${path}`, import.meta.url)).exists();
 
 test('nothing is "connected" before a check has seen it', () => {
   for (const ctx of [{}, { site: 'a.com', repo: 'o/r', busy: true }, { site: 'a.com', repo: 'o/r' }]) expect(countOn(readWires(ctx))).toBe(0);
@@ -62,18 +64,24 @@ test('sync reads the two sources', () => {
 test('every link to this repository uses the name in package.json', async () => {
   const text = (path) => Bun.file(new URL(`../${path}`, import.meta.url)).text();
   const repo = JSON.parse(await text('package.json')).repository.url.match(/github\.com\/(.+)\.git$/)[1];
-  for (const path of ['web/src/App.jsx', 'web/public/llms.txt', 'web/public/.well-known/security.txt', 'SECURITY.md']) {
+  for (const path of ['portal.config.tsx', 'public/llms.txt', 'public/.well-known/security.txt', 'SECURITY.md']) {
     const links = [...(await text(path)).matchAll(/github\.com\/(flisk-sh\/[\w.-]+)/g)].map((m) => m[1]);
     expect({ path, links: [...new Set(links)] }).toEqual({ path, links: [repo] });
   }
 });
-test('every row of the account menu has an icon, and Delete my data only asks', () => {
-  const pressed = [];
-  const on = Object.fromEntries(['setScheme', 'openAccount', 'switchAccount', 'signOut', 'askDelete'].map((k) => [k, () => pressed.push(k)]));
-  const rows = accountMenu({ me: 'ana', scheme: 'dark', ...on }).flatMap((s) => s.items);
-  for (const r of rows) expect([r.label, !!r.icon]).toEqual([r.label, true]);
-  expect(rows.map((r) => r.label)).toEqual(['Same as my computer', 'Light', 'Dark (now)', 'Flisk Account', 'Switch account', 'Sign out', 'Delete my data…']);
-  rows.at(-1).onClick();
-  expect(pressed).toEqual(['askDelete']);
-  expect(accountMenu({ me: null, scheme: 'light', ...on })).toHaveLength(1); // signed out: only the look
+test('what a person types becomes a site or a repository', () => {
+  expect(readTarget(' https://Example.com/ ')).toEqual({ site: 'example.com', repo: '' });
+  expect(readTarget('owner/repo')).toEqual({ site: '', repo: 'owner/repo' });
+  expect(readTarget('https://github.com/owner/repo')).toEqual({ site: '', repo: 'owner/repo' });
+  expect(readTarget('example.com', 'repo').error).toContain('owner/repo');
+  expect(readTarget('').error).toContain('example.com');
+  expect(readTarget('localhost').error).toContain('public');
+  expect(checkUrl({ site: 'a.com', repo: 'o/r' })).toBe('/check?site=a.com&repo=o%2Fr');
+});
+test('the line under the title says what is known, and no more', () => {
+  const t = { site: 'a.com', repo: '' };
+  expect(summary({ ...t, results: {}, busy: true })).toBe('Checking…');
+  const results = { site: { check: 'site', state: 'ok', ms: 90, host: 'Vercel', analytics: { found: true } } };
+  expect(summary({ ...t, results })).toBe(`Answered in 90 ms, from Vercel. 1 of ${SERVICES.length} connected.`);
+  expect(summary({ ...t, results: { site: { check: 'site', state: 'bad', message: 'The site could not be reached.' } } })).toStartWith('The site could not be reached. 0 of');
 });

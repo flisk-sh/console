@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "lib": ["ES2023", "DOM", "DOM.Iterable"], "module": "ESNext", "moduleResolution": "bundler",
+    "jsx": "react-jsx", "allowJs": true, "strict": true, "noUncheckedIndexedAccess": true, "noEmit": true, "skipLibCheck": true,
+    "allowImportingTsExtensions": true, "verbatimModuleSyntax": true, "types": ["vite/client", "bun"]
+  },
+  "include": ["src", "kit", "worker", "scripts", "test", "portal.config.tsx", "vite.config.ts"],
+  "exclude": ["kit/lint"]
+}

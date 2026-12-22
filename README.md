@@ -10,10 +10,10 @@ With two GitHub accounts, use **Switch account** in the menu at the bottom left.
 
 | Part | What you get |
 | --- | --- |
-| **Connections** | One wire from your site to each service: connected, to do, ready, or not open yet |
+| **Connections** | One line for each service: connected, to do, ready, or not open yet |
 | **Live check** | Is the site up and how fast, can AI answers cite it, do shared links look right, is the README good, does GEL guard the repository |
 | **Code for this project** | Samples filled in with your own site and repository |
-| **SDK** | [`sdk.js`](web/public/sdk.js): one file, no dependencies, for AI, agent computers, checks and events |
+| **SDK** | [`sdk.js`](public/sdk.js): one file, no dependencies, for AI, agent computers, checks and events |
 | **Compare clouds** | Each Flisk product next to the closest idea in AWS, Google Cloud and Vercel |
 
 ## What it does not do yet
@@ -40,18 +40,22 @@ You need [Bun](https://bun.sh).
 
 ```sh
 bun install
-bun run dev    # http://localhost:8787, with a stand-in for sign-in
-bun run test
+bun run dev    # with a stand-in for sign-in and for Ship
+bun run check  # lint, types, tests and build
 ```
 
 | Folder | What is in it |
 | --- | --- |
-| `src/` | The Cloudflare Worker: sign-in, projects, live checks |
-| `web/` | The pages: React with [Astryx](https://astryx.atmeta.com) |
-| `web/src/services.js` | The list of wires. To add a service, add an entry here |
+| `portal.config.tsx` | The menu, the screens and the links |
+| `src/` | The screens, made of [Astryx](https://astryx.atmeta.com) only. The lint refuses HTML |
+| `src/services.ts` | The list of services. To add one, add an entry here |
+| `worker/` | The Cloudflare Worker: projects, live checks, calls to Ship |
+| `kit/` | The frame, the menu, search and sign-in, the same in every Flisk portal. Never edit it here |
 | `docs/adr/` | Why it is built this way |
 
-The product list, the icons and the comparison belong to other repositories. Do not edit `web/src/data` or `web/public/icons`; run `bun run sync`.
+The product list, the icons and the comparison belong to other repositories. Do not edit `src/data` or `public/icons`; run `bun run sync`.
+
+`kit/` belongs to [flisk-sh/portal-template](https://github.com/flisk-sh/portal-template). Change it there, then run `bun run kit update` here.
 
 A merge to `main` deploys the site.
 

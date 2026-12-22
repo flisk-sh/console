@@ -1,0 +1,62 @@
+// A person's projects, shared by all screens, the menu and search.
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AlertDialog } from '@astryxdesign/core/AlertDialog';
+import { FolderIcon, Squares2X2Icon, TrashIcon } from '@heroicons/react/24/outline';
+import { FolderIcon as FolderSolid } from '@heroicons/react/24/solid';
+import type { Live } from '../kit/config.ts';
+import { go } from '../kit/router.ts';
+import { useSession, wordsOf } from '../kit/session.tsx';
+import { addProject, deleteMyData, listProjects, type Project, type Target } from './api.ts';
+import catalog from './data/catalog.json';
+
+interface Shared {
+  /** null: not read yet. */
+  projects: Project[] | null;
+  error: string;
+  load: () => Promise<void>;
+  /** Saves a project and opens it. */
+  add: (t: Target) => Promise<void>;
+  askDelete: () => void;
+}
+const Projects = createContext<Shared | null>(null);
+
+export function ProjectsProvider({ children }: { children: ReactNode }) {
+  const { who } = useSession();
+  const [projects, setProjects] = useState<Project[] | null>(null);
+  const [error, setError] = useState('');
+  const [isSure, setIsSure] = useState(false);
+  const [problem, setProblem] = useState('');
+  const load = useCallback(async () => {
+    try { setProjects(await listProjects()); setError(''); } catch (e) { setProjects((old) => old ?? []); setError(wordsOf(e)); }
+  }, []);
+  useEffect(() => { if (who) void load(); }, [who, load]);
+  const add = useCallback(async (t: Target) => { const p = await addProject(t); await load(); go(`/p/${p.id}`); }, [load]);
+  const askDelete = useCallback(() => { setProblem(''); setIsSure(true); }, []);
+  const value = useMemo(() => ({ projects, error, load, add, askDelete }), [projects, error, load, add, askDelete]);
+  return (
+    <Projects value={value}>
+      {children}
+      <AlertDialog isOpen={isSure} onOpenChange={setIsSure} title="Delete your data here?" cancelLabel="Keep it" actionLabel="Delete all"
+        description={problem || 'This removes all your projects from Flisk Platform and signs you out. It cannot be undone. Your apps on Ship and your connections stay.'}
+        onAction={async () => { try { await deleteMyData(); location.assign('/'); } catch (e) { setProblem(wordsOf(e)); } }} />
+    </Projects>
+  );
+}
+
+export function useProjects() {
+  const shared = useContext(Projects);
+  if (!shared) throw new Error('useProjects needs ProjectsProvider around it.');
+  return shared;
+}
+
+const services = catalog.flatMap((g) => g.items.map((i) => ({ id: `${g.id}:${i.name}`, label: i.name, group: 'Services', to: i.url, icon: Squares2X2Icon, words: [i.text], about: i.text })));
+
+/** What the kit shows next to the fixed menu: the projects, everything search can find, and "Delete my data". */
+export function useLive(): Live {
+  const { projects, askDelete } = useProjects();
+  return useMemo(() => ({
+    menu: projects?.length ? [{ title: 'Projects', items: projects.map((p) => ({ label: p.name, to: `/p/${p.id}`, icon: FolderIcon, selectedIcon: FolderSolid })) }] : [],
+    find: [...(projects ?? []).map((p) => ({ id: p.id, label: p.name, group: 'Projects', to: `/p/${p.id}`, icon: FolderIcon, words: [p.site, p.repo] })), ...services],
+    account: [{ label: 'Delete my data…', icon: TrashIcon, variant: 'destructive', onClick: askDelete }],
+  }), [projects, askDelete]);
+}

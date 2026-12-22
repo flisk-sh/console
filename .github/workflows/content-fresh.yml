@@ -23,5 +23,5 @@ jobs:
         with: { repository: flisk-sh/learn, path: .sources/learn, persist-credentials: false }
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
       - run: bun scripts/sync-content.mjs .sources/flisk.si .sources/learn
-      - run: git add -A web/src/data web/public/icons && git diff --cached --exit-code --stat
+      - run: git add -A src/data public/icons && git diff --cached --exit-code --stat
       - run: bun scripts/sync-service-jwt.mjs --check

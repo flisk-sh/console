@@ -1,0 +1,56 @@
+import { expect, test } from 'bun:test';
+import { readdirSync } from 'node:fs';
+import { FolderIcon } from '@heroicons/react/24/outline';
+import { definePortal, findScreen, matchPath, menuPaths, type PortalConfig } from '../kit/config.ts';
+import { findables } from '../kit/Finder.tsx';
+import { isOpen } from '../kit/Menu.tsx';
+import portal from '../portal.config.tsx';
+import { fingerprint, stampOf } from '../scripts/kit.ts';
+
+const page = () => null;
+
+test('the kit was not edited by hand', () => {
+  // In the template: run `bun run kit stamp` after a change. In a portal: change the template, then `bun run kit update`.
+  expect(stampOf('kit')).toBe(fingerprint('kit'));
+});
+
+test('there is no stylesheet and no page of HTML except the empty index.html', () => {
+  const files = ['src', 'kit', 'worker', 'public'].flatMap((d) => readdirSync(d, { recursive: true }).map((f) => `${d}/${f}`));
+  expect(files.filter((f) => /\.(css|scss|less|html?)$/.test(f))).toEqual([]);
+});
+
+test('every menu item leads to a screen, and no address is used twice', () => {
+  for (const to of menuPaths(portal.menu)) expect(findScreen(portal.screens, to)?.screen.path).toBe(to);
+  if (portal.create) expect(findScreen(portal.screens, portal.create.to)).not.toBeNull();
+  expect(new Set(portal.screens.map((s) => s.path)).size).toBe(portal.screens.length);
+});
+
+test('a menu item without a screen is refused at the start', () => {
+  const bad: PortalConfig = { ...portal, menu: [{ title: 'x', items: [{ label: 'Lost', to: '/nowhere', icon: FolderIcon }] }], create: undefined };
+  expect(() => definePortal(bad)).toThrow('/nowhere');
+});
+
+test('paths: a parameter matches one part, and a fixed path wins', () => {
+  const screens = [{ path: '/projects/:id', title: 'One', page }, { path: '/projects/new', title: 'New', page }];
+  expect(findScreen(screens, '/projects/new')?.screen.title).toBe('New');
+  expect(findScreen(screens, '/projects/a%20b')?.params).toEqual({ id: 'a b' });
+  expect(matchPath('/projects/:id', '/projects/a/b')).toBeNull();
+  expect(matchPath('/projects/:id', '/projects/%E0%A4%A')).toBeNull();
+  expect(matchPath('/', '/')).toEqual({});
+});
+
+test('the menu lights the section you are in', () => {
+  expect(isOpen('/projects', '/projects/42')).toBe(true);
+  expect(isOpen('/projects', '/projects-old')).toBe(false);
+  expect(isOpen('/', '/projects')).toBe(false);
+});
+
+test('search finds every screen that can be opened without an id', () => {
+  const ids = findables(portal).map((f) => f.id);
+  for (const s of portal.screens) expect(ids.includes(s.path)).toBe(!s.path.includes(':') && !s.isHidden);
+});
+
+test('search finds what a portal adds while it runs', () => {
+  const find = [{ id: 'p1', label: 'My shop', group: 'Projects', to: '/p/1', icon: FolderIcon }];
+  expect(findables(portal, { find }).find((f) => f.id === 'p1')).toMatchObject({ label: 'My shop', auxiliaryData: { group: 'Projects', to: '/p/1', words: [] } });
+});
