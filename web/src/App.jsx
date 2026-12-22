@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppShell } from '@astryxdesign/core/AppShell';
 import { Avatar } from '@astryxdesign/core/Avatar';
+import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { CommandPalette } from '@astryxdesign/core/CommandPalette';
 import { DropdownMenu } from '@astryxdesign/core/DropdownMenu';
@@ -11,7 +12,7 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { createStaticSource } from '@astryxdesign/core/Typeahead';
 import { CodeBracketIcon, FolderIcon, HomeIcon, MagnifyingGlassIcon, ScaleIcon, Squares2X2Icon } from '@heroicons/react/24/outline';
-import { deleteMyData, getMe, listProjects, signInUrl, signOut } from './api.js';
+import { deleteMyData, getMe, listProjects, signInUrl, signOut, SWITCHED, switchUrl } from './api.js';
 import catalog from './data/catalog.json';
 import { Check, Compare, Connect, NotFound, Overview, Project, Services, Start } from './pages.jsx';
 import { go, useRoute } from './router.js';
@@ -23,7 +24,7 @@ const openTab = (url) => window.open(url, '_blank', 'noopener');
 
 function Account({ me, scheme, setScheme }) {
   const [sure, setSure] = useState(false);
-  const leave = async (how) => { await how(); location.assign('/'); };
+  const leave = async (how) => { try { await how(); } catch (e) { if (e.needs === 'reload') return; throw e; } location.assign('/'); };
   const look = SCHEMES.map(([id, label]) => ({ label: `${label}${scheme === id ? ' (now)' : ''}`, onClick: () => setScheme(id) }));
   return (
     <VStack gap={2}>
@@ -34,6 +35,7 @@ function Account({ me, scheme, setScheme }) {
           { type: 'section', title: 'Appearance', items: look },
           ...(me ? [{ type: 'section', title: 'Account', items: [
             { label: 'Flisk Account', onClick: () => openTab('https://account.flisk.si/') },
+            { label: 'Switch account', onClick: () => location.assign(switchUrl) },
             { label: 'Sign out', onClick: () => leave(signOut) },
             sure ? { label: 'Yes, delete all my projects', onClick: () => leave(deleteMyData) } : { label: 'Delete my data…', onClick: () => setSure(true) },
           ] }] : []),
@@ -73,9 +75,15 @@ export function App({ scheme, setScheme }) {
   const [projects, setProjects] = useState(null);
   const [error, setError] = useState('');
   const [finding, setFinding] = useState(false);
+  const [switched, setSwitched] = useState('');
 
   const load = useCallback(() => listProjects().then((p) => { setProjects(p); setError(''); }, (e) => { setProjects((old) => old ?? []); setError(e.message); }), []);
   useEffect(() => { getMe().then(({ login }) => { setMe(login); if (login) load(); }, () => setMe(null)); }, [load]);
+  useEffect(() => {
+    const told = (e) => setSwitched(e.detail);
+    addEventListener(SWITCHED, told);
+    return () => removeEventListener(SWITCHED, told);
+  }, []);
   useEffect(() => {
     const key = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setFinding((o) => !o); } };
     addEventListener('keydown', key);
@@ -89,6 +97,8 @@ export function App({ scheme, setScheme }) {
 
   const waiting = me === undefined || (me && !projects);
   const page = () => {
+    // The rest belongs to the account this tab was opened with, so it goes away.
+    if (switched) return <Banner status="warning" title={switched} endContent={<Button size="sm" label="Reload" onClick={() => location.assign('/')} />} />;
     if (path === '/services') return <Services />;
     if (path === '/connect') return <Connect />;
     if (path === '/compare') return <Compare />;

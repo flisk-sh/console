@@ -44,7 +44,7 @@ const makeEnv = (extra = {}) => ({
 });
 const ctx = { waitUntil() {} };
 const call = (path, { env = makeEnv(), deps = {}, ...init } = {}) => handle(new Request(`${ORIGIN}${path}`, init), env, ctx, { now: NOW, ...deps });
-const as = async (user = { login: 'ana', id: 7 }) => ({ cookie: `__Host-flisk_platform=${await makeSession('test-only', user, NOW)}`, origin: ORIGIN });
+const as = async (user = { login: 'ana', id: 7 }) => ({ cookie: `__Host-flisk_platform=${await makeSession('test-only', user, NOW)}`, origin: ORIGIN, 'x-flisk-account': String(user.id) });
 
 describe('what a person can type', () => {
   test('sites', () => {
@@ -148,7 +148,7 @@ describe('sign-in', () => {
     expect(res.headers.get('location')).toBe('/check?site=a.com');
     const session = res.headers.getSetCookie().find((c) => c.startsWith('__Host-flisk_platform='));
     expect(session).toContain('HttpOnly; Secure; SameSite=Lax');
-    expect(await (await call('/api/me', { headers: { cookie: session.split(';')[0] } })).json()).toEqual({ login: 'ana' });
+    expect(await (await call('/api/me', { headers: { cookie: session.split(';')[0] } })).json()).toEqual({ login: 'ana', id: 7 });
   });
   test('refuses another state, audience, key, an old token and no cookie', async () => {
     const { back, cookie } = await start();
@@ -160,6 +160,14 @@ describe('sign-in', () => {
       expect(res.headers.get('location')).toBe('/?signin=failed');
       expect(res.headers.getSetCookie().some((c) => c.startsWith('__Host-flisk_platform='))).toBe(false);
     }
+  });
+  test('switching asks for the account picker, and a plain sign-in does not', async () => {
+    const to = async (path) => new URL((await call(path)).headers.get('location')).searchParams;
+    expect((await to('/auth/start?switch=1&next=%2F')).get('prompt')).toBe('select_account');
+    expect((await to('/auth/start?next=%2F')).has('prompt')).toBe(false);
+    expect((await to('/auth/start?switch=1&next=%2F')).get('return')).toStartWith(`${ORIGIN}/auth/done?s=`);
+    // The old session stays until the new sign-in is complete.
+    expect((await call('/auth/start?switch=1')).headers.getSetCookie().some((c) => c.startsWith('__Host-flisk_platform='))).toBe(false);
   });
   test('a changed or old session is nobody', async () => {
     const { cookie } = await as();
@@ -193,6 +201,21 @@ describe('/api/projects', () => {
     expect((await post(env, { site: 'a.com' }, { origin: ORIGIN })).status).toBe(401);
     expect((await post(env, { site: 'a.com' }, { cookie })).status).toBe(403);
     expect((await post(env, { site: 'a.com' }, { cookie, origin: 'https://pages.flisk.si' })).status).toBe(403);
+  });
+  test('a tab opened before a switch cannot see or change anything of the new account', async () => {
+    const env = makeEnv();
+    const bob = await as({ login: 'bob', id: 8 });
+    await post(env, { site: 'bobs.com' }, bob);
+    const old = { ...bob, 'x-flisk-account': '7' }; // the page of ana, the cookie of bob
+    for (const [method, path] of [['GET', '/api/projects'], ['POST', '/api/projects'], ['DELETE', '/api/me'], ['GET', '/api/ship?repo=o/r'], ['POST', '/api/ship/deploy']]) {
+      const res = await call(path, { env, method, headers: old, ...(method === 'POST' && { body: JSON.stringify({ site: 'a.com', repo: 'o/r' }) }) });
+      expect([path, res.status]).toEqual([path, 409]);
+      expect(await res.json()).toEqual({ error: 'You switched to bob in another tab. Reload this page to go on.', needs: 'reload' });
+    }
+    // A page from before this rule sends no account: it may look, and must reload to change something.
+    const { 'x-flisk-account': _, ...silent } = bob;
+    expect((await call('/api/me', { env, method: 'DELETE', headers: silent })).status).toBe(409);
+    expect(await list(env, { login: 'bob', id: 8 })).toHaveLength(1);
   });
   test('refuses bad input and more than the limit', async () => {
     const env = makeEnv();
