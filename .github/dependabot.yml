@@ -1,11 +1,17 @@
 version: 2
 updates:
   - package-ecosystem: bun
-    directories:
-      - "/"
+    directory: "/"
     schedule:
       interval: weekly
+    # react and react-dom, and the Astryx packages, only work at the same version, so everything moves together.
+    groups:
+      packages:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

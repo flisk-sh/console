@@ -14,6 +14,7 @@
 .found { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; width: 100%; min-width: 0; }
 .found > :first-child { flex: none; }
 
+.page { container: page / inline-size; }
 .wires { display: grid; grid-template-columns: minmax(180px, 240px) minmax(40px, 140px) minmax(0, 1fr); align-items: center; }
 .site-node { display: grid; gap: 8px; justify-items: start; padding: 20px; border-radius: var(--radius-container); border: 1px solid var(--color-border-emphasized); background: var(--color-background-surface); }
 .site-node.is-up { border-color: var(--live); box-shadow: 0 0 0 4px color-mix(in srgb, var(--live) 14%, transparent); }
@@ -38,12 +39,18 @@
 .wire-name { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; overflow: hidden; }
 .wire-end { flex: none; display: flex; align-items: center; gap: 8px; }
 
+@container page (max-width: 960px) {
+  .wires { grid-template-columns: 200px 64px minmax(0, 1fr); }
+  .wire-name > :last-child { display: none; }
+}
+
 /* A phone has no room for curves: one rail runs down the left side, with a dot for each service. */
-@media (max-width: 860px) {
-  .page { padding: 24px 16px 56px; }
+@media (max-width: 860px) { .page { padding: 24px 16px 56px; } }
+@container page (max-width: 760px) {
   .wires { grid-template-columns: minmax(0, 1fr); }
   .wire-lines { display: none; }
   .wire-list { margin-left: 20px; border-left: 2px solid var(--color-border-emphasized); padding-top: 12px; }
+  .wire-name > :last-child { display: block; }
   .wire-row { height: auto; min-height: 64px; padding-block: 12px; position: relative; flex-wrap: wrap; }
   .wire-row::before { content: ''; position: absolute; left: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--color-border-emphasized); }
   .wire-row.is-on::before { background: var(--live); }
