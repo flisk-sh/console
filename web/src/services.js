@@ -3,6 +3,8 @@
 //   action: a link { label, href }, or { label, opens } for a dialog of the platform. page: a second link.
 //   state: 'on' (seen by the check) · 'todo' (checked, something to fix or install) · 'ready' (open, nothing to see)
 //          'closed' (not open to everyone) · 'unknown' (could not be checked) · 'wait' (being checked)
+import { shipPage } from './api.js';
+
 const plain = (state, text, action) => ({ state, text, action });
 const open = (label, href) => ({ label, href });
 const NEED_REPO = plain('ready', 'Add a repository to use this');
@@ -18,7 +20,7 @@ const SHIP_STEPS = ['Starting a computer', 'Getting the code', 'Building', 'Goin
 // `ship` is what Ship says about this repository for the signed-in person. Without it (signed out, not a saved project) or when
 // Ship cannot be asked, the button opens Ship itself, so a person is never stuck here.
 function shipWire(repo, ship) {
-  const link = open('Deploy', `https://ship.flisk.si/?repo=${encodeURIComponent(repo)}`);
+  const link = open('Deploy', shipPage(repo));
   const ask = (label) => ({ label, opens: 'ship' });
   if (!ship) return plain('ready', 'Its computer sleeps 30 minutes after a deploy and wakes on a visit', link);
   if (ship.loading) return plain('wait', 'Asking Ship');
