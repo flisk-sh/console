@@ -18,5 +18,5 @@
 
 ## Links
 
-- Source and decisions: https://github.com/flisk-sh/console
+- Source and decisions: https://github.com/flisk-sh/platform
 - All Flisk products: https://flisk.si

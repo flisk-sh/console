@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/flisk-sh/console.git"
+    "url": "git+https://github.com/flisk-sh/platform.git"
   },
   "engines": {
     "bun": ">=1.4"
