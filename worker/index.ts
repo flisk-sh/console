@@ -87,7 +87,7 @@ async function ship({ req, env, user, url, now }: ApiCall<Env>) {
   const reading = req.method === 'GET';
   const what = url.pathname.slice('/api/ship'.length);
   if (!canCallShip(env)) return fail(503, 'Deploying from here is not set up yet. Open Ship to deploy.');
-  const client = shipClient(env, user.login, now);
+  const client = shipClient(env, user, now);
   try {
     if (reading && what.startsWith('/deployments/')) return json(await client.deployment(what.slice('/deployments/'.length)));
     if (!(reading && what === '') && !(req.method === 'POST' && (what === '/deploy' || what === '/stop'))) return fail(405, 'Method not allowed.');
