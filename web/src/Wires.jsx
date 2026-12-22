@@ -28,7 +28,7 @@ function Row({ s, onOpen }) {
       <img src={s.icon} alt="" width="32" height="32" />
       <div className="wire-words">
         <div className="wire-name"><Text weight="semibold">{s.name}</Text><Text type="supporting" color="secondary">{s.product}</Text></div>
-        <div aria-live={s.id === 'ship' ? 'polite' : undefined}><Text type="supporting" color="secondary" maxLines={2}>{wire.text}</Text></div>
+        <div aria-live={s.id !== 'ship' ? undefined : wire.state === 'wait' ? 'off' /* the spinner says it */ : 'polite'}><Text type="supporting" color="secondary" maxLines={2}>{wire.text}</Text></div>
       </div>
       <div className="wire-end">
         {wire.state === 'wait' ? <Spinner size="sm" aria-label={`${s.name}: ${wire.text}`} />

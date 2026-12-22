@@ -21,8 +21,8 @@ export function ShipDialog({ repo, app, isOpen, setOpen, onDone }) {
   const sleeps = app?.stopAfterMinutes ?? 30;
   return (
     <Dialog isOpen={isOpen} onOpenChange={close} width={480} purpose="form" padding={0}>
-      <DialogHeader title={isUp ? repo : `Deploy ${repo}?`} onOpenChange={close} />
       <VStack gap={4} className="dialog-body">
+        <DialogHeader title={isUp ? repo : `Deploy ${repo}?`} onOpenChange={close} />
         {problem && <Banner status="error" title={problem.message} endContent={
           problem.needs === 'signin' ? <Button size="sm" label="Sign in" href={signInUrl()} />
             : problem.needs === 'provider' ? <Button size="sm" label="Connect one in Ship" href={shipPage(repo)} target="_blank" rel="noopener" /> : undefined} />}
