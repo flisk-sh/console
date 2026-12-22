@@ -26,6 +26,13 @@
     "status": "active"
    },
    {
+    "name": "Platform",
+    "url": "https://platform.flisk.si",
+    "icon": "platform",
+    "text": "Connect your website to deploy, AI, analytics and checks from one console.",
+    "status": "active"
+   },
+   {
     "name": "FliskOS",
     "url": "https://os.flisk.si",
     "icon": "fliskos",
