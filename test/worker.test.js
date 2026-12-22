@@ -2,11 +2,11 @@ import { Database } from 'bun:sqlite';
 import { beforeAll, describe, expect, test } from 'bun:test';
 import { findTitle, findTracker, hostedOn, readSome } from '../worker/check.js';
 import { parseRepo, parseSite } from '../worker/hosts.js';
-import { safeNext } from '../kit/server/portal.ts';
+import { safeNext } from '../kit/server/flisk-session.js';
 import { handle } from '../worker/index.ts';
 import { Account, MAX_PROJECTS } from '../worker/projects.js';
-import { makeSession, SESSION_SECONDS } from '../kit/server/session.ts';
 import { plan } from '../kit/server/worker-secrets.ts';
+import { sessionCookie } from './session.js';
 
 const ORIGIN = 'https://platform.flisk.si';
 const NOW = 1_800_000_000_000;
@@ -48,7 +48,7 @@ const makeEnv = (extra = {}) => ({
 });
 const ctx = { waitUntil() {} };
 const call = (path, { env = makeEnv(), deps = {}, ...init } = {}) => handle(new Request(`${ORIGIN}${path}`, init), env, ctx, { now: NOW, ...deps });
-const as = async (user = { login: 'ana', id: 7 }) => ({ cookie: `__Host-flisk_platform=${await makeSession('test-only', user, NOW)}`, origin: ORIGIN, 'x-flisk-account': String(user.id) });
+const as = async (user = { login: 'ana', id: 7 }) => ({ cookie: await sessionCookie(user, NOW), origin: ORIGIN, 'x-flisk-account': String(user.id) });
 
 describe('what a person can type', () => {
   test('sites', () => {
@@ -191,8 +191,11 @@ describe('sign-in', () => {
     const { cookie } = await as();
     const me = async (c, now = NOW) => (await (await call('/api/me', { headers: { cookie: c }, deps: { now } })).json()).login;
     expect(await me(cookie)).toBe('ana');
-    expect(await me(cookie.replace('.7.', '.8.'))).toBeNull();
-    expect(await me(cookie, NOW + SESSION_SECONDS * 1000 + 1)).toBeNull();
+    const [head, claims, sig] = cookie.split('.');
+    const other = b64u(JSON.stringify({ ...JSON.parse(Buffer.from(claims, 'base64url')), id: 8 }));
+    expect(other).not.toBe(claims);
+    expect(await me(`${head}.${other}.${sig}`)).toBeNull();
+    expect(await me(cookie, NOW + 30 * 24 * 3600_000 + 1)).toBeNull();
   });
 });
 
