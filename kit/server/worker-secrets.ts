@@ -5,12 +5,12 @@ import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 
 /** Pure: the secrets to set, given the names the Worker has. */
-export const plan = (existing, random = () => randomBytes(32).toString('hex')) =>
-  ['SESSION_SECRET'].filter((name) => !existing.includes(name)).map((name) => [name, random()]);
+export const plan = (existing: string[], random = () => randomBytes(32).toString('hex')): [string, string][] =>
+  ['SESSION_SECRET'].filter((name) => !existing.includes(name)).map((name): [string, string] => [name, random()]);
 
 if (import.meta.main) {
-  const wrangler = (args, input) => execFileSync(process.execPath, ['x', 'wrangler@4', ...args], { encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'inherit'] });
-  const names = JSON.parse(wrangler(['secret', 'list', '--format', 'json'])).map((s) => s.name);
+  const wrangler = (args: string[], input?: string) => execFileSync(process.execPath, ['x', 'wrangler@4', ...args], { encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'inherit'] });
+  const names = (JSON.parse(wrangler(['secret', 'list', '--format', 'json'])) as { name: string }[]).map((s) => s.name);
   for (const [name, value] of plan(names)) {
     wrangler(['secret', 'put', name], value);
     process.stdout.write(`set ${name}\n`);

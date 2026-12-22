@@ -6,7 +6,7 @@ import { safeNext } from '../kit/server/portal.ts';
 import { handle } from '../worker/index.ts';
 import { Account, MAX_PROJECTS } from '../worker/projects.js';
 import { makeSession, SESSION_SECONDS } from '../kit/server/session.ts';
-import { plan } from '../scripts/worker-secrets.mjs';
+import { plan } from '../kit/server/worker-secrets.ts';
 
 const ORIGIN = 'https://platform.flisk.si';
 const NOW = 1_800_000_000_000;

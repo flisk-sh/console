@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   deploy:
-    uses: flisk-sh/.github/.github/workflows/deploy-worker.yml@main
+    uses: flisk-sh/.github/.github/workflows/deploy-worker.yml@c6dd8815bb3fa4e953420fdce722d9b2a3fe628f # main
     with:
       url: https://platform.flisk.si
       checks: |
@@ -23,7 +23,7 @@ jobs:
         /sdk.js 200 createFlisk
       database: false
       # The Worker must exist before it can be given SESSION_SECRET.
-      after_deploy: bun scripts/worker-secrets.mjs
+      after_deploy: bun kit/server/worker-secrets.ts
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
