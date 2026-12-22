@@ -6,7 +6,7 @@
       "name": "flisk-console",
       "dependencies": {
         "@astryxdesign/core": "0.7.17",
-        "@astryxdesign/theme-neutral": "0.7.17",
+        "@astryxdesign/theme-neutral": "0.7.29",
         "@heroicons/react": "2.2.0",
         "@stylexjs/stylex": "0.19.2",
         "react": "19.2.0",
@@ -21,7 +21,7 @@
   "packages": {
     "@astryxdesign/core": ["@astryxdesign/core@0.7.17", "", { "dependencies": { "intl-messageformat": "^11.2.9" }, "peerDependencies": { "@stylexjs/stylex": "^0.19.0", "react": ">=19.0.0", "react-dom": ">=19.0.0" } }, "sha512-MZ4A9a5pVqNeUbKRBAifk7PrGN80cKnghO+H+YXb2Rg0FG2PHwaXhlMkgLtlxqhP1N8us3USmRHNk/Re3dYv9A=="],
 
-    "@astryxdesign/theme-neutral": ["@astryxdesign/theme-neutral@0.7.17", "", { "dependencies": { "lucide-react": "^1.66.0" }, "peerDependencies": { "@astryxdesign/core": "0.7.17", "react": ">=19" } }, "sha512-me7cPMuSx6dx9FxMoThW0qyBe7CQI/H+79Dh7ScTN4BFd3C+xiabD5elzi9udZj0AVtNrmHzxJUY/tsDJWPW2w=="],
+    "@astryxdesign/theme-neutral": ["@astryxdesign/theme-neutral@0.7.29", "", { "dependencies": { "lucide-react": "^1.66.0" }, "peerDependencies": { "@astryxdesign/core": "0.7.29", "react": ">=19" } }, "sha512-h0Qqd6C75WZQMESKWvXaGIak3e0WCX1BLtECCbWfRr0pwvapSshFm1VPlCYANoNxMuQpkq7FHDhYU4euSAKR3w=="],
 
     "@formatjs/fast-memoize": ["@formatjs/fast-memoize@3.1.7", "", {}, "sha512-zXfhLpvA6T7+efdt9JLbBwZ00tT7NsBMDVnDu8rpHeNNv8KfRZAMo2gkG0k9lK/Nzc//3kJ9pImsfuJxk3KhUA=="],
 
