@@ -16,6 +16,8 @@ When you open a project, we ask Ship whether its repository is online, in your n
 
 **Delete my data** in the account menu removes all of it at once. It does not stop or delete apps on Ship.
 
+account.flisk.si can ask this site for a copy of your projects, or to delete them, when you ask for that there. For an hour after a deletion we remember its GitHub number, so that a mistake cannot delete many people at once.
+
 ## In your browser
 
 | Name | What it holds |

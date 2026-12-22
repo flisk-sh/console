@@ -1,15 +1,18 @@
 // platform.flisk.si. The kit does sign-in and the checks around the API; this adds the live check, the projects and Ship.
-// The pages are static files, so this Worker runs only for /api, /auth and /healthz.
-import { createWorker, fail, HEADERS, json, type ApiCall, type OpenCall, type PortalEnv } from '../kit/server/portal.ts';
+// The pages are static files, so this Worker runs only for /api, /auth, /healthz, and /person-data and /fs1/check for account.flisk.si.
+import { createWorker, fail, HEADERS, json, type ApiCall, type Ctx, type Deps, type OpenCall, type PortalEnv } from '../kit/server/portal.ts';
 import { runChecks } from './check.js';
 import { parseRepo, parseSite } from './hosts.js';
+import { personRoutes } from './person.js';
 import { canCallShip, ShipError, shipClient } from './ship.js';
 
+export { Deletions } from './person.js';
 export { Account } from './projects.js';
 
 interface Service { fetch(req: Request): Promise<Response> }
+interface Objects { idFromName(name: string): unknown; get(id: unknown): { fetch(url: string, init?: RequestInit): Promise<Response> } }
 export interface Env extends PortalEnv {
-  ACCOUNTS: { idFromName(name: string): unknown; get(id: unknown): { fetch(url: string, init?: RequestInit): Promise<Response> } };
+  ACCOUNTS: Objects; DELETIONS: Objects;
   CITABLE: Service; LINK_PREVIEW: Service; README: Service; MAIL: Service; PINS: Service; VERSIONS: Service; RANKER: Service; SHIP?: Service;
   CHECK_LIMIT?: { limit(of: { key: string }): Promise<{ success: boolean }> };
 }
@@ -118,5 +121,12 @@ const worker = createWorker<Env>({
     return null;
   },
 });
-export const { handle } = worker;
-export default { fetch: worker.fetch };
+// Calls from account.flisk.si come first: they carry a service token and no session.
+export const handle = async (req: Request, env: Env, ctx?: Ctx, deps: Deps = {}): Promise<Response> =>
+  (await personRoutes(req, env, deps.now ?? Date.now())) ?? worker.handle(req, env, ctx, deps);
+export default {
+  async fetch(req: Request, env: Env, ctx: Ctx): Promise<Response> {
+    const { pathname } = new URL(req.url);
+    return pathname === '/person-data' || pathname === '/fs1/check' ? handle(req, env, ctx) : worker.fetch(req, env, ctx);
+  },
+};
