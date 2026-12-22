@@ -1,6 +1,6 @@
 # 0007. The missing services, and how we stop missing them
 
-Status: Proposed (2026-12-22). Builds on [0001](0001-one-console-for-developers.md) and [0003](0003-live-checks.md).
+Status: Accepted (2026-12-22). Builds on [0001](0001-one-console-for-developers.md) and [0003](0003-live-checks.md).
 
 ## In short
 
@@ -64,7 +64,7 @@ Code, Chat, Browser, Studio, Run My Agents, Brain, Search, Maps, Translate, Libr
 
 | Option | Pros | Cons |
 | --- | --- | --- |
-| **A. Wire what can answer, and a reason for the rest (proposed)** | Every wire says something true. Nothing is forgotten | Someone writes one line for each new product |
+| **A. Wire what can answer, and a reason for the rest (chosen)** | Every wire says something true. Nothing is forgotten | Someone writes one line for each new product |
 | **B. Show all products on every project** | Nothing to decide | About 40 rows, most of them only links. The useful ones drown |
 | **C. Let each service register itself** | No change here for a new service | A new interface in each service, for about one new wire a month |
 | **D. Leave it** | No work | People do not learn that we can check their email or their actions |
