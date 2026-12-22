@@ -18,7 +18,7 @@
     "sync": "bun scripts/sync-content.mjs"
   },
   "dependencies": {
-    "@astryxdesign/core": "0.7.17",
+    "@astryxdesign/core": "0.7.29",
     "@astryxdesign/theme-neutral": "0.7.17",
     "@heroicons/react": "2.2.0",
     "@stylexjs/stylex": "0.19.2",
