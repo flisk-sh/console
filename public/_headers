@@ -6,8 +6,9 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
 
+# Not kept without asking: during a deploy a new file can answer with index.html for a moment, and a browser would keep that.
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=0, must-revalidate
 
 /sdk.js
   Access-Control-Allow-Origin: *

@@ -8,6 +8,7 @@ import { LayerProvider } from '@astryxdesign/core/Layer';
 import { useHotkeys } from '@astryxdesign/core/hooks';
 import { findScreen, type Live, type PortalConfig } from './config.ts';
 import { Finder } from './Finder.tsx';
+import { Guard, reloadOnMissingFile } from './Guard.tsx';
 import { LookProvider, useLook } from './look.tsx';
 import { Sidebar, TopBar } from './Menu.tsx';
 import { Page, PortalName } from './Page.tsx';
@@ -27,7 +28,7 @@ function Screens({ config, path }: { config: PortalConfig; path: string }) {
   if (screen.needsSignIn && who === undefined) return <Waiting title={screen.title} />;
   if (screen.needsSignIn && !who) return <SignIn name={config.name} icon={config.icon} />;
   const Screen = screen.page;
-  return <Suspense fallback={<Waiting title={screen.title} />}><Screen key={path} params={params} /></Suspense>;
+  return <Guard key={path} title={screen.title}><Suspense fallback={<Waiting title={screen.title} />}><Screen params={params} /></Suspense></Guard>;
 }
 
 const nothing: Live = {};
@@ -58,6 +59,7 @@ export function openPortal(config: PortalConfig) {
   const root = document.getElementById('root');
   if (!root) throw new Error('index.html has no #root.');
   const Around = config.around ?? Fragment;
+  reloadOnMissingFile();
   createRoot(root).render(
     <StrictMode>
       <LookProvider slug={config.slug}><LayerProvider><SessionProvider><PortalName value={config.name}><Around><Shell config={config} /></Around></PortalName></SessionProvider></LayerProvider></LookProvider>

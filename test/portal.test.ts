@@ -3,6 +3,7 @@ import { readdirSync } from 'node:fs';
 import { FolderIcon } from '@heroicons/react/24/outline';
 import { definePortal, findScreen, matchPath, menuPaths, type PortalConfig } from '../kit/config.ts';
 import { findables } from '../kit/Finder.tsx';
+import { mayReload } from '../kit/Guard.tsx';
 import { isOpen } from '../kit/Menu.tsx';
 import portal from '../portal.config.tsx';
 import { fingerprint, stampOf } from '../scripts/kit.ts';
@@ -53,4 +54,13 @@ test('search finds every screen that can be opened without an id', () => {
 test('search finds what a portal adds while it runs', () => {
   const find = [{ id: 'p1', label: 'My shop', group: 'Projects', to: '/p/1', icon: FolderIcon }];
   expect(findables(portal, { find }).find((f) => f.id === 'p1')).toMatchObject({ label: 'My shop', auxiliaryData: { group: 'Projects', to: '/p/1', words: [] } });
+});
+test('a missing script file reloads the page once, not forever', () => {
+  expect(mayReload(null, 100_000)).toBe(true);
+  expect(mayReload('90000', 100_000)).toBe(false);
+  expect(mayReload('10000', 100_000)).toBe(true);
+  expect(mayReload('broken', 100_000)).toBe(true);
+});
+test('script files are asked for again, so a wrong answer during a deploy does not stay in a browser', async () => {
+  expect(await Bun.file('public/_headers').text()).not.toContain('immutable');
 });
