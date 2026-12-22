@@ -1,5 +1,5 @@
-// The console's calls to ship.flisk.si for the signed-in person (docs/adr/0006, flisk-sh/connectors ADR 0132).
-// Each call carries a token for one person and one action, good for 60 seconds. What the console may do is a list in
+// The platform's calls to ship.flisk.si for the signed-in person (docs/adr/0006, flisk-sh/connectors ADR 0132).
+// Each call carries a token for one person and one action, good for 60 seconds. What the platform may do is a list in
 // flisk-sh/ship (src/service-callers.js). flisk-sh/secrets makes and replaces the key; without one, nothing is sent.
 import { newestKey, signServiceJwt } from './service-jwt.js';
 
@@ -27,12 +27,12 @@ export function shipClient(env, login, now = Date.now()) {
     const key = newestKey(env);
     if (!key || !env.SHIP) throw new ShipError(503, 'Deploying from here is not set up yet. Open Ship to deploy.');
     const [method, path] = ROUTES[action];
-    const jwt = await signServiceJwt({ iss: 'console', kid: key.kid, aud: SHIP, login, action, why: 'person' }, key.privateKey, now / 1000);
+    const jwt = await signServiceJwt({ iss: 'platform', kid: key.kid, aud: SHIP, login, action, why: 'person' }, key.privateKey, now / 1000);
     let res;
     try {
       res = await env.SHIP.fetch(new Request(SHIP + path.replace('{id}', id), {
         method,
-        headers: { authorization: `Bearer ${jwt}`, 'content-type': 'application/json', 'user-agent': 'flisk-console' },
+        headers: { authorization: `Bearer ${jwt}`, 'content-type': 'application/json', 'user-agent': 'flisk-platform' },
         body: body && JSON.stringify(body),
         signal: AbortSignal.timeout(20_000),
       }));
@@ -43,7 +43,7 @@ export function shipClient(env, login, now = Date.now()) {
     if (res.ok) return data;
     // 401 is about our key, not about the person, so it must not look like "sign in again".
     if (res.status === 401) console.error(JSON.stringify({ ship_refused: action }));
-    if (res.status === 401 || res.status >= 500) throw new ShipError(502, res.status === 401 ? 'Ship did not accept the console. Open Ship to deploy.' : data.error || 'Ship did not answer. Try again.');
+    if (res.status === 401 || res.status >= 500) throw new ShipError(502, res.status === 401 ? 'Ship did not accept the platform. Open Ship to deploy.' : data.error || 'Ship did not answer. Try again.');
     throw new ShipError(res.status, data.error || `Ship answered ${res.status}.`, data.needs);
   };
 

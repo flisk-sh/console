@@ -4,7 +4,7 @@ Status: Accepted (2026-12-22)
 
 ## In short
 
-You type a website and see its state in a few seconds, with no sign-in. The console reads only what any visitor can read.
+You type a website and see its state in a few seconds, with no sign-in. The platform reads only what any visitor can read.
 
 ## Decision
 
@@ -20,11 +20,11 @@ You type a website and see its state in a few seconds, with no sign-in. The cons
 
 2. **It cannot be used to reach private places.** Only public host names on the normal `https` port. No IP addresses, ports, user names or local names. Every redirect is checked by the same rule. Each answer has a time limit, and at most 512 KB of a page is read.
 3. **It is polite.** A result is kept for 5 minutes, so a refresh does not reach the site again. One visitor can start 20 checks a minute.
-4. **"Unknown" is an answer.** When a check fails, the console says it could not check. It never shows a guess or an old number as new.
+4. **"Unknown" is an answer.** When a check fails, the platform says it could not check. It never shows a guess or an old number as new.
 5. Flisk's own services are called through Worker service bindings: faster, and not counted against the shared daily request limit.
 
 ## Consequences
 
 Good: the first useful screen comes before any sign-in.
 
-Bad: a page that adds its analytics tag with a script or a tag manager is reported as "not found in the page", because the console does not run the page's JavaScript. The message says that.
+Bad: a page that adds its analytics tag with a script or a tag manager is reported as "not found in the page", because the platform does not run the page's JavaScript. The message says that.

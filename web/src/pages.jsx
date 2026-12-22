@@ -66,7 +66,7 @@ export function Start({ failed }) {
       {failed && <Banner status="error" title="Sign-in did not finish" description="The sign-in link works for one minute, in the browser that started it. Try again." endContent={<Button size="sm" label="Sign in" href={signInUrl('/')} />} />}
       <div className="hero">
         <Heading level={1} type="display-2" textWrap="balance">Connect your website to everything</Heading>
-        <Text type="large" color="secondary" as="p" display="block" textWrap="balance">Deploy, AI, analytics and checks for your site, in one console. See what is connected now. Free, no sign-in.</Text>
+        <Text type="large" color="secondary" as="p" display="block" textWrap="balance">Deploy, AI, analytics and checks for your site, on one platform. See what is connected now. Free, no sign-in.</Text>
         <Field label="Your website or GitHub repository" isLabelHidden placeholder="example.com or owner/repo" button="Check my site" size="lg" onTarget={(t) => go(checkUrl(t))} />
       </div>
       <Wires />

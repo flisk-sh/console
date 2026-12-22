@@ -1,4 +1,4 @@
-// The picture the console is built around: your site on the left, one wire to each service on the right.
+// The picture the platform is built around: your site on the left, one wire to each service on the right.
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Heading, Text } from '@astryxdesign/core/Text';

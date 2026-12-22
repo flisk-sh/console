@@ -1,6 +1,6 @@
-// The wires of the console: every service a site can connect to, and what the live check says about each.
+// The wires of the platform: every service a site can connect to, and what the live check says about each.
 // To add a service, add an entry. `read(ctx)` is pure: { site, repo, results, busy, ship } in, one wire out.
-//   action: a link { label, href }, or { label, opens } for a dialog of the console. page: a second link.
+//   action: a link { label, href }, or { label, opens } for a dialog of the platform. page: a second link.
 //   state: 'on' (seen by the check) · 'todo' (checked, something to fix or install) · 'ready' (open, nothing to see)
 //          'closed' (not open to everyone) · 'unknown' (could not be checked) · 'wait' (being checked)
 const plain = (state, text, action) => ({ state, text, action });

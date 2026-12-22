@@ -17,7 +17,7 @@ beforeAll(async () => {
   pub = b64u(await crypto.subtle.exportKey('raw', p.publicKey));
 });
 
-// Ship, as the console sees it. Each call is kept with the action its token names.
+// Ship, as the platform sees it. Each call is kept with the action its token names.
 function fakeShip({ projects = [], deploy = () => Response.json({ id: 'd'.repeat(16) }, { status: 202 }) } = {}) {
   const calls = [];
   return {
@@ -49,8 +49,8 @@ describe('calls to Ship', () => {
     expect(ship.calls.map((c) => c.action)).toEqual(['project_list', 'project_deploy']);
     const { jwt } = ship.calls[1];
     expect(decodeProtectedHeader(jwt)).toEqual({ alg: 'EdDSA', typ: 'flisk-service+jwt', kid: KID });
-    const callers = callersWithKeys({ console: { actions: ['project_deploy'], why: ['person'] } }, { [`FS1_PUB_CONSOLE_${KID}`]: pub });
-    expect(await verifyServiceJwt(jwt, { callers, aud: 'https://ship.flisk.si', action: 'project_deploy', now: NOW / 1000 })).toMatchObject({ iss: 'console', login: 'ana', why: 'person' });
+    const callers = callersWithKeys({ platform: { actions: ['project_deploy'], why: ['person'] } }, { [`FS1_PUB_PLATFORM_${KID}`]: pub });
+    expect(await verifyServiceJwt(jwt, { callers, aud: 'https://ship.flisk.si', action: 'project_deploy', now: NOW / 1000 })).toMatchObject({ iss: 'platform', login: 'ana', why: 'person' });
   });
   test('a repository Ship does not know yet is added first', async () => {
     const ship = fakeShip();
@@ -92,7 +92,7 @@ describe('what never reaches Ship', () => {
   test('an old sign-in may still look', async () => {
     expect((await call('/api/ship?repo=ana/shop', { env: makeEnv(fakeShip()), signedIn: NOW - 2 * DAY })).status).toBe(200);
   });
-  test('without a key the console says so and sends nothing', async () => {
+  test('without a key the platform says so and sends nothing', async () => {
     const ship = fakeShip();
     expect((await call('/api/ship?repo=ana/shop', { env: { ...makeEnv(ship), [`FS1_KEY_${KID}`]: undefined } })).status).toBe(503);
     expect(ship.calls).toEqual([]);

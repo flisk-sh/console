@@ -1,4 +1,4 @@
-// bun run dev: the console on http://localhost:8787. It runs the real Worker code with the real public check services.
+// bun run dev: the platform on http://localhost:8787. It runs the real Worker code with the real public check services.
 // Sign-in is a local stand-in for login.flisk.si: it signs you in as "dev" with a key made for this run.
 // Ship is a stand-in too: a "deploy" there takes about 20 seconds and starts nothing. A repository named "broken" fails to build.
 // Projects are kept in memory. Run `bunx vite build web --watch` beside it to rebuild the pages as you edit.

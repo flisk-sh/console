@@ -1,6 +1,6 @@
 {
-  "name": "flisk-console",
-  "description": "platform.flisk.si: one console that connects a website to every Flisk service",
+  "name": "flisk-platform",
+  "description": "platform.flisk.si: one platform that connects a website to every Flisk service",
   "private": true,
   "type": "module",
   "license": "MIT",

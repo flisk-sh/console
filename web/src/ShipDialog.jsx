@@ -1,4 +1,4 @@
-// Deploy and stop, from the console. Deploying makes something public and can cost money, so it says what will happen and asks once.
+// Deploy and stop, from the platform. Deploying makes something public and can cost money, so it says what will happen and asks once.
 import { useState } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';

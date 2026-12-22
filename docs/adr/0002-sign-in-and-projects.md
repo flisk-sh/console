@@ -8,7 +8,7 @@ People sign in at `login.flisk.si`, as on every Flisk site. Their list of projec
 
 ## Decision
 
-1. **Sign-in** follows [connectors ADR 0126](https://github.com/flisk-sh/connectors/tree/main/docs/adr): `login.flisk.si/start` sends the person back to `/auth/done` with a signed token that lives 60 seconds. The Worker checks the signature, the audience and the expiry with login's public key, then sets its own signed `__Host-` cookie. The console never sees a password or a GitHub token.
+1. **Sign-in** follows [connectors ADR 0126](https://github.com/flisk-sh/connectors/tree/main/docs/adr): `login.flisk.si/start` sends the person back to `/auth/done` with a signed token that lives 60 seconds. The Worker checks the signature, the audience and the expiry with login's public key, then sets its own signed `__Host-` cookie. The platform never sees a password or a GitHub token.
 2. **A state cookie** ties the return to the browser that started it, so nobody can sign another person in to a wrong account.
 3. **Projects** are a name, a site address and an optional repository. Each person has one Durable Object with SQLite, found by their GitHub **id**. A login name can change owner; an id cannot.
 4. **Writes** need the session cookie and a request from our own origin. A person can keep 50 projects.
@@ -18,7 +18,7 @@ People sign in at `login.flisk.si`, as on every Flisk site. Their list of projec
 
 - **D1.** The account is at its limit of databases on the free plan.
 - **KV.** Two quick writes can lose one of them. A list that people edit needs one place that orders the writes.
-- **Only in the browser.** It works without sign-in, but the list is gone on the next computer. The live check needs no sign-in, so people can try the console before they have a reason to sign in.
+- **Only in the browser.** It works without sign-in, but the list is gone on the next computer. The live check needs no sign-in, so people can try the platform before they have a reason to sign in.
 
 ## Consequences
 
