@@ -76,7 +76,7 @@ Good: four more useful answers, with no sign-in and no new trust between service
 Bad:
 
 - One check asks 9 places and not 5. Cloudflare allows 50 for one request on the free plan. The bindings do not count against the shared 100,000 requests a day.
-- A project page has 14 wires. They stay in the groups Run, Watch and Check, and what needs fixing comes first in its group.
+- A project page has 14 wires. They stay in the order Run, Watch, Check. Rows do not move while answers arrive.
 - If a service is slow, its row says "Checking" for longer. The others do not wait.
 
 ## Order of work
