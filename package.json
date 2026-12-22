@@ -1,6 +1,6 @@
 {
-  "name": "flisk-console",
-  "description": "platform.flisk.si: one console that connects a website to every Flisk service",
+  "name": "flisk-platform",
+  "description": "platform.flisk.si: one platform that connects a website to every Flisk service",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -22,6 +22,7 @@
     "@astryxdesign/theme-neutral": "0.7.29",
     "@heroicons/react": "2.2.0",
     "@stylexjs/stylex": "0.19.2",
+    "jose": "6.3.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

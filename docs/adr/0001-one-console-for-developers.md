@@ -1,10 +1,10 @@
-# 0001. One console over the separate Flisk services
+# 0001. One platform over the separate Flisk services
 
 Status: Accepted (2026-12-22)
 
 ## In short
 
-`platform.flisk.si` is one place to connect a website or an app to everything Flisk has: deploy, AI, analytics, checks, agents. The services stay separate. The console holds no copy of them.
+`platform.flisk.si` is one place to connect a website or an app to everything Flisk has: deploy, AI, analytics, checks, agents. The services stay separate. The platform holds no copy of them.
 
 ## Context
 
@@ -14,10 +14,10 @@ Large clouds solve this with a console. Theirs starts from a list of services. O
 
 ## Decision
 
-1. **The website is the centre.** You add a site. The console shows each service as a wire to it: connected, ready to connect, or not open yet.
-2. **Developers first.** This console has deploys, API keys, code samples and an SDK. A second console for businesses (ads, listings, customers) comes later, with its own ADR.
-3. **It shows only what is true.** A wire is "connected" only when the console saw it: the analytics tag in the page, the workflow file in the repository. A service that is invite only or not open to outside apps says so.
-4. **No service moves in here.** Each service keeps its own site, data and API. If the console is down, every service still works.
+1. **The website is the centre.** You add a site. The platform shows each service as a wire to it: connected, ready to connect, or not open yet.
+2. **Developers first.** This platform has deploys, API keys, code samples and an SDK. A second platform for businesses (ads, listings, customers) comes later, with its own ADR.
+3. **It shows only what is true.** A wire is "connected" only when the platform saw it: the analytics tag in the page, the workflow file in the repository. A service that is invite only or not open to outside apps says so.
+4. **No service moves in here.** Each service keeps its own site, data and API. If the platform is down, every service still works.
 5. The list of products and their icons is synced from `flisk-sh/flisk.si`, and the comparison with other clouds from `flisk-sh/learn`. Neither is edited here.
 
 ## Considered options

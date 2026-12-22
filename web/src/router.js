@@ -1,4 +1,4 @@
-// The console has six pages, so the browser's own history is enough: a click on a link to one of them changes the
+// The platform has six pages, so the browser's own history is enough: a click on a link to one of them changes the
 // address without loading the page again. Every link stays a real link (new tab, copy, middle click).
 import { useSyncExternalStore } from 'react';
 

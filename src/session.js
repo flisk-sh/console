@@ -16,7 +16,7 @@ export async function makeSession(secret, { login, id }, now = Date.now()) {
   return `${body}.${b64u(await crypto.subtle.sign('HMAC', await keyOf(secret), enc.encode(body)))}`;
 }
 
-/** { login, id } when the cookie is genuine and not expired; otherwise null. */
+/** { login, id, since } when the cookie is genuine and not expired; otherwise null. `since` is when the person signed in, in ms. */
 export async function readSession(secret, req, now = Date.now()) {
   const raw = readCookie(req, COOKIE);
   if (!raw || !secret) return null;
@@ -25,7 +25,7 @@ export async function readSession(secret, req, now = Date.now()) {
     const body = raw.slice(0, at);
     if (!(await crypto.subtle.verify('HMAC', await keyOf(secret), unb64u(raw.slice(at + 1)), enc.encode(body)))) return null;
     const [login, id, exp] = body.split('.');
-    return Number(exp) * 1000 > now ? { login, id: Number(id) } : null;
+    return Number(exp) * 1000 > now ? { login, id: Number(id), since: (Number(exp) - SESSION_SECONDS) * 1000 } : null;
   } catch {
     return null;
   }

@@ -1,6 +1,6 @@
 # Flisk Platform
 
-**Connect your website to everything.** Type a website or a GitHub repository at [platform.flisk.si](https://platform.flisk.si) and see what is connected: deploy, AI, analytics and checks. One console for every Flisk service, free, for developers.
+**Connect your website to everything.** Type a website or a GitHub repository at [platform.flisk.si](https://platform.flisk.si) and see what is connected: deploy, AI, analytics and checks. One platform for every Flisk service, free, for developers.
 
 You can check a site without signing in. Sign in with GitHub to save it as a project.
 
@@ -16,8 +16,8 @@ You can check a site without signing in. Sign in with GitHub to save it as a pro
 
 ## What it does not do yet
 
-- It does not deploy or make keys for you. It opens the service with your project filled in. [ADR 0004](docs/adr/0004-links-now-signed-calls-later.md) says what has to happen first.
-- Analytics is invite only, and Traces takes reports from Flisk's own apps only. The console says so.
+- It deploys with Ship, but it does not make API keys for you. For those it opens the service. [ADR 0006](docs/adr/0006-deploy-from-the-console.md) says what it may do in your name.
+- Analytics is invite only, and Traces takes reports from Flisk's own apps only. The platform says so.
 
 ## Use the SDK
 

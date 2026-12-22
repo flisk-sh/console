@@ -6,7 +6,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
-/** Pure: the part of flisk.si's catalog the console shows. */
+/** Pure: the part of flisk.si's catalog the platform shows. */
 export function toCatalog(yaml) {
   return Bun.YAML.parse(yaml).sections.map(({ id, title, text, items }) => ({
     id, title, text,

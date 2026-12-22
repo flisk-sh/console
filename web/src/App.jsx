@@ -94,7 +94,7 @@ export function App({ scheme, setScheme }) {
     if (path === '/compare') return <Compare />;
     if (path === '/check') return <Check query={query} me={me} onSaved={load} />;
     if (path !== '/' && !path.startsWith('/p/')) return <NotFound />;
-    if (waiting) return <div className="waiting"><Spinner label="Opening the console" /></div>;
+    if (waiting) return <div className="waiting"><Spinner label="Opening the platform" /></div>;
     if (path === '/') return me ? <Overview me={me} projects={projects} error={error} onSaved={load} /> : <Start failed={query.get('signin') === 'failed'} />;
     return project ? <Project key={project.id} p={project} onChanged={load} /> : <NotFound />;
   };
@@ -106,7 +106,7 @@ export function App({ scheme, setScheme }) {
           header={<SideNavHeading heading="Flisk Platform" headingHref="/" icon={<img src="/icon.svg" alt="" width="28" height="28" />} />}
           topContent={<Button label="Find anything" variant="secondary" width="100%" icon={<MagnifyingGlassIcon width="16" />} onClick={() => setFinding(true)} tooltip="Command or Ctrl + K" />}
           footer={me === undefined ? null : <Account me={me} scheme={scheme} setScheme={setScheme} />}>
-          <SideNavSection title="Console" isHeaderHidden>
+          <SideNavSection title="Platform" isHeaderHidden>
             {NAV.map(([to, label, icon]) => <SideNavItem key={to} label={label} href={to} icon={icon} isSelected={path === to} />)}
           </SideNavSection>
           {projects?.length > 0 && <SideNavSection title="Projects">{projects.map((p) => <SideNavItem key={p.id} label={p.name} href={`/p/${p.id}`} icon={FolderIcon} isSelected={path === `/p/${p.id}`} />)}</SideNavSection>}

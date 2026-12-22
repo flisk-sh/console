@@ -1,4 +1,4 @@
-# platform.flisk.si, the Flisk console. The pages in dist/ are static files, which cost no Worker requests; the Worker runs only for the paths in
+# platform.flisk.si, Flisk Platform. The pages in dist/ are static files, which cost no Worker requests; the Worker runs only for the paths in
 # run_worker_first. Deployed by .github/workflows/deploy.yml, which also makes SESSION_SECRET (scripts/worker-secrets.mjs).
 name = "flisk-platform"
 main = "src/index.js"
@@ -40,6 +40,11 @@ service = "link-preview"
 [[services]]
 binding = "README"
 service = "readme-score"
+
+# Deploys, for the signed-in person. The key FS1_KEY_<time> is set by flisk-sh/secrets, never by hand.
+[[services]]
+binding = "SHIP"
+service = "flisk-ship"
 
 [[ratelimits]]
 name = "CHECK_LIMIT"

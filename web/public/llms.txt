@@ -1,6 +1,6 @@
 # Flisk Platform
 
-> One console for every Flisk service. Type a website or a GitHub repository and see what is connected: deploy, AI, analytics and checks. Free. A check needs no sign-in; saving a project needs a Flisk Account (GitHub).
+> One platform for every Flisk service. Type a website or a GitHub repository and see what is connected: deploy, AI, analytics and checks. Free. A check needs no sign-in; saving a project needs a Flisk Account (GitHub).
 
 ## API
 
@@ -14,7 +14,7 @@
 
 - Traces takes reports from Flisk's own apps only.
 - Analytics is invite only.
-- The console opens the service's own page to deploy or make a key. It does not do this for you yet.
+- On a saved project the platform deploys the repository with Ship, shows the steps, and can stop the app. For an API key it opens the service's own page.
 
 ## Links
 

@@ -8,7 +8,7 @@ The pages are static files, so visits are free. The SDK is one file you can read
 
 ## Context
 
-All Flisk Workers share 100,000 free requests a day. Requests for static files are not counted. The console has to work inside that.
+All Flisk Workers share 100,000 free requests a day. Requests for static files are not counted. The platform has to work inside that.
 
 ## Decision
 
@@ -20,6 +20,6 @@ All Flisk Workers share 100,000 free requests a day. Requests for static files a
 
 ## Consequences
 
-Good: no visit to the console can use up the daily limit. Nothing to install.
+Good: no visit to the platform can use up the daily limit. Nothing to install.
 
 Bad: a page needs JavaScript to show more than its title and summary. `/llms.txt` carries the same facts for agents.
