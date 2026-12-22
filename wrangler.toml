@@ -1,7 +1,7 @@
 # console.flisk.si, the Flisk Console. The files in dist/ are static. The Worker runs for the API, for sign-in and once for each page a
 # person opens, so that the old address can send them here (docs/adr/0007). Scripts, icons and the SDK cost no Worker requests.
 # Deployed by .github/workflows/deploy.yml, which also makes SESSION_SECRET (scripts/worker-secrets.mjs).
-# The Worker keeps its first name: its keys, projects and callers hang on it.
+# The Worker keeps its first name, because the saved projects belong to it.
 name = "flisk-platform"
 main = "src/index.js"
 compatibility_date = "2026-11-01"

@@ -1,7 +1,7 @@
 // The session is a cookie "<login>.<id>.<expiry seconds>.<hmac>". The signature is the proof; nothing is stored.
 // __Host- cookies can only be set by this host, so another flisk.si site cannot plant one.
-export const COOKIE = '__Host-flisk_platform';
-export const STATE_COOKIE = '__Host-flisk_platform_state';
+export const COOKIE = '__Host-flisk_console';
+export const STATE_COOKIE = '__Host-flisk_console_state';
 export const SESSION_SECONDS = 30 * 24 * 3600;
 const enc = new TextEncoder();
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

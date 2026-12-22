@@ -15,7 +15,7 @@ The site is an admin panel: you see your services and act on them. We looked at 
 1. The name people see is Flisk Console, and every link uses `console.flisk.si`.
 2. `platform.flisk.si` redirects (308) to the same path. It still serves `/sdk.js` itself, because a page may load the SDK from there.
 3. **Pages now go through the Worker**, because a static file would be served before the redirect. That is one Worker request for each page load, not for each click. Scripts, icons and the SDK stay free. This changes point 1 of 0005.
-4. Names nobody sees stay: the Worker `flisk-platform`, the caller `platform`, its keys, and the cookies. Changing them would break the calls to Ship and lose saved projects.
+4. The word platform is not used anywhere else, also not in cookies or in the name this site signs its calls with (`console`). One exception: the Worker is still called `flisk-platform`, because its saved projects belong to that name. Nobody sees it.
 
 ## Consequences
 

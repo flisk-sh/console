@@ -8,7 +8,7 @@ On a saved project, Deploy now deploys. You stay in the console, see each step, 
 
 ## Context
 
-The owner accepted [connectors ADR 0132](https://github.com/flisk-sh/connectors/blob/main/docs/adr/0132-platform-acts-for-a-person.md) on 2026-12-22: the console may act for a person, in a fixed list of actions, starting with Ship.
+The owner accepted [connectors ADR 0132](https://github.com/flisk-sh/connectors/blob/main/docs/adr/0132-console-acts-for-a-person.md) on 2026-12-22: the console may act for a person, in a fixed list of actions, starting with Ship.
 
 ## Decision
 

@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { Theme } from '@astryxdesign/core/theme';
 import { App } from './App.jsx';
 
-const KEY = 'flisk_platform_scheme';
+const KEY = 'flisk_console_scheme';
 const saved = () => { try { return localStorage.getItem(KEY) || 'system'; } catch { return 'system'; } };
 
 function Root() {

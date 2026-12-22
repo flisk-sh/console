@@ -44,7 +44,7 @@ const makeEnv = (extra = {}) => ({
 });
 const ctx = { waitUntil() {} };
 const call = (path, { env = makeEnv(), deps = {}, ...init } = {}) => handle(new Request(`${ORIGIN}${path}`, init), env, ctx, { now: NOW, ...deps });
-const as = async (user = { login: 'ana', id: 7 }) => ({ cookie: `__Host-flisk_platform=${await makeSession('test-only', user, NOW)}`, origin: ORIGIN });
+const as = async (user = { login: 'ana', id: 7 }) => ({ cookie: `__Host-flisk_console=${await makeSession('test-only', user, NOW)}`, origin: ORIGIN });
 
 describe('what a person can type', () => {
   test('sites', () => {
@@ -146,7 +146,7 @@ describe('sign-in', () => {
     expect(back.origin + back.pathname).toBe(`${ORIGIN}/auth/done`);
     const res = await done(back.searchParams.get('s'), await token(), cookie);
     expect(res.headers.get('location')).toBe('/check?site=a.com');
-    const session = res.headers.getSetCookie().find((c) => c.startsWith('__Host-flisk_platform='));
+    const session = res.headers.getSetCookie().find((c) => c.startsWith('__Host-flisk_console='));
     expect(session).toContain('HttpOnly; Secure; SameSite=Lax');
     expect(await (await call('/api/me', { headers: { cookie: session.split(';')[0] } })).json()).toEqual({ login: 'ana' });
   });
@@ -158,7 +158,7 @@ describe('sign-in', () => {
     for (const t of tries) {
       const res = await done(...t);
       expect(res.headers.get('location')).toBe('/?signin=failed');
-      expect(res.headers.getSetCookie().some((c) => c.startsWith('__Host-flisk_platform='))).toBe(false);
+      expect(res.headers.getSetCookie().some((c) => c.startsWith('__Host-flisk_console='))).toBe(false);
     }
   });
   test('a changed or old session is nobody', async () => {

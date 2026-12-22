@@ -27,12 +27,12 @@ export function shipClient(env, login, now = Date.now()) {
     const key = newestKey(env);
     if (!key || !env.SHIP) throw new ShipError(503, 'Deploying from here is not set up yet. Open Ship to deploy.');
     const [method, path] = ROUTES[action];
-    const jwt = await signServiceJwt({ iss: 'platform', kid: key.kid, aud: SHIP, login, action, why: 'person' }, key.privateKey, now / 1000);
+    const jwt = await signServiceJwt({ iss: 'console', kid: key.kid, aud: SHIP, login, action, why: 'person' }, key.privateKey, now / 1000);
     let res;
     try {
       res = await env.SHIP.fetch(new Request(SHIP + path.replace('{id}', id), {
         method,
-        headers: { authorization: `Bearer ${jwt}`, 'content-type': 'application/json', 'user-agent': 'flisk-platform' },
+        headers: { authorization: `Bearer ${jwt}`, 'content-type': 'application/json', 'user-agent': 'flisk-console' },
         body: body && JSON.stringify(body),
         signal: AbortSignal.timeout(20_000),
       }));

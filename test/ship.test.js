@@ -37,7 +37,7 @@ function fakeShip({ projects = [], deploy = () => Response.json({ id: 'd'.repeat
 const app = (over = {}) => ({ id: 'b'.repeat(16), repo: 'Ana/Shop', target: 'fleet', deployId: 'c'.repeat(16), status: 'live', sleeping: false, domain: 'shop-ana.app.flisk.si', shortDomain: null, ...over });
 const makeEnv = (SHIP) => ({ PUBLIC_ORIGIN: ORIGIN, SESSION_SECRET: 'test-only', SHIP, [`FS1_KEY_${KID}`]: priv });
 async function call(path, { env, body, signedIn = NOW, headers = {}, anonymous } = {}) {
-  const cookie = anonymous ? {} : { cookie: `__Host-flisk_platform=${await makeSession('test-only', { login: 'ana', id: 7 }, signedIn)}` };
+  const cookie = anonymous ? {} : { cookie: `__Host-flisk_console=${await makeSession('test-only', { login: 'ana', id: 7 }, signedIn)}` };
   const res = await handle(new Request(ORIGIN + path, { method: body ? 'POST' : 'GET', headers: { ...cookie, origin: ORIGIN, ...headers }, body: body && JSON.stringify(body) }), env, { waitUntil() {} }, { now: NOW });
   return { status: res.status, body: await res.json() };
 }
@@ -49,8 +49,8 @@ describe('calls to Ship', () => {
     expect(ship.calls.map((c) => c.action)).toEqual(['project_list', 'project_deploy']);
     const { jwt } = ship.calls[1];
     expect(decodeProtectedHeader(jwt)).toEqual({ alg: 'EdDSA', typ: 'flisk-service+jwt', kid: KID });
-    const callers = callersWithKeys({ platform: { actions: ['project_deploy'], why: ['person'] } }, { [`FS1_PUB_PLATFORM_${KID}`]: pub });
-    expect(await verifyServiceJwt(jwt, { callers, aud: 'https://ship.flisk.si', action: 'project_deploy', now: NOW / 1000 })).toMatchObject({ iss: 'platform', login: 'ana', why: 'person' });
+    const callers = callersWithKeys({ console: { actions: ['project_deploy'], why: ['person'] } }, { [`FS1_PUB_CONSOLE_${KID}`]: pub });
+    expect(await verifyServiceJwt(jwt, { callers, aud: 'https://ship.flisk.si', action: 'project_deploy', now: NOW / 1000 })).toMatchObject({ iss: 'console', login: 'ana', why: 'person' });
   });
   test('a repository Ship does not know yet is added first', async () => {
     const ship = fakeShip();

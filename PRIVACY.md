@@ -20,8 +20,8 @@ When you open a project, we ask Ship whether its repository is online, in your n
 
 | Name | What it holds |
 | --- | --- |
-| `__Host-flisk_platform` | A cookie that keeps you signed in for 30 days |
-| `__Host-flisk_platform_state` | A cookie that protects the sign-in while it happens, for 10 minutes |
-| `flisk_platform_scheme` | Light, dark or the same as your computer |
+| `__Host-flisk_console` | A cookie that keeps you signed in for 30 days |
+| `__Host-flisk_console_state` | A cookie that protects the sign-in while it happens, for 10 minutes |
+| `flisk_console_scheme` | Light, dark or the same as your computer |
 
 Flisk Analytics counts visits to these pages. It sets no cookies. Your picture comes from github.com when you are signed in.
