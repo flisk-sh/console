@@ -114,7 +114,7 @@ const worker = createWorker<Env>({
     if (pathname === '/api/me') {
       if (call.req.method !== 'DELETE') return fail(405, 'Method not allowed.');
       await accountOf(call.env, call.user).fetch('https://account/', { method: 'DELETE' });
-      return worker.signedOut();
+      return worker.signedOut(call.env);
     }
     if (pathname === '/api/ship' || pathname.startsWith('/api/ship/')) return ship(call);
     if (pathname === '/api/projects' || pathname.startsWith('/api/projects/')) return projects(call);

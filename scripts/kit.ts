@@ -10,12 +10,17 @@ import { join } from 'node:path';
 
 const SOURCE = 'https://github.com/flisk-sh/portal-template.git';
 const STAMP = 'KIT';
+const GEL_MARK = Buffer.from('// gel:shared ');
 
-/** One fingerprint for the names and contents of every file in a kit folder. */
+/** One fingerprint for the names and contents of every file in a kit folder. A file marked "gel:shared" is left out: flisk-sh/gel
+ *  owns it, checks it and renews it in every repository by itself. */
 export function fingerprint(dir: string): string {
   const hash = createHash('sha256');
   const files = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && f.name !== STAMP).map((f) => join(f.parentPath, f.name).slice(dir.length).replaceAll('\\', '/')).sort((a, b) => (a < b ? -1 : 1));
-  for (const f of files) hash.update(`${f}\0`).update(readFileSync(join(dir, f))).update('\0');
+  for (const f of files) {
+    const text = readFileSync(join(dir, f));
+    if (!text.subarray(0, 14).equals(GEL_MARK)) hash.update(`${f}\0`).update(text).update('\0');
+  }
   return hash.digest('hex').slice(0, 16);
 }
 export const stampOf = (dir: string) => readFileSync(join(dir, STAMP), 'utf8').trim();

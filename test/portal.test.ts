@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
-import { readdirSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { FolderIcon } from '@heroicons/react/24/outline';
 import { definePortal, findScreen, matchPath, menuPaths, type PortalConfig } from '../kit/config.ts';
 import { findables } from '../kit/Finder.tsx';
@@ -13,6 +15,18 @@ const page = () => null;
 test('the kit was not edited by hand', () => {
   // In the template: run `bun run kit stamp` after a change. In a portal: change the template, then `bun run kit update`.
   expect(stampOf('kit')).toBe(fingerprint('kit'));
+});
+
+test('a file that flisk-sh/gel renews does not change the fingerprint, any other file does', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'kit-test-'));
+  try {
+    writeFileSync(join(dir, 'own.ts'), 'one');
+    const before = fingerprint(dir);
+    writeFileSync(join(dir, 'shared.js'), '// gel:shared a/shared.js 1234\nnew text');
+    expect(fingerprint(dir)).toBe(before);
+    writeFileSync(join(dir, 'own.ts'), 'two');
+    expect(fingerprint(dir)).not.toBe(before);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('there is no stylesheet and no page of HTML except the empty index.html', () => {
