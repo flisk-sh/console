@@ -40,7 +40,10 @@ const makeEnv = (extra = {}) => ({
   PUBLIC_ORIGIN: ORIGIN, LOGIN_ORIGIN: 'https://login.flisk.si', LOGIN_PUBLIC_KEY: publicKey, SESSION_SECRET: 'test-only', ACCOUNTS: accounts(),
   CITABLE: service({ score: 80, grade: 'B', checks: [{ title: 'A', status: 'pass' }, { title: 'Add llms.txt', status: 'fail' }] }),
   LINK_PREVIEW: service({ score: 60, checks: [{ id: 'og:image', points: 0, max: 20 }] }),
-  README: service({ score: 90, grade: 'A', groups: [{ checks: [{ title: 'Install', pass: false, max: 3 }] }] }), ...extra,
+  README: service({ score: 90, grade: 'A', groups: [{ checks: [{ title: 'Install', pass: false, max: 3 }] }] }),
+  MAIL: service({ score: 84, checks: [{ id: 'mx', status: 'pass', points: 15, max: 15 }, { id: 'tls-rpt', status: 'fail', points: 0, max: 5 }, { id: 'dmarc', status: 'partial', points: 20, max: 30 }] }),
+  PINS: service({ score: 85, counts: { mutable: 1, pinned: 6 } }), VERSIONS: service({ score: 25, findings: [{ product: 'nodejs', version: '20', status: 'eol' }, { product: 'go', version: '1.30', status: 'supported' }] }),
+  RANKER: service({ error: 'not tracked' }, 404), ...extra,
 });
 const ctx = { waitUntil() {} };
 const call = (path, { env = makeEnv(), deps = {}, ...init } = {}) => handle(new Request(`${ORIGIN}${path}`, init), env, ctx, { now: NOW, ...deps });
@@ -99,7 +102,21 @@ describe('/api/check', () => {
     expect(got.preview).toMatchObject({ score: 60, fixes: ['og:image'] });
     expect(got.readme).toMatchObject({ score: 90, fixes: ['Install'] });
     expect(got.gel).toEqual({ check: 'gel', state: 'ok', found: false });
+    expect(got.mail).toEqual({ check: 'mail', state: 'ok', domain: 'a.com', score: 84, fixes: ['DMARC', 'TLS-RPT'] });
+    expect(got.pins).toMatchObject({ score: 85, fixes: ['pin 1 of 7 actions'] });
+    expect(got.versions).toMatchObject({ score: 25, fixes: ['nodejs 20'] });
+    expect(got.stars).toEqual({ check: 'stars', state: 'ok', found: false });
     expect(env.CITABLE.seen[0].headers.get('cf-connecting-ip')).toBe('9.9.9.9');
+  });
+  test('nothing to judge is not a bad score, and a half answer is not a score', async () => {
+    const fetch = async () => new Response('', { status: 404 });
+    const mail = service({ score: 34, checks: [{ id: 'mx', status: 'partial', points: 5, max: 15 }] });
+    const got = await lines(await call('/api/check?site=www.shop.a.com&repo=o/r', { env: makeEnv({ MAIL: mail, PINS: service({ score: null, incomplete: false }), VERSIONS: service({ score: null, incomplete: true }), RANKER: service({ stars: 5 }) }), deps: { fetch } }));
+    expect(new URL(mail.seen[0].url).searchParams.get('domain')).toBe('shop.a.com');
+    expect(got.mail).toEqual({ check: 'mail', state: 'ok', domain: 'shop.a.com', none: true });
+    expect(got.pins).toEqual({ check: 'pins', state: 'ok', none: true });
+    expect(got.versions.state).toBe('unknown');
+    expect(got.stars).toMatchObject({ found: true, stars: 5 });
   });
   test('follows a public redirect and refuses a private one', async () => {
     const to = (l) => () => new Response(null, { status: 301, headers: { location: l } });

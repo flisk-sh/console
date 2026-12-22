@@ -80,18 +80,22 @@ export async function checkSite(site, { fetch: fetchFn = fetch, clock = () => pe
   }
 }
 
-// A score from another Flisk service, over its service binding. `unknown` when it does not answer: never a made-up number.
-async function score(check, name, binding, url, ip, pick) {
+// An answer from another Flisk service, over its service binding. `unknown` when it does not answer: never a made-up number.
+async function ask(check, name, binding, url, ip, read) {
   try {
     if (!binding) throw new Error('no binding');
     const res = await binding.fetch(new Request(url, { headers: { 'user-agent': AGENT, ...(ip && { 'cf-connecting-ip': ip }) }, signal: AbortSignal.timeout(25_000) }));
-    const body = await res.json();
-    if (!res.ok || typeof body.score !== 'number') throw new Error(`answered ${res.status}`);
-    return { check, state: 'ok', score: body.score, ...pick(body) };
+    return { check, state: 'ok', ...read(await res.json(), res) };
   } catch {
     return { check, state: 'unknown', message: `${name} could not check this right now.` };
   }
 }
+const needOk = (body, res) => { if (!res.ok || body.error) throw new Error(`answered ${res.status}`); };
+const score = (check, name, binding, url, ip, pick) => ask(check, name, binding, url, ip, (body, res) => {
+  needOk(body, res);
+  if (typeof body.score !== 'number') throw new Error('no score');
+  return { score: body.score, ...pick(body) };
+});
 const firstFixes = (list) => list.slice(0, 3);
 
 export const checkCitable = (site, env, ip) =>
@@ -111,6 +115,39 @@ export const checkReadme = (repo, env, ip) =>
     fixes: firstFixes((b.groups || []).flatMap((g) => g.checks || []).filter((c) => c.pass === false).sort((a, z) => z.max - a.max).map((c) => String(c.title))),
   }));
 
+/** Does mail from this domain arrive. An address under another domain, such as shop.example.com, often has no mail of its own: then no score. */
+export const checkMail = (site, env, ip) => {
+  const domain = site.host.replace(/^www\./, '');
+  return ask('mail', 'Email Domain Score', env.MAIL, `https://mail-score.flisk.si/api/check?domain=${encodeURIComponent(domain)}`, ip, (b, res) => {
+    needOk(b, res);
+    if (typeof b.score !== 'number') throw new Error('no score');
+    if (domain.split('.').length > 2 && b.checks?.find((c) => c.id === 'mx')?.status !== 'pass') return { domain, none: true };
+    return { domain, score: b.score, fixes: firstFixes((b.checks || []).filter((c) => c.points < c.max).sort((x, y) => (y.max - y.points) - (x.max - x.points)).map((c) => c.id.toUpperCase())) };
+  });
+};
+
+// Both read a repository's files and answer `score: null` when there is nothing to judge.
+const repoScore = (check, name, binding, host, repo, ip, fixes) =>
+  ask(check, name, binding, `https://${host}/api/check?repo=${encodeURIComponent(repo)}`, ip, (b, res) => {
+    needOk(b, res);
+    if (typeof b.score === 'number') return { score: b.score, fixes: fixes(b) };
+    if (b.score !== null || b.incomplete) throw new Error('not complete');
+    return { none: true };
+  });
+export const checkPins = (repo, env, ip) => repoScore('pins', 'Actions Pin Check', env.PINS, 'pin-check.flisk.si', repo, ip,
+  ({ counts: c }) => (c.mutable ? [`pin ${c.mutable} of ${c.mutable + c.pinned} actions`] : []));
+export const checkVersions = (repo, env, ip) => repoScore('versions', 'Still Supported', env.VERSIONS, 'eol-check.flisk.si', repo, ip,
+  (b) => firstFixes([...new Set((b.findings || []).filter((f) => f.status === 'eol' || f.status === 'ending').map((f) => `${f.product} ${f.version}`))]));
+
+/** The stars Ranker counts for the repository, or that it is not listed there. */
+export const checkStars = (repo, env, ip) =>
+  ask('stars', 'Ranker', env.RANKER, `https://ranker.flisk.si/api/v1/stars?repo=${encodeURIComponent(`https://github.com/${repo}`)}`, ip, (b, res) => {
+    if (res.status === 404) return { found: false };
+    needOk(b, res);
+    if (!Number.isSafeInteger(b.stars)) throw new Error('no stars');
+    return { found: true, stars: b.stars };
+  });
+
 /** Does GEL guard the repository: its workflow file is there, or it is not. Public repositories only. */
 export async function checkGel(repo, { fetch: fetchFn = fetch } = {}) {
   try {
@@ -126,7 +163,7 @@ export async function checkGel(repo, { fetch: fetchFn = fetch } = {}) {
 /** Every check for this site and repository, as promises that never reject. */
 export function runChecks({ site, repo }, env, ip, deps = {}) {
   return [
-    ...(site ? [checkSite(site, deps), checkCitable(site, env, ip), checkPreview(site, env, ip)] : []),
-    ...(repo ? [checkReadme(repo, env, ip), checkGel(repo, deps)] : []),
+    ...(site ? [checkSite(site, deps), checkCitable(site, env, ip), checkPreview(site, env, ip), checkMail(site, env, ip)] : []),
+    ...(repo ? [checkReadme(repo, env, ip), checkGel(repo, deps), checkPins(repo, env, ip), checkVersions(repo, env, ip), checkStars(repo, env, ip)] : []),
   ];
 }
