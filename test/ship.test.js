@@ -49,8 +49,8 @@ describe('calls to Ship', () => {
     expect(ship.calls.map((c) => c.action)).toEqual(['project_list', 'project_deploy']);
     const { jwt } = ship.calls[1];
     expect(decodeProtectedHeader(jwt)).toEqual({ alg: 'EdDSA', typ: 'flisk-service+jwt', kid: KID });
-    const callers = callersWithKeys({ platform: { actions: ['project_deploy'], why: ['person'] } }, { [`FS1_PUB_PLATFORM_${KID}`]: pub });
-    expect(await verifyServiceJwt(jwt, { callers, aud: 'https://ship.flisk.si', action: 'project_deploy', now: NOW / 1000 })).toMatchObject({ iss: 'platform', login: 'ana', why: 'person' });
+    const callers = callersWithKeys({ console: { actions: ['project_deploy'], why: ['person'] } }, { [`FS1_PUB_CONSOLE_${KID}`]: pub });
+    expect(await verifyServiceJwt(jwt, { callers, aud: 'https://ship.flisk.si', action: 'project_deploy', now: NOW / 1000 })).toMatchObject({ iss: 'console', login: 'ana', why: 'person' });
   });
   test('a repository Ship does not know yet is added first', async () => {
     const ship = fakeShip();
