@@ -71,6 +71,10 @@ describe('what account.flisk.si can ask for a person', () => {
     await add(env, 7, 'Shop');
     for (let i = 0; i < 20; i++) expect((await send(env, 'DELETE', await token('person_delete', { githubId: 100 + i }))).status).toBe(200);
     expect((await send(env, 'DELETE', await token('person_delete'))).status).toBe(429);
+    const many = async (e, now) => (await quiet(() => handle(new Request(`${ORIGIN}/person-data?check=limit`), e, undefined, { now }))).json();
+    expect(await many(env, NOW)).toEqual({ service: 'platform', many: true }); // what GEL asks, to tell the owner
+    expect(await many(env, NOW + 3600_001)).toEqual({ service: 'platform', many: false });
+    expect(await many(makeEnv(), NOW)).toEqual({ service: 'platform', many: false });
     expect(await count(env, 7)).toBe(1);
     const later = NOW + HOUR + 1000;
     expect((await send(env, 'DELETE', await token('person_delete', {}, later), { now: later })).status).toBe(200);
