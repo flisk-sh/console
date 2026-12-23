@@ -28,3 +28,5 @@ account.flisk.si can ask this site for a copy of your projects, or to delete the
 | `platform_sidebar` | How wide the menu is, and if it is folded |
 
 Flisk Analytics counts visits to these pages. It sets no cookies. Your picture comes from github.com when you are signed in.
+
+The typeface, Flisk Sans, loads from GitHub (raw.githubusercontent.com, with its stylesheet from flisk.si), so GitHub receives your IP address.

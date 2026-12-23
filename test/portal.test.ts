@@ -29,9 +29,25 @@ test('a file that flisk-sh/gel renews does not change the fingerprint, any other
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('there is no stylesheet and no page of HTML except the empty index.html and the privacy page', () => {
+test('there is no stylesheet and no page of HTML except the empty index.html, the privacy page and the one typeface file of the kit', () => {
   const files = ['src', 'kit', 'worker', 'public'].flatMap((d) => readdirSync(d, { recursive: true }).map((f) => `${d}/${f}`));
-  expect(files.filter((f) => /\.(css|scss|less|html?)$/.test(f))).toEqual(['public/privacy/index.html']);
+  expect(files.filter((f) => /\.(css|scss|less|html?)$/.test(f))).toEqual(['kit/flisk-sans.css', 'public/privacy/index.html']);
+});
+
+test('the typeface is Flisk Sans: the stylesheet is linked, the policy allows it, the theme own font is gone', () => {
+  const html = readFileSync('index.html', 'utf8');
+  expect(html).toContain('<link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1">');
+  expect(html).toContain('"Flisk Sans"'); // the page that shows without JavaScript
+  const csp = /Content-Security-Policy: (.*)/.exec(readFileSync('public/_headers', 'utf8'))?.[1] ?? '';
+  expect(/style-src [^;]*https:\/\/flisk\.si\b/.test(csp)).toBe(true);
+  expect(/font-src [^;]*https:\/\/raw\.githubusercontent\.com\b/.test(csp)).toBe(true);
+  expect(csp).not.toMatch(/googleapis|gstatic/);
+  const css = readFileSync('kit/flisk-sans.css', 'utf8');
+  expect(css).toContain("--font-family-body: 'Flisk Sans'");
+  expect(css).toContain("--font-family-heading: 'Flisk Sans'");
+  expect(readFileSync('kit/theme.ts', 'utf8')).not.toContain('fonts.css'); // Figtree and its files are not shipped
+  expect(readFileSync('PRIVACY.md', 'utf8')).toContain('Flisk Sans');
+  expect(readFileSync('public/privacy/index.html', 'utf8')).toContain('raw.githubusercontent.com');
 });
 
 test('the privacy page is one file with no script and no outside stylesheet, and it links the shared terms', () => {
