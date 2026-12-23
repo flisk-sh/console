@@ -22,8 +22,10 @@ export class Deletions {
       return Response.json({ first: rows('INSERT INTO tokens (jti, exp) VALUES (?, ?) ON CONFLICT(jti) DO NOTHING RETURNING jti', jti, exp).length === 1 });
     }
     rows('DELETE FROM people WHERE at <= ?', now - HOUR);
-    rows('INSERT INTO people (id, at) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET at = excluded.at', person, now);
-    await this.storage.setAlarm(now + HOUR);
+    if (person) {
+      rows('INSERT INTO people (id, at) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET at = excluded.at', person, now);
+      await this.storage.setAlarm(now + HOUR);
+    }
     return Response.json({ count: rows('SELECT COUNT(*) AS n FROM people')[0].n });
   }
 
@@ -56,5 +58,6 @@ export async function personRoutes(req, env, now) {
     },
     firstUse: async ({ jti, exp }) => (await ask({ jti, exp })).first,
     countDelete: async ({ githubId }) => (await ask({ person: githubId })).count,
+    recent: async () => (await ask({})).count,
   });
 }
