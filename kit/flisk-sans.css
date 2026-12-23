@@ -17,3 +17,7 @@
 .astryx-text[data-type^="display"] {
   letter-spacing: -0.016em;
 }
+
+/* The Flisk bar (https://flisk.si/assets/bar.js) sits above the portal and is 65px high. Astryx makes its shell as high as the window,
+   so without this the foot of the sidebar (sign-in) falls below the window. !important: Astryx's own rule carries four id selectors. */
+body:has(> flisk-bar) .astryx-app-shell { height: calc(100dvh - 65px) !important; }
