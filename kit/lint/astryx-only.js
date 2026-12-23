@@ -62,7 +62,7 @@ const noOwnStyle = {
     schema: [],
     messages: {
       prop: '"{{name}}" is a style of our own. Use the component\'s own props (variant, size, gap, padding, color) or another component.',
-      sheet: 'No stylesheet of our own. The four Astryx sheets are loaded once, in kit/theme.ts.',
+      sheet: 'No stylesheet of our own. The four Astryx sheets and the Flisk Sans file of the kit are loaded once, in kit/theme.ts.',
     },
   },
   create(context) {
@@ -70,7 +70,7 @@ const noOwnStyle = {
     const sheet = (node) => {
       const from = node.source?.value;
       if (typeof from !== 'string') return;
-      const ours = /\.(css|scss|sass|less|styl)(\?|$)/.test(from) && !(from.startsWith('@astryxdesign/') && /kit[\\/]theme\.ts$/.test(context.filename));
+      const ours = /\.(css|scss|sass|less|styl)(\?|$)/.test(from) && !((from.startsWith('@astryxdesign/') || from === './flisk-sans.css') && /kit[\\/]theme\.ts$/.test(context.filename));
       if (ours) context.report({ node, messageId: 'sheet' });
     };
     return {
