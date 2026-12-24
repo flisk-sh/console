@@ -50,7 +50,11 @@ export function readNew(body, now) {
   const t = readTarget(body);
   if (t.error) return t;
   if (!t.site && !t.repo) return { error: 'Give a website or a repository.' };
-  const name = cleanName(body?.name) || t.host || t.repo.split('/')[1];
+  // A person's page on a shared address is named by its last part: pages.flisk.si/@lena/salon-lena is "salon-lena". A short path such as
+  // example.com/en is still example.com.
+  const parts = t.site.split('/').slice(1).filter(Boolean);
+  const page = parts.length > 1 ? parts.at(-1) : '';
+  const name = cleanName(body?.name) || cleanName(page) || t.host || t.repo.split('/')[1];
   return { project: { id: crypto.randomUUID(), name, site: t.site, repo: t.repo, links: [], created: now } };
 }
 

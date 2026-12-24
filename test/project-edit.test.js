@@ -146,6 +146,14 @@ describe('links', () => {
   });
 });
 
+test('a page on a shared address is named by its last part, and a website by its address', async () => {
+  const e = env();
+  const name = async (site) => (await add(e, { site })).body.project.name;
+  expect(await name('https://pages.flisk.si/@lena/salon-lena/')).toBe('salon-lena');
+  expect(await name('example.com/en')).toBe('example.com');
+  expect(await name('b.com')).toBe('b.com');
+});
+
 describe('a list from before links and edits', () => {
   test('keeps every id, and reads as having no links', async () => {
     const e = env((db) => {
