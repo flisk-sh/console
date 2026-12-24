@@ -20,6 +20,7 @@ import { checkUrl, type Project } from '../api.ts';
 import { UpMark } from '../Connections.tsx';
 import { useProjects } from '../projects.tsx';
 import { PracticeBanner } from '../PracticeBanner.tsx';
+import { COURSE_URL } from '../samples.ts';
 import { STARTS } from '../starts.ts';
 import { TargetInput } from '../TargetInput.tsx';
 import { useCheck } from '../useCheck.ts';
@@ -27,6 +28,7 @@ import { useCheck } from '../useCheck.ts';
 // Only what a new project can use today.
 const ADDS = [
   { name: 'A public address', about: 'Ship builds your repository and puts it online.', icon: '/marks/ship.svg', to: '/start' },
+  { name: 'Analytics', about: 'Visits without cookies. Free for 3 websites.', icon: '/icons/flisk-analytics.svg', to: '/connect' },
   { name: 'AI', about: 'A free model with an OpenAI-style API. Everyone shares its daily limit.', icon: '/icons/flisk-inference.svg', to: '/connect' },
   { name: 'Checks', about: 'See if links, email, README and AI answers show your project well.', icon: '/icons/citable.svg', to: '/connect' },
 ];
@@ -59,7 +61,7 @@ function Start() {
               <ListItem key={x.name} href={x.to} label={<Text weight="semibold">{x.name}</Text>} description={x.about} startContent={<Avatar src={x.icon} alt="" name={x.name} shape="rounded" size="md" tooltip={false} />} />
             ))}
           </List>
-          <Text color="secondary">Analytics is invite only, and error reports are not open to other apps yet. <Link href="/services">See every service</Link></Text>
+          <Text color="secondary">Error reports are not open to other apps yet. <Link href="/services">See every service</Link></Text>
         </VStack>
       </VStack>
     </Page>
@@ -83,7 +85,13 @@ function Overview() {
   const body = () => {
     if (!projects) return <LoadingRows label="Loading your projects" />;
     if (error && !projects.length) return <Failed message={error} onRetry={() => { void load(); }} />;
-    if (!projects.length) return <Empty icon={FolderIcon} title="No projects yet" message="Start with React, or add a repository or a website that you already have." action={<HStack gap={2} wrap="wrap"><Button variant="primary" label="Start a project" href="/start" /><Button label="Add what I have" href="/new" /></HStack>} />;
+    if (!projects.length) return <Empty icon={FolderIcon} title="No projects yet" message="Start with React, or add a repository or a website that you already have."
+      action={(
+        <VStack gap={4} hAlign="center">
+          <HStack gap={2} wrap="wrap" hAlign="center"><Button variant="primary" label="Start a project" href="/start" /><Button label="Add what I have" href="/new" /></HStack>
+          <Text type="supporting" color="secondary" justify="center">Want to learn it lesson by lesson? <Link href={COURSE_URL} isExternalLink>Take the free course</Link></Text>
+        </VStack>
+      )} />;
     return <List hasDividers edge="flush">{projects.map((p) => <ProjectRow key={p.id} p={p} />)}</List>;
   };
   return <Page title="Your projects" about="Each one is a website, a repository, or both." width="mixed"><VStack gap={5}><PracticeBanner />{body()}</VStack></Page>;

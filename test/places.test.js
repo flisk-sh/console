@@ -3,7 +3,7 @@ import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { checkDesign, checkPlace, publishedAt, readDesign } from '../worker/repo-files.js';
-import { folderProblem, newDesignUrl, newPageUrl, pageAddress, pagesWorkflow, slugOf, slugProblem, takeDownUrl } from '../src/places.ts';
+import { folderProblem, newDesignUrl, newPageUrl, pageAddress, pagesWorkflow, slugOf, slugProblem, takeDownUrl, whereItGoes } from '../src/places.ts';
 import { readWires } from '../src/services.ts';
 
 const REFS = '001e# service=git-upload-pack\n0000015b1234 HEAD\0multi_ack symref=HEAD:refs/heads/trunk object-format=sha1\n';
@@ -100,6 +100,12 @@ test('a design system is read, and only real colours pass', async () => {
   expect(await checkDesign('o/r', repo({}))).toEqual({ check: 'design', state: 'ok', found: false });
   expect(await checkDesign('o/r', repo({ 'docs/design/tokens.json': '{' }))).toMatchObject({ found: true, rules: false, broken: true });
   expect(readDesign('{"color":{"brand":{"$value":"#f00"}}}').themes).toEqual([]);
+});
+test('the setup says which place fits and why, and offers a choice only when there is one', () => {
+  expect(whereItGoes({ fits: 'ship', why: 'It has to be built first', needsBuild: true })).toBe('It has to be built first, so Ship fits: it builds your app and gives it an address.');
+  expect(whereItGoes({ fits: 'ship', why: 'It has a start script' })).toStartWith('It has a start script, so Ship fits');
+  expect(whereItGoes({ fits: 'pages', why: 'It has index.html and no server' })).toStartWith('It has index.html and no server, so Pages fits');
+  for (const unclear of [undefined, {}, { closed: true }]) expect(whereItGoes(unclear)).toContain('You choose');
 });
 test('the Pages line says what was seen', () => {
   const pages = (result, ship) => readWires({ repo: 'o/r', results: { place: { state: 'ok', branch: 'main', ...result } }, ship }).find((s) => s.id === 'pages').wire;

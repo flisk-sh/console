@@ -1,6 +1,6 @@
 // The live check of a site and its repository: only what any visitor can read (docs/adr/0003-live-checks.md).
 // Each check is a function that returns one plain object. The Worker sends each as a JSON line when it is done.
-import { parseSite } from './hosts.js';
+import { isShipHost, parseSite } from './hosts.js';
 import { readSome } from './read.js';
 import { checkDesign, checkPlace } from './repo-files.js';
 
@@ -19,9 +19,17 @@ const HOSTS = [
 ];
 export const hostedOn = (headers) => HOSTS.find(([, is]) => is(headers))?.[0] ?? null;
 
-/** The Flisk Analytics tag in a page: { domain } or null. Reads tags only; it does not run the page. */
+// A tag that is commented out does not run. Split and not one expression, so a page full of "<!--" costs no more than its length.
+const withoutComments = (html) => html.split('<!--').map((part, i) => {
+  if (!i) return part;
+  const end = part.indexOf('-->');
+  return end < 0 ? '' : part.slice(end + 3);
+}).join('');
+
+/** The Flisk Analytics tag in a page: { domain } or null. Reads tags only; it does not run the page.
+ *  A tag ends at the next "<" too, so a page full of "<script" costs no more than its length. */
 export function findTracker(html) {
-  for (const [tag] of html.matchAll(/<script\b[^>]{0,1000}>/gi)) {
+  for (const [tag] of withoutComments(html).matchAll(/<script\b[^<>]{0,1000}>/gi)) {
     if (!/\bsrc\s*=\s*["']?https:\/\/(analytics\.flisk\.si|flisk\.sh)\/a\.js/i.test(tag)) continue;
     return { domain: /\bdata-domain\s*=\s*["']?([a-z0-9.-]{1,253})/i.exec(tag)?.[1].toLowerCase() ?? null };
   }
@@ -48,12 +56,17 @@ export async function checkSite(site, { fetch: fetchFn = fetch, clock = () => pe
         next = { ...to, url: new URL(res.headers.get('location'), next.url).href.replace(/^http:/, 'https:') };
         continue;
       }
-      const html = /html/i.test(res.headers.get('content-type') || '') ? await readSome(res) : (await res.body?.cancel(), '');
+      const type = res.headers.get('content-type') || '';
+      // An app on Ship that is asleep or stopped has no page. A check does not wake it: only a person who opens it does (flisk-sh/ship ADR 0014).
+      const rests = res.status === 404 && isShipHost(next.host) && /text\/plain/i.test(type) && (await readSome(res, 200)).startsWith('This site is not online');
+      const html = !rests && /html/i.test(type) ? await readSome(res) : (await res.body?.cancel().catch(() => {}), '');
       const tracker = findTracker(html);
       return {
         check: 'site', state: res.status < 400 ? 'ok' : 'bad', status: res.status, ms, url: next.url, title: findTitle(html), host: hostedOn(res.headers),
-        analytics: tracker ? { found: true, domain: tracker.domain } : { found: false },
-        ...(res.status >= 400 && { message: `The site answered ${res.status}.` }),
+        // An error page says nothing about the tag in the real one.
+        ...(res.status < 400 && { analytics: tracker ? { found: true, domain: tracker.domain } : { found: false } }),
+        ...(res.status >= 400 && { message: rests ? 'The app is asleep or stopped.' : `The site answered ${res.status}.` }),
+        ...(rests && { rests: true }),
       };
     }
     return { check: 'site', state: 'bad', message: 'The site redirects too many times.' };

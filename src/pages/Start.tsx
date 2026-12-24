@@ -57,6 +57,7 @@ export default function Start() {
           <Text color="secondary">{s.after}</Text>
         </Part>
         <Part title="4. Add what it needs">
+          <Text>The page of your project takes you further: it saves the address, then counts the visits.</Text>
           <Text>Ask a free AI model, or check your page after each deploy. <Link href="/connect">Copy the code</Link>. A key stays on a server, never in React code that runs in the browser.</Text>
         </Part>
         <Text color="secondary">Not React? See a finished app in {OTHERS.map((o, i) => <Fragment key={o.repo}>{i > 0 && (i === OTHERS.length - 1 ? ' or ' : ', ')}<Link href={`https://github.com/${o.repo}`} isExternalLink>{o.name}</Link></Fragment>)}.</Text>

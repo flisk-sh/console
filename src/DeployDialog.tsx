@@ -12,25 +12,61 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { CallError, signInUrl, wordsOf } from '../kit/session.tsx';
-import { shipDeploy, shipPage, shipStop, type PlaceId, type Result, type ShipApp } from './api.ts';
+import { shipDeploy, shipHome, shipPage, shipStop, type PlaceId, type Result, type ShipApp } from './api.ts';
+import { isBuilt, isBusy, isSameDeploy, isUp, SHIP_STEPS } from './services.ts';
 import { folderProblem, newPageUrl, pageAddress, PLACES, slugOf, slugProblem, takeDownUrl } from './places.ts';
 
-interface ShipProps { repo: string; login?: string; app: ShipApp | null; onDone: () => Promise<void>; close: () => void; isPractice?: boolean; needsBuild?: boolean }
-const isUp = (app: ShipApp | null) => app?.status === 'live' || app?.sleeping;
+interface ShipProps { repo: string; login?: string; app: ShipApp | null; onDone: () => Promise<void>; close: () => void; isPractice?: boolean; place?: Result }
 
-function ShipPart({ repo, login, app, onDone, close, isPractice, needsBuild }: ShipProps) {
+/** Ship answered that it has no place to run the app. What that means, what to do there, and the way back (flisk-sh/ship ADR 0029). */
+function NeedsProvider({ repo, login, why, isFiles, onDeploy }: { repo: string; login?: string; why: string; isFiles: boolean; onDeploy: () => Promise<void> }) {
+  const [isOpened, setIsOpened] = useState(false);
+  return (
+    <VStack gap={5}>
+      <Banner status="info" title="One thing first: a computer for your app" description={`Ship said: ${why}.`} />
+      <VStack gap={2}>
+        <Text>{`A provider is a company that lends you a small computer. Your app ${isFiles ? 'is built' : 'runs'} there, in an account that is yours, on its free plan. You connect it once, for all your apps.`}</Text>
+        <Text>1. Open Ship. Your repository is filled in: press Deploy there. Ship then shows the provider to pick, Upstash.</Text>
+        <Text>2. Sign up at Upstash, make an API key, and paste it in Ship. Ship keeps it sealed. Press Connect and deploy.</Text>
+        <Text>3. Come back to this tab. It shows the deploy as it goes on.</Text>
+      </VStack>
+      <HStack gap={2} wrap="wrap">
+        <Button variant={isOpened ? 'secondary' : 'primary'} label="Connect a provider in Ship" href={shipPage(repo, login)} target="_blank" rel="noopener" onClick={() => setIsOpened(true)} />
+        {isOpened && <Button variant="primary" label="It is connected, deploy now" clickAction={onDeploy} />}
+      </HStack>
+    </VStack>
+  );
+}
+
+function ShipPart({ repo, login, app, onDone, close, isPractice, place }: ShipProps) {
   const [problem, setProblem] = useState<CallError | null>(null);
-  const run = (action: (repo: string) => Promise<unknown>) => async () => {
-    setProblem(null);
-    try { await action(repo); await onDone(); close(); } catch (e) { setProblem(e instanceof CallError ? e : new CallError(wordsOf(e))); }
+  // The deploy that was there when Ship asked for a provider. A newer one means that it was solved in Ship.
+  const [refusedAt, setRefusedAt] = useState<string>();
+  const run = (action: (repo: string, isPractice?: boolean) => Promise<unknown>) => async () => {
+    try { await action(repo, isPractice); setProblem(null); await onDone(); close(); } catch (e) {
+      const refused = e instanceof CallError ? e : new CallError(wordsOf(e));
+      setProblem(refused);
+      setRefusedAt(app?.deployId);
+      if (refused.status === 409 && !refused.needs) await onDone(); // a deploy is running already, for example one started in Ship
+    }
   };
+  // Also a deploy that was started in Ship, after the person connected a provider there.
+  if (isBusy(app?.status)) {
+    return (
+      <VStack gap={4}>
+        <Banner status="info" title={`${SHIP_STEPS[app?.step ?? 0]}…`} description={isPractice ? 'These are the steps of a deploy. Nothing starts and nothing is public.' : 'Ship is putting it online. It takes a few minutes, and goes on when you leave this page.'} />
+        <HStack><Button variant="primary" label="Close" onClick={close} /></HStack>
+      </VStack>
+    );
+  }
   const up = isUp(app);
+  const isFiles = isBuilt(app, place);
+  if (problem?.needs === 'provider' && isSameDeploy(refusedAt, app?.deployId)) return <NeedsProvider repo={repo} login={login} why={problem.message} isFiles={isFiles} onDeploy={run(shipDeploy)} />;
   const sleeps = app?.stopAfterMinutes ?? 30;
   return (
     <VStack gap={4}>
       {problem && <Banner status="error" title={problem.message} endContent={
-        problem.needs === 'signin' ? <Button size="sm" label="Sign in" href={signInUrl()} />
-          : problem.needs === 'provider' ? <Button size="sm" label="Connect one in Ship" href={shipPage(repo, login)} target="_blank" rel="noopener" /> : undefined} />}
+        problem.needs === 'signin' ? <Button size="sm" label="Sign in" href={signInUrl()} /> : undefined} />}
       {isPractice && <Banner status="warning" title="You are practising. Nothing is deployed." description="Ship only shows you the steps of a deploy. Nothing starts, nothing is public, nothing costs money, and the address it gives is not real." />}
       {up && app && isPractice && <Text>It would be at {app.domain}. That address is not real.</Text>}
       {up && app && !isPractice && <Text>It is at <Link href={`https://${app.domain}`} isExternalLink>{app.domain}</Link>.{app.sleeping ? ' It is asleep, and wakes when someone opens it.' : ''}</Text>}
@@ -38,13 +74,19 @@ function ShipPart({ repo, login, app, onDone, close, isPractice, needsBuild }: S
         <Text>{isPractice ? 'Press Deploy to see the steps of a deploy, from the clone to the address.' : up ? 'Deploying again puts the newest code online at the same address.' : 'Anyone with the link can open the app.'}</Text>
         {isPractice ? <Text color="secondary">Practice has no computer behind it, so there is nothing to bill.</Text> : app?.target === 'sevalla'
           ? <Text color="secondary">It runs in your own Sevalla account, which can bill you.</Text>
-          : needsBuild ? <Text color="secondary">It is built on a computer in your own provider account, which can bill you if you are past its free plan. Ship keeps the finished files, so the app does not sleep.</Text>
-          : <Text color="secondary">{`It runs on a computer in your own provider account, which can bill you if you are past its free plan.${sleeps ? ` The computer stops ${sleeps} minutes after a deploy and starts again on a visit.` : ''}`}</Text>}
+          : <Text color="secondary">{`It ${isFiles ? 'is built' : 'runs'} on a computer in your own provider account, on its free plan. The provider can bill you if you go past that plan.${isFiles ? ' Ship keeps the finished files, so the app does not sleep.' : sleeps ? ` The computer stops ${sleeps} minutes after a deploy and starts again on a visit.` : ''}`}</Text>}
+        {!isPractice && (isFiles ? <Text color="secondary">Do not put a key or a password in it: everyone who opens the app can read its code. An app that needs a secret needs a server.</Text> : (
+          <Text color="secondary">
+            {'Does it need a key or a password? Secrets are kept in Ship. '}
+            {up ? 'Open Ship, press your app, then Secrets. Save each one, then press Redeploy with these secrets.' : 'Deploy it once first. Then open Ship, press your app, then Secrets.'}
+          </Text>
+        ))}
+        {!isPractice && isFiles && up && <Text color="secondary">To take it offline, delete it in Ship.</Text>}
       </VStack>
       <HStack gap={2} wrap="wrap">
         <Button variant="primary" label={up ? 'Deploy again' : 'Deploy'} clickAction={run(shipDeploy)} />
-        {app?.status === 'live' && app.target !== 'sevalla' && <Button label="Stop the app" clickAction={run(shipStop)} />}
-        {!isPractice && <Button variant="ghost" label="Settings and log in Ship" href={shipPage(repo, login)} target="_blank" rel="noopener" />}
+        {app?.status === 'live' && app.target !== 'sevalla' && !app.isStatic && <Button label="Stop the app" clickAction={run(shipStop)} />}
+        {!isPractice && <Button variant="ghost" label={isFiles ? 'Open Ship' : 'Secrets and log in Ship'} href={app ? shipHome(login) : shipPage(repo, login)} target="_blank" rel="noopener" />}
       </HStack>
     </VStack>
   );
@@ -106,7 +148,7 @@ export function DeployDialog({ repo, login, app, place, start, isOpen, setIsOpen
                 ))}
               </RadioList>
             )}
-            {shown === 'ship' ? <ShipPart repo={repo} login={login} app={app} onDone={onDone} close={() => setIsOpen(false)} isPractice={isPractice} needsBuild={place?.needsBuild} /> : <PagesPart repo={repo} place={place} />}
+            {shown === 'ship' ? <ShipPart repo={repo} login={login} app={app} onDone={onDone} close={() => setIsOpen(false)} isPractice={isPractice} place={place} /> : <PagesPart repo={repo} place={place} />}
           </VStack>
         </LayoutContent>
       )} />

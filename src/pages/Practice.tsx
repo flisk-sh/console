@@ -29,7 +29,7 @@ export default function Practice() {
             : 'Practice has its own projects, apart from yours. Nothing is deployed, nothing is public, no key is needed and nothing costs money. It ends by itself after 7 days without use.'} />
         <Text>
           {active
-            ? 'Your own projects are hidden while you practise, and are exactly as you left them when you leave. Deploying is turned off here.'
+            ? 'Your own projects are hidden while you practise, and are exactly as you left them when you leave. A deploy shows its steps here and starts nothing.'
             : 'Start practice, add a website or a repository, and look around. Your real projects do not change.'}
         </Text>
         <HStack gap={3}>

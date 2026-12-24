@@ -6,8 +6,9 @@ export const MAX_PROJECTS = 50;
 const json = (body, status = 200) => Response.json(body, { status });
 const same = (a, b) => a !== '' && a.toLowerCase() === b.toLowerCase();
 
-// links and updated are later additions: rows from before have none, which reads as no links and "never edited".
-const shape = ({ links, updated, ...p }) => ({ ...p, links: JSON.parse(links || '[]'), updated: updated || p.created });
+// links, updated and tag are later additions: rows from before have none, which reads as no links, "never edited" and no tag.
+// tag: when the platform last saw the Flisk Analytics tag in the page of `site` (docs/adr/0015). Left out when it never did.
+const shape = ({ links, updated, tag, ...p }) => ({ ...p, links: JSON.parse(links || '[]'), updated: updated || p.created, ...(tag && { tag }) });
 
 export class Account {
   constructor(state) {
@@ -29,6 +30,7 @@ export class Account {
     const have = this.rows("SELECT name FROM pragma_table_info('projects')").map((c) => c.name);
     if (!have.includes('links')) this.rows("ALTER TABLE projects ADD COLUMN links TEXT NOT NULL DEFAULT '[]'");
     if (!have.includes('updated')) this.rows('ALTER TABLE projects ADD COLUMN updated INTEGER NOT NULL DEFAULT 0');
+    if (!have.includes('tag')) this.rows('ALTER TABLE projects ADD COLUMN tag INTEGER NOT NULL DEFAULT 0');
 
     const id = new URL(req.url).pathname.slice(1);
     if (req.method === 'GET') return json({ projects: this.list() });
@@ -38,7 +40,15 @@ export class Account {
       return json({ ok: true });
     }
     const body = await req.json();
+    if (req.method === 'PUT') return this.sawTag(id, body);
     return req.method === 'PATCH' ? this.edit(id, body.change, body.now) : this.add(body.project, body.by);
+  }
+
+  // What the Worker saw in the page of `site`. Not an edit, so `updated` stays. A site that was changed meanwhile was not looked at.
+  sawTag(id, { site, tag }) {
+    this.rows('UPDATE projects SET tag = ? WHERE id = ? AND site = ?', tag, id, site);
+    const project = this.list().find((x) => x.id === id);
+    return project ? json({ project }) : json({ error: 'Not found.' }, 404);
   }
 
   // Adding what the person already has changes nothing in a second project. A project that has the site but not the repo (or the other
@@ -70,13 +80,14 @@ export class Account {
     const old = all.find((x) => x.id === id);
     if (!old) return json({ error: 'Not found.' }, 404);
     const next = { ...old, ...change };
+    if (next.site !== old.site) delete next.tag; // it was seen in another page
     if (!next.site && !next.repo) return json({ error: 'A project needs a website or a repository.' }, 400);
     for (const [field, word] of [['site', 'website'], ['repo', 'repository']]) {
       if (change[field] === undefined || !next[field] || same(old[field], next[field])) continue;
       const other = all.find((x) => x.id !== id && same(x[field], next[field]));
       if (other) return json({ error: `${other.name} already uses this ${word}.` }, 409);
     }
-    this.rows('UPDATE projects SET name = ?, site = ?, repo = ?, links = ?, updated = ? WHERE id = ?', next.name, next.site, next.repo, JSON.stringify(next.links), now, id);
+    this.rows('UPDATE projects SET name = ?, site = ?, repo = ?, links = ?, updated = ?, tag = ? WHERE id = ?', next.name, next.site, next.repo, JSON.stringify(next.links), now, next.tag ?? 0, id);
     return json({ project: { ...next, updated: now } });
   }
 }

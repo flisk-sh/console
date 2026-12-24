@@ -332,6 +332,18 @@ describe('every route, in practice', () => {
     expect(ana.jar).toEqual({});
   });
 
+  test('a page that still says "practice" after it was left in another tab starts and stops nothing real', async () => {
+    const env = makeEnv();
+    const ana = person(env);
+    await ana.send('POST', '/api/practice');
+    expect((await ana.send('POST', '/api/ship/deploy', { repo: 'ana/salon', isPractice: true })).status).toBe(202);
+    await ana.send('DELETE', '/api/practice');
+    const before = env.SHIP.calls.length;
+    for (const act of ['deploy', 'stop']) expect(await ana.send('POST', `/api/ship/${act}`, { repo: 'ana/salon', isPractice: true })).toMatchObject({ status: 409, body: { error: expect.stringContaining('Practice has ended') } });
+    expect(env.SHIP.calls.length).toBe(before);
+    expect((await ana.send('POST', '/api/ship/deploy', { repo: 'ana/salon', isPractice: false })).status).toBe(202);
+  });
+
   test('outside practice, /api/ship still sends the person\'s own token', async () => {
     const env = makeEnv();
     const ana = person(env);

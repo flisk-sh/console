@@ -8,11 +8,15 @@ import { readTarget } from './target.ts';
 
 interface Props {
   label: string; description?: string; placeholder: string; button: string; size?: 'md' | 'lg'; want?: 'site' | 'repo'; hasAutoFocus?: boolean;
+  /** What is in the box at first, for example from a link. */
+  initial?: string;
+  /** The main button of the screen is another one. */
+  isQuiet?: boolean;
   onTarget: (t: Target) => void | Promise<void>;
 }
 
-export function TargetInput({ label, description, placeholder, button, size = 'md', want, hasAutoFocus, onTarget }: Props) {
-  const [text, setText] = useState('');
+export function TargetInput({ label, description, placeholder, button, size = 'md', want, hasAutoFocus, initial = '', isQuiet, onTarget }: Props) {
+  const [text, setText] = useState(initial);
   const [error, setError] = useState('');
   const [isBusy, setIsBusy] = useState(false);
   const submit = async () => {
@@ -26,7 +30,7 @@ export function TargetInput({ label, description, placeholder, button, size = 'm
     <InputGroup label={label} description={description} size={size} status={error ? { type: 'error', message: error } : undefined}>
       <TextInput label={label} isLabelHidden placeholder={placeholder} value={text} width="100%" onChange={(v) => { setText(v); setError(''); }} onEnter={() => { void submit(); }}
         hasAutoFocus={hasAutoFocus} autoComplete="url" autoCapitalize="none" hasAutoCorrect={false} hasSpellCheck={false} inputMode="url" enterKeyHint="go" />
-      <Button variant="primary" label={button} isLoading={isBusy} onClick={() => { void submit(); }} />
+      <Button variant={isQuiet ? 'secondary' : 'primary'} label={button} isLoading={isBusy} onClick={() => { void submit(); }} />
     </InputGroup>
   );
 }

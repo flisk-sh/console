@@ -10,7 +10,7 @@ The address you type goes to our server, which opens that page, and to other Fli
 
 You sign in at login.flisk.si with GitHub. We get your GitHub name and number. We do not get your email, password or a GitHub token.
 
-We store your projects: a name, a website address, a repository name and the date you added it. They are stored under your GitHub number, and only you can read them.
+We store your projects: a name, a website address, a repository name, its links, the date you added it, and when we last saw the Flisk Analytics tag in the website. They are stored under your GitHub number, and only you can read them.
 
 When you open a project, we ask Ship whether its repository is online, in your name. When you press Deploy or Stop, we tell Ship to do it. Ship keeps its own record of your apps. We keep no copy.
 

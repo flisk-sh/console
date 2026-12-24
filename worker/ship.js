@@ -20,6 +20,9 @@ export class ShipError extends Error {
   }
 }
 
+// Ship writes an address as https://name.app.flisk.si. The platform keeps the host only, as it does for every website.
+const hostOf = (address) => (address ? String(address).replace(/^https?:\/\//, '').split('/')[0] : null);
+
 export const canCallShip = (env) => Boolean(env.SHIP && newestKey(env));
 
 // `who` is the signed-in person: { login, id }. Ship compares the id, because a GitHub name can pass to someone else.
@@ -56,12 +59,12 @@ export function shipClient(env, who, now = Date.now(), practice = null) {
     const { projects = [], stopAfterMinutes } = await list();
     const mine = projects.filter((p) => p.repo.toLowerCase() === repo.toLowerCase());
     const p = mine.find((x) => x.target === 'fleet') ?? mine[0];
-    return p ? { id: p.id, target: p.target, deployId: p.deployId, status: p.status, sleeping: p.sleeping, domain: p.shortDomain || p.domain, stopAfterMinutes } : null;
+    return p ? { id: p.id, target: p.target, deployId: p.deployId, status: p.status, sleeping: p.sleeping, isStatic: Boolean(p.static), domain: hostOf(p.shortDomain || p.domain), address: hostOf(p.domain), stopAfterMinutes } : null;
   };
   const deployment = async (id) => {
     if (!ID.test(id)) throw new ShipError(404, 'Not found.');
     const d = await call('deployment_read', { id });
-    return { id: d.id, status: d.status, step: d.step, reason: d.reason, domain: d.shortDomain || d.domain };
+    return { id: d.id, status: d.status, step: d.step, reason: d.reason, domain: hostOf(d.shortDomain || d.domain) };
   };
   return {
     find,

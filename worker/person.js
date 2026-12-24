@@ -51,7 +51,7 @@ export async function personRoutes(req, env, now) {
     jwt, env, service: 'platform', origin, now,
     async read(person) {
       const { projects } = await (await store(person).fetch('https://account/')).json();
-      return { projects: projects.map((p) => ({ name: p.name, site: p.site, repo: p.repo, links: p.links, created: new Date(p.created).toISOString() })) };
+      return { projects: projects.map((p) => ({ name: p.name, site: p.site, repo: p.repo, links: p.links, created: new Date(p.created).toISOString(), ...(p.tag && { analyticsTagSeen: new Date(p.tag).toISOString() }) })) };
     },
     async remove(person) {
       const res = await store(person).fetch('https://account/', { method: 'DELETE' });

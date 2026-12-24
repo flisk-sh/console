@@ -10,6 +10,8 @@ export const ROUTES = [
   ['POST', '/api/projects', 'same'],
   ['PATCH', '/api/projects/:id', 'same'],
   ['DELETE', '/api/projects/:id', 'same'],
+  // Reads a real page and remembers what a real project has.
+  ['POST', '/api/projects/:id/look', 'refused'],
   ['GET', '/api/practice', 'own'],
   ['POST', '/api/practice', 'own'],
   ['POST', '/api/practice/reset', 'own'],

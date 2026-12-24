@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
+import { go } from '../kit/router.ts';
 import { wordsOf } from '../kit/session.tsx';
 import { useProjects } from './projects.tsx';
 
@@ -12,7 +13,8 @@ export function PracticeBanner() {
   const { practice, practise } = useProjects();
   const [problem, setProblem] = useState('');
   if (!practice?.active) return null;
-  const run = async (what: 'reset' | 'leave') => { setProblem(''); try { await practise(what); } catch (e) { setProblem(wordsOf(e)); } };
+  // A practice project goes with the session, so its page would say that nothing is here.
+  const run = async (what: 'reset' | 'leave') => { setProblem(''); try { await practise(what); if (location.pathname.startsWith('/p/')) go('/'); } catch (e) { setProblem(wordsOf(e)); } };
   return (
     <Banner status="warning" title="You are practising. Nothing here is real."
       description={problem || `These projects are only for trying things. Nothing is deployed, nothing is public, nothing costs money. It ends on ${endDay(practice.expires ?? 0)}.`}

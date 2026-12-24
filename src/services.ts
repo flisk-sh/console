@@ -3,14 +3,18 @@
 //   action: a link { label, href }, or { label, opens } for a dialog of the platform. page: a second link.
 //   state: 'on' (seen by the check) · 'todo' (checked, something to fix or install) · 'ready' (open, nothing to see)
 //          'closed' (not open to everyone) · 'unknown' (could not be checked) · 'wait' (being checked)
-import { shipPage, type PlaceId, type Result, type Results, type ShipApp } from './api.ts';
+import { analyticsDomain, isSharedHost, isShortHost, tagCounts } from '../worker/hosts.js';
+import { analyticsNew, analyticsSite, shipPage, type PlaceId, type Result, type Results, type ShipApp } from './api.ts';
 import { newPageUrl } from './places.ts';
 
 export type WireState = 'on' | 'todo' | 'ready' | 'closed' | 'unknown' | 'wait';
-export interface Action { label: string; href?: string; opens?: PlaceId }
+/** A dialog of the platform: one of the places, or the steps of Analytics. */
+export type DialogId = PlaceId | 'analytics';
+export interface Action { label: string; href?: string; opens?: DialogId }
 export interface Wire { state: WireState; text: string; action?: Action; page?: Action; score?: number; word?: string }
-/** What is known about a project. Everything can be missing: a visitor on the first page has none of it. */
-export interface Known { site?: string; repo?: string; results?: Results; busy?: boolean; login?: string; ship?: { app: ShipApp | null; loading?: boolean; error?: string } }
+/** What is known about a project. Everything can be missing: a visitor on the first page has none of it.
+ *  `tag` is when the platform last saw the Analytics tag. `isSaved`: a person's own project, so the dialogs of the platform are there. */
+export interface Known { tag?: number; isSaved?: boolean; isPractice?: boolean; site?: string; repo?: string; results?: Results; busy?: boolean; login?: string; ship?: { app: ShipApp | null; loading?: boolean; error?: string } }
 export type Group = 'Run' | 'Watch' | 'Check';
 export interface Service { id: string; host: string; name: string; product: string; icon: string; group: Group; read: (ctx: Known & { results: Results }) => Wire }
 
@@ -26,13 +30,26 @@ function scored(result: Result | undefined, busy: boolean | undefined, { good, p
   return { ...plain(score >= good ? 'on' : 'todo', fixes || noun, page), score };
 }
 
+// A sleeping app answers with an error page. A score of that page would say nothing about the app.
+const asleep = (results: Results): Wire | null => (results.site?.rests ? plain('unknown', 'The app is asleep. Open it, then check again') : null);
+
 // The service looked, and there is nothing to judge.
 const none = (result: Result | undefined, text: string): Wire | null => (result?.none ? plain('ready', text) : null);
 
-const SHIP_STEPS = ['Starting a computer', 'Getting the code', 'Building', 'Going online'];
+export const isBusy = (status?: string | null) => status === 'queued' || status === 'running';
+/** Ship keeps its finished files and serves them itself, so it never sleeps. Ship says so once it is online; before that, the files of the repository do. */
+export const isBuilt = (app?: ShipApp | null, place?: Result) => (isUp(app) ? app?.isStatic : undefined) ?? Boolean(place?.needsBuild);
+/** Online, or asleep and awake again on a visit. While a push is deployed the version before it still answers: Ship then keeps the address. */
+export const isUp = (app?: ShipApp | null) => Boolean(app && (app.status === 'live' || app.sleeping || (isBusy(app.status) && app.domain)));
+/** Is it still the same deploy? A repository that Ship did not know, and one that it knows and never deployed, both have none. */
+export const isSameDeploy = (a?: string | null, b?: string | null) => (a ?? null) === (b ?? null);
+export const SHIP_STEPS = ['Starting a computer', 'Getting the code', 'Building', 'Going online'];
+/** "building…": the step a deploy is at, inside a sentence. */
+export const stepOf = (app?: ShipApp | null) => `${(SHIP_STEPS[app?.step ?? 0] ?? '').toLowerCase()}…`;
 // `ship` is what Ship says about this repository for the signed-in person. Without it (signed out, not a saved project) or when
 // Ship cannot be asked, the button opens Ship itself, so a person is never stuck here.
-function shipWire(repo: string, ship: Known['ship'], place: Result | undefined, login?: string): Wire {
+function shipWire({ repo = '', ship, login, isPractice, results }: Known): Wire {
+  const place = results?.place;
   const link = open('Deploy', shipPage(repo, login));
   const ask = (label: string): Action => ({ label, opens: 'ship' });
   if (!ship) return plain('ready', place?.fits === 'ship' && place.why ? `Fits this project. ${place.why}` : 'Its computer sleeps 30 minutes after a deploy and wakes on a visit', link);
@@ -41,6 +58,7 @@ function shipWire(repo: string, ship: Known['ship'], place: Result | undefined, 
   const { app } = ship;
   if (app?.status === 'queued' || app?.status === 'running') return plain('wait', `${SHIP_STEPS[app.step ?? 0]}…`);
   if (app?.status === 'failed') return { ...plain('todo', app.reason || 'Ship has the log', ask('Try again')), word: 'Failed' };
+  if (isPractice && isUp(app)) return plain('ready', 'You saw the steps of a deploy. Nothing is online', ask('Look again'));
   if (app?.status === 'live' || app?.sleeping) return { ...plain('on', app.sleeping ? `Asleep, wakes on a visit: ${app.domain}` : app.domain ?? 'Online', ask('Manage')), page: open('Open', `https://${app.domain}`) };
   if (app?.status === 'stopped') return plain('ready', 'Stopped. Deploy to put it online again', ask('Deploy'));
   return plain('ready', 'Not online yet', ask('Deploy'));
@@ -63,7 +81,7 @@ function pagesWire(repo: string, results: Results, busy: boolean | undefined, sa
 export const SERVICES: Service[] = [
   {
     id: 'ship', host: 'ship.flisk.si', name: 'Deploy', product: 'Ship', icon: '/marks/ship.svg', group: 'Run',
-    read: ({ repo, ship, login, results }) => (repo ? shipWire(repo, ship, results.place, login) : NEED_REPO),
+    read: (known) => (known.repo ? shipWire(known) : NEED_REPO),
   },
   {
     id: 'pages', host: 'pages.flisk.si', name: 'Page', product: 'Pages', icon: '/icons/put-my-page-online.svg', group: 'Run',
@@ -83,15 +101,24 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'analytics', host: 'analytics.flisk.si', name: 'Analytics', product: 'Flisk Analytics', icon: '/icons/flisk-analytics.svg', group: 'Watch',
-    read({ site, results, busy }) {
+    read({ site, results, busy, tag, isSaved, isPractice }) {
       const seen = results.site?.analytics;
-      const invite = open('About', 'https://analytics.flisk.si/');
-      if (!site) return plain('closed', 'Invite only for now', invite);
-      if (!results.site) return busy ? plain('wait', 'Looking for the tag') : plain('closed', 'Invite only for now', invite);
-      if (!seen) return plain('unknown', 'The page could not be read');
-      if (!seen.found) return plain('closed', 'No tag in the page. Invite only for now', invite);
+      if (isPractice) return plain('ready', 'Not in practice: it reads a real page');
+      if (!site) return plain('ready', 'Free, without cookies. For 3 websites', open('Open', 'https://analytics.flisk.si/'));
+      if (isSharedHost(site)) return plain('ready', 'Needs a domain of your own. Many people share this one');
+      const domain = analyticsDomain(site);
+      const connect: Action = isSaved ? { label: 'Connect', opens: 'analytics' } : open('Connect', analyticsNew(domain));
+      // A tag for the domain above this one counts too, and the numbers are under that name.
+      const numbers = open('Open', analyticsSite(analyticsDomain(seen?.domain || domain)));
+      // As in setup.ts: a tag that was seen after this check is newer than it, so the list and the setup say the same.
+      const isIn = Boolean(seen?.found && tagCounts(seen.domain, site));
+      if (tag && !isIn && (!seen || tag > (results.start?.at ?? 0))) return plain('on', 'The tag was in your page when it was last read', numbers);
+      if (!results.site) return busy ? plain('wait', 'Looking for the tag') : plain('ready', 'Not checked yet', connect);
+      if (!seen) return plain('unknown', results.site.rests ? 'The app is asleep, so its page was not read' : 'The page could not be read', connect);
+      if (!seen.found && isShortHost(site)) return plain('ready', 'Needs the long address of the app, not its short name');
+      if (!seen.found) return plain('todo', 'No tag in the page yet', connect);
       const other = seen.domain && seen.domain !== site.split('/')[0];
-      return plain('on', other ? `The tag counts for ${seen.domain}` : 'The tag is in your page', open('Open', 'https://analytics.flisk.si/'));
+      return plain('on', other ? `The tag counts for ${seen.domain}` : 'The tag is in your page', numbers);
     },
   },
   {
@@ -110,11 +137,11 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'citable', host: 'citable.flisk.si', name: 'Found by AI', product: 'Citable', icon: '/icons/citable.svg', group: 'Check',
-    read: ({ site, results, busy }) => (site ? scored(results.citable, busy, { good: 80, noun: 'AI answers can cite this site', page: open('Report', `https://citable.flisk.si/${site.split('/')[0]}`) }) : null) ?? plain('ready', 'Add a website to check it'),
+    read: ({ site, results, busy }) => asleep(results) ?? (site ? scored(results.citable, busy, { good: 80, noun: 'AI answers can cite this site', page: open('Report', `https://citable.flisk.si/${site.split('/')[0]}`) }) : null) ?? plain('ready', 'Add a website to check it'),
   },
   {
     id: 'preview', host: 'link-preview.flisk.si', name: 'Shared links', product: 'Link Preview', icon: '/marks/link-preview.svg', group: 'Check',
-    read: ({ site, results, busy }) => (site ? scored(results.preview, busy, { good: 80, noun: 'Links look right when shared', page: open('Report', 'https://link-preview.flisk.si/') }) : null) ?? plain('ready', 'Add a website to check it'),
+    read: ({ site, results, busy }) => asleep(results) ?? (site ? scored(results.preview, busy, { good: 80, noun: 'Links look right when shared', page: open('Report', 'https://link-preview.flisk.si/') }) : null) ?? plain('ready', 'Add a website to check it'),
   },
   {
     id: 'readme', host: 'readme.flisk.si', name: 'README', product: 'README Score', icon: '/icons/readme-checker.svg', group: 'Check',
@@ -146,4 +173,12 @@ export const SERVICES: Service[] = [
 
 export type Connected = Service & { wire: Wire };
 export const readWires = (ctx: Known): Connected[] => SERVICES.map((s) => ({ ...s, wire: s.read({ results: {}, ...ctx }) }));
+/** For a project's page: what needs attention, what works, and the rest. `hide` are services the setup shows already. */
+export function splitWires(wires: Connected[], hide: string[] = []) {
+  const shown = wires.filter((w) => !hide.includes(w.id));
+  const is = (state: WireState) => shown.filter((w) => w.wire.state === state);
+  // The checks are done by now, so what still waits is a new version that Ship is putting online. It is not folded away.
+  const on = shown.filter((w) => w.wire.state === 'on' || w.wire.state === 'wait');
+  return { todo: is('todo'), on, more: shown.filter((w) => !['todo', 'on', 'wait'].includes(w.wire.state)) };
+}
 export const countOn = (wires: Connected[]) => wires.filter((w) => w.wire.state === 'on').length;

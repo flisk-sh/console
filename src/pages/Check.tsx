@@ -36,7 +36,7 @@ export default function Check() {
       )}>
       <VStack gap={8}>
         {(check.error || problem) && <Banner status="error" title={check.error || problem} />}
-        {!repo && <TargetInput label="Add its GitHub repository" description="Turns on deploy, README and pull request checks" placeholder="owner/repo" button="Add" want="repo" onTarget={(t) => go(checkUrl({ site, repo: t.repo }))} />}
+        {!repo && <TargetInput label="Add its GitHub repository" description="Turns on deploy, README and pull request checks" placeholder="owner/repo" button="Add" want="repo" isQuiet onTarget={(t) => go(checkUrl({ site, repo: t.repo }))} />}
         <Connections {...known} />
       </VStack>
     </Page>

@@ -8,16 +8,18 @@ export const LINK_KINDS = [
 ] as const;
 export const MAX_LINKS = 8;
 export interface Link { kind: (typeof LINK_KINDS)[number]['value']; url: string }
-export interface Project extends Target { id: string; name: string; links: Link[]; created: number; updated: number }
+export interface Project extends Target { id: string; name: string; links: Link[]; created: number; updated: number;
+  /** When the Flisk Analytics tag was last seen in the page of `site` (ms). Left out when it never was. */
+  tag?: number }
 /** What can change in a project. Only the fields sent change; '' clears a website or a repository. */
 export interface Edit { name?: string; site?: string; repo?: string; links?: Link[] }
-export interface ShipApp { id: string; target: string; deployId: string; status: string | null; sleeping: boolean; domain: string | null; stopAfterMinutes?: number; step?: number; reason?: string | null }
+export interface ShipApp { id: string; target: string; deployId: string; status: string | null; sleeping: boolean; /** Online as finished files that Ship keeps: it does not sleep, and Ship cannot stop it, only delete it. */ isStatic?: boolean; domain: string | null; /** The long address, also when `domain` is a short name. Analytics takes only this one. */ address?: string | null; stopAfterMinutes?: number; step?: number; reason?: string | null }
 interface Deployment { id: string; status: string; step?: number; reason?: string | null }
 
 /** One line of the live check. Which fields it has depends on the check. */
 export interface Result {
   check: string; state?: string; message?: string; at?: number;
-  ms?: number; host?: string | null; analytics?: { found: boolean; domain?: string | null };
+  ms?: number; host?: string | null; rests?: boolean; analytics?: { found: boolean; domain?: string | null };
   score?: number; fixes?: string[]; found?: boolean; none?: boolean; domain?: string; stars?: number;
   /** check: place. `closed` is a repository that a visitor cannot read. */
   closed?: boolean; fits?: PlaceId; why?: string; /** Pages cannot show it: its files are source. */ needsBuild?: boolean; folder?: string; branch?: string; page?: { url: string; online: boolean };
@@ -30,6 +32,8 @@ export type Results = Record<string, Result>;
 export const listProjects = () => call<{ projects: Project[] }>('/api/projects').then((b) => b.projects);
 export const addProject = (p: Target & { name?: string }) => call<{ project: Project }>('/api/projects', { method: 'POST', body: p }).then((b) => b.project);
 export const editProject = (id: string, edit: Edit) => call<{ project: Project }>(`/api/projects/${id}`, { method: 'PATCH', body: edit }).then((b) => b.project);
+/** Looks at the project's page and repository now, past the 5 minutes that a check is kept, and remembers the tag (docs/adr/0015). */
+export const lookAt = (id: string) => call<{ at: number; results: Result[]; project: Project }>(`/api/projects/${id}/look`, { method: 'POST' });
 export const removeProject = (id: string) => call(`/api/projects/${id}`, { method: 'DELETE' });
 /** The practice session of this person: nothing in it is real, and it ends by itself (docs/adr/0011). */
 export interface PracticeState { active: boolean; id?: string; expires?: number; calls?: number; callsLeft?: number }
@@ -40,11 +44,17 @@ export const leavePractice = () => call<PracticeState>('/api/practice', { method
 export const deleteMyData = () => call('/api/me', { method: 'DELETE' });
 export const shipApp = (repo: string) => call<{ app: ShipApp | null }>(`/api/ship?${new URLSearchParams({ repo })}`);
 export const shipDeployment = (id: string) => call<Deployment>(`/api/ship/deployments/${id}`);
-export const shipDeploy = (repo: string) => call('/api/ship/deploy', { method: 'POST', body: { repo } });
-export const shipStop = (repo: string) => call('/api/ship/stop', { method: 'POST', body: { repo } });
+// `isPractice` is what the page shows. The Worker refuses when practice was left in another tab, so a page that says "nothing starts" starts nothing.
+export const shipDeploy = (repo: string, isPractice = false) => call('/api/ship/deploy', { method: 'POST', body: { repo, isPractice } });
+export const shipStop = (repo: string, isPractice = false) => call('/api/ship/stop', { method: 'POST', body: { repo, isPractice } });
 
 /** A repository in Ship, with the account used here, so Ship can ask when it is signed in as another one (flisk-sh/connectors ADR 0133). */
 export const shipPage = (repo: string, login?: string) => `https://ship.flisk.si/?repo=${encodeURIComponent(repo)}${login ? `#account=${login}` : ''}`;
+/** Ship itself, for what is only there: the secrets, the log and the providers. Its page has no address for one app, so the text says where to press. */
+export const shipHome = (login?: string) => `https://ship.flisk.si/${login ? `#account=${login}` : ''}`;
+/** The form in Analytics with the domain filled in. The person presses the button there. */
+export const analyticsNew = (domain: string) => `https://analytics.flisk.si/new?${new URLSearchParams({ domain })}`;
+export const analyticsSite = (domain: string) => `https://analytics.flisk.si/site/${domain}`;
 
 const query = ({ site, repo }: Target) => new URLSearchParams({ ...(site && { site }), ...(repo && { repo }) });
 export const checkUrl = (t: Target) => `/check?${query(t)}`;

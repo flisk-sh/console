@@ -83,6 +83,11 @@ test('every way to start is complete, and the text for agents has the same comma
   expect(startOf('nothing').id).toBe('react');
   expect(startOf(null).id).toBe('react');
 });
+test('Analytics is open to everyone, so nothing a visitor or an agent reads says otherwise', async () => {
+  for (const path of ['index.html', 'public/llms.txt', 'README.md', 'src/pages/Home.tsx', 'src/pages/Start.tsx', 'src/services.ts', 'src/samples.ts']) {
+    expect(await Bun.file(new URL(`../${path}`, import.meta.url)).text(), path).not.toMatch(/invit/i);
+  }
+});
 test('lines that arrive in pieces', () => {
   expect(takeLines('{"a":1}\n{"b"')).toEqual({ items: [{ a: 1 }], rest: '{"b"' });
   expect(takeLines('')).toEqual({ items: [], rest: '' });
