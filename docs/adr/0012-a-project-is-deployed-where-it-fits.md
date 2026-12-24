@@ -17,7 +17,7 @@ What Pages already does: a job in GitHub Actions publishes a folder to `pages.fl
 ## Decision
 
 1. **Deploy asks where.** Two places, each with one line on what it is for, what it costs and that the result is public.
-2. **One is recommended, with the reason.** A start script, a Dockerfile or a Flisk project means Ship. An `index.html` or `index.md` and none of those means Pages. When it is not clear, nothing is recommended.
+2. **One is recommended, with the reason.** A start script, a Dockerfile or a Flisk project means Ship. So does a root `index.html` that loads source files and a build script, such as a Vite app: Pages would publish its source, a blank page (added 2026-12-24). Any other `index.html` or `index.md` and none of those means Pages. When it is not clear, nothing is recommended.
 3. **Pages works through a file in the repository.** The platform opens GitHub's "new file" page with the workflow filled in. The person commits it. From then on each merge publishes.
 4. **The platform holds no right to publish.** It reads the workflow file and the public address to see if the page is online, as it does for a website. It stores neither.
 5. **A project can be in both places:** an app on Ship and its docs on Pages.

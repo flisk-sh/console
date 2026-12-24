@@ -23,6 +23,17 @@ test('an app with a server fits Ship, files without one fit Pages, and else noth
   expect(await place({ 'package.json': start, 'docs/index.md': 'x' })).toEqual({ check: 'place', state: 'ok', branch: 'trunk', folder: 'docs', fits: 'ship', why: 'It has a start script' });
   expect(await place({ Dockerfile: 'FROM x', 'index.html': '' })).toMatchObject({ fits: 'ship', folder: '.' });
   expect(await place({ 'package.json': '{"scripts":{"test":"x"}}', 'site/index.html': '' })).toMatchObject({ fits: 'pages', folder: 'site', why: 'It has site/index.html and no server' });
+  // A new Vite app: its index.html loads /src/main.tsx, which only a build turns into a page.
+  const vite = JSON.stringify({ scripts: { dev: 'vite', build: 'tsc -b && vite build', preview: 'vite preview' } });
+  const app = '<div id="root"></div><script type="module" src="/src/main.tsx"></script>';
+  expect(await place({ 'package.json': vite, 'index.html': app })).toMatchObject({ fits: 'ship', why: 'It has to be built first' });
+  expect(await place({ 'package.json': vite, 'index.html': '<script type="module" src="/src/main.js"></script>' })).toMatchObject({ fits: 'ship' });
+  // A page that works as it is stays on Pages, also when a build makes its CSS.
+  expect(await place({ 'package.json': vite, 'index.html': '<link rel="stylesheet" href="out.css"><script src="app.js"></script>' })).toMatchObject({ fits: 'pages' });
+  // So does a project that already publishes there.
+  expect(await place({ 'package.json': vite, 'index.html': app, '.github/workflows/flisk-pages.yml': '  slug: my-app' }, { page: 200 })).toMatchObject({ fits: 'pages' });
+  // A build for something else does not move a docs page.
+  expect(await place({ 'package.json': vite, 'docs/index.html': '' })).toMatchObject({ fits: 'pages', folder: 'docs' });
   const none = await place({ 'package.json': 'not json' });
   expect(none).toEqual({ check: 'place', state: 'ok', branch: 'trunk', folder: '.' });
 });

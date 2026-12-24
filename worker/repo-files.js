@@ -8,6 +8,8 @@ export const PAGES_FILE = '.github/workflows/flisk-pages.yml';
 export const DESIGN_FILE = 'docs/design/tokens.json';
 // Where the files of a page usually are. The first one found is offered.
 const INDEXES = ['index.html', 'index.md', 'site/index.html', 'docs/index.html', 'docs/index.md', 'public/index.html'];
+// A Vite app (React, Vue) has an index.html that loads source files. Pages would publish them as they are, a blank page. Ship builds it.
+const LOADS_SOURCE = /<script[^>]{0,200}\ssrc=["']?[^"'\s>]{0,200}\.(tsx?|jsx|mts)\b|<script[^>]{0,200}\ssrc=["']?\.?\/?src\//i;
 const get = (fetchFn, url) => fetchFn(url, { headers: HEADERS, redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) });
 
 /** The text of a file on the default branch, or null when it is not there. */
@@ -30,8 +32,8 @@ async function branchOf(fetchFn, repo) {
   return /symref=HEAD:refs\/heads\/([\w./-]{1,200})/.exec(await readSome(res, 4096))?.[1] ?? 'main';
 }
 
-function startScript(text) {
-  try { return typeof JSON.parse(text)?.scripts?.start === 'string'; } catch { return false; }
+function hasScript(text, name) {
+  try { return typeof JSON.parse(text)?.scripts?.[name] === 'string'; } catch { return false; }
 }
 
 /** The address a workflow of ours publishes to, or null. */
@@ -47,7 +49,7 @@ export async function checkPlace(repo, { fetch: fetchFn = fetch } = {}) {
     const branch = await branchOf(fetchFn, repo);
     if (!branch) return { check: 'place', state: 'ok', closed: true };
     const [pkg, docker, flisk, workflow, ...indexes] = await Promise.all(['package.json', 'Dockerfile', '.flisk/project.json', PAGES_FILE, ...INDEXES].map((path) => file(fetchFn, repo, path, path === 'package.json' ? 256 * 1024 : 16 * 1024)));
-    const server = flisk !== null ? 'It is a Flisk project' : docker !== null ? 'It has a Dockerfile' : pkg !== null && startScript(pkg) ? 'It has a start script' : null;
+    const server = flisk !== null ? 'It is a Flisk project' : docker !== null ? 'It has a Dockerfile' : pkg !== null && hasScript(pkg, 'start') ? 'It has a start script' : null;
     const index = INDEXES.find((_, i) => indexes[i] !== null);
     const url = publishedAt(workflow, repo);
     let page;
@@ -56,9 +58,11 @@ export async function checkPlace(repo, { fetch: fetchFn = fetch } = {}) {
       await res.body?.cancel();
       page = { url, online: res.status === 200 };
     }
+    // A repository that already publishes a page there made its choice.
+    const built = !server && !page && index === 'index.html' && hasScript(pkg, 'build') && LOADS_SOURCE.test(indexes[0]) ? 'It has to be built first' : null;
     return {
       check: 'place', state: 'ok', branch, folder: index?.includes('/') ? index.split('/')[0] : '.',
-      ...(server ? { fits: 'ship', why: server } : index && { fits: 'pages', why: `It has ${index} and no server` }),
+      ...(server || built ? { fits: 'ship', why: server ?? built } : index && { fits: 'pages', why: `It has ${index} and no server` }),
       ...(page && { page }),
     };
   } catch {
