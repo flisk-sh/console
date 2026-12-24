@@ -1,6 +1,6 @@
 // "Set up your project" on the project page: what is done, what is next, and the one main button for it (docs/adr/0014).
 // Which step is which is decided in setup.ts. This file only shows it.
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
@@ -10,12 +10,13 @@ import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
 import { Step as StepLine, Stepper } from '@astryxdesign/core/Stepper';
 import { Heading, Text } from '@astryxdesign/core/Text';
+import { useAnnounce } from '@astryxdesign/core/hooks';
 import { BeakerIcon, CheckCircleIcon, MinusCircleIcon } from '@heroicons/react/24/outline';
 import { CheckCircleIcon as CheckSolid } from '@heroicons/react/24/solid';
-import { analyticsDomain } from '../worker/hosts.js';
+import { analyticsDomain, isShipHost } from '../worker/hosts.js';
 import { AnalyticsSteps, type AnalyticsProps } from './AnalyticsSteps.tsx';
 import { analyticsSite, shipHome, shipPage, type PlaceId, type Project, type ShipApp, type Target } from './api.ts';
-import { isUp, SHIP_STEPS } from './services.ts';
+import { isBusy, isUp, SHIP_STEPS, stepOf } from './services.ts';
 import type { Setup as Facts, Step, StepState } from './setup.ts';
 import { TargetInput } from './TargetInput.tsx';
 
@@ -24,7 +25,9 @@ interface Props {
   onDeploy: (start: PlaceId) => void;
   onAdd: (t: Target) => Promise<void>;
   onEdit: () => void;
-  onLook: AnalyticsProps['onLook'];
+  onLook: () => Promise<void>;
+  /** The same look, for the step that shows by itself what went wrong. */
+  onRead: AnalyticsProps['onLook'];
   onAskShip: () => Promise<void>;
   onLeavePractice: () => void;
 }
@@ -68,7 +71,9 @@ function PutOnline({ p, setup, app, login, why, isPractice, onDeploy, onLook, on
 }
 
 function Now(props: Props) {
-  const { p, setup, onAdd, onEdit, onLook, onDeploy } = props;
+  const { p, setup, app, onAdd, onEdit, onRead, onDeploy } = props;
+  // A new version that failed leaves the one before it online, so the setup does not go back.
+  const hasFailed = app?.status === 'failed' && isShipHost(p.site);
   if (setup.current === 'repo') {
     return (
       <VStack gap={3}>
@@ -89,13 +94,15 @@ function Now(props: Props) {
       </VStack>
     );
   }
-  if (setup.current === 'analytics') return <AnalyticsSteps site={p.site} tag={setup.tag} tagFor={setup.tagFor} isOnShip={isUp(props.app)} onLook={onLook} onDeploy={() => onDeploy('ship')} />;
+  if (setup.current === 'analytics') return <AnalyticsSteps site={p.site} tag={setup.tag} tagFor={setup.tagFor} isOnShip={isUp(app) || hasFailed} deploying={isBusy(app?.status) ? stepOf(app) : undefined}
+    failed={hasFailed ? `${app.reason ?? 'Ship has the log'}.` : undefined} onLook={onRead} onDeploy={() => onDeploy('ship')} />;
   return null;
 }
 
+const doneTitle = (setup: Facts, isPractice?: boolean) => (isPractice ? 'You have seen every step' : setup.isMeasured ? 'Everything is connected' : 'Your project is online');
+
 /** The end: said only when each step was seen to be true. In practice it says that nothing was. */
 function Done({ p, setup, isPractice, onLeavePractice, children }: Props & { children: ReactNode }) {
-  const title = isPractice ? 'You have seen every step' : setup.isMeasured ? 'Everything is connected' : 'Your project is online';
   const text = isPractice ? 'Nothing was put online. Leave practice and add a project to do it for real.'
     : setup.isMeasured ? 'The Analytics tag is in your page. Your own visits do not count in the browser where you are signed in to Analytics, so open the website on your phone to see the first one.' : p.site;
   return (
@@ -103,7 +110,7 @@ function Done({ p, setup, isPractice, onLeavePractice, children }: Props & { chi
       <Icon icon={isPractice ? BeakerIcon : CheckCircleIcon} size="lg" color={isPractice ? 'secondary' : 'success'} />
       <StackItem size="fill">
         <VStack gap={3}>
-          <VStack gap={0.5}><Heading level={2}>{title}</Heading><Text color="secondary">{text}</Text></VStack>
+          <VStack gap={0.5}><Heading level={2}>{doneTitle(setup, isPractice)}</Heading><Text color="secondary">{text}</Text></VStack>
           <HStack gap={2} wrap="wrap">
             {isPractice ? <Button variant="primary" label="Leave practice" onClick={onLeavePractice} /> : <Button variant="primary" label="Open the website" href={`https://${p.site}`} target="_blank" rel="noopener" />}
             {setup.isMeasured && <Button label="See the visits" href={analyticsSite(analyticsDomain(p.site))} target="_blank" rel="noopener" />}
@@ -123,9 +130,22 @@ export function Setup(props: Props) {
   const isOver = (s: Step) => s.state === 'done' || s.state === 'practised' || s.state === 'skipped';
   // While an answer is on its way there is no current step; the line then stops at the one that waits.
   const at = setup.steps.findIndex((s) => (setup.current ? s.id === setup.current : !isOver(s)));
-  const done = setup.steps.filter(isOver).length;
+  // A step that is not needed here is not counted as done, and not as open.
+  const needed = setup.steps.filter((s) => s.state !== 'skipped');
+  const done = needed.filter(isOver).length;
+  // A step ends minutes after the press, and only the picture changes: a screen reader is told.
+  const now = setup.steps.find((s) => s.id === setup.current);
+  const news = setup.isDone ? doneTitle(setup, isPractice) : now ? `${now.title}. ${now.text}` : '';
+  const said = useRef('');
+  const announce = useAnnounce();
+  useEffect(() => {
+    if (!news) return;
+    if (said.current && said.current !== news) announce(news);
+    said.current = news;
+  }, [news, announce]);
+  // -1 in practice: a screen reader hears "completed" for every step before the active one, and nothing was.
   const lines = (
-    <Stepper label="Steps of the setup" orientation="vertical" activeStep={at < 0 ? setup.steps.length : at}>
+    <Stepper label="Steps of the setup" orientation="vertical" activeStep={at >= 0 ? at : isPractice ? -1 : setup.steps.length}>
       {setup.steps.map((s, i) => (
         <StepLine key={s.id} step={i} label={s.title} description={s.text} indicator={mark(s.state)} status={s.state === 'done' ? 'success' : undefined}
           endContent={SAY[s.state] ? <Text type="supporting" color="secondary">{SAY[s.state]}</Text> : undefined}>
@@ -134,16 +154,18 @@ export function Setup(props: Props) {
       ))}
     </Stepper>
   );
+  // It was done the last time, and the answers are on their way: the steps do not open and close again.
+  const isSettling = !setup.isDone && !setup.current && Boolean(props.p.tag);
   return (
     <Card padding={5} width="100%">
       <VStack gap={5}>
-        {setup.isDone ? <Done {...props}><Button variant="ghost" label={isOpen ? 'Hide the steps' : 'Show the steps'} aria-expanded={isOpen} onClick={() => setChoice(!isOpen)} /></Done> : (
+        {isSettling ? <HStack gap={3} vAlign="center"><Spinner size="sm" aria-label="Checking" /><VStack gap={0.5}><Heading level={2}>Set up your project</Heading><Text color="secondary">Looking if everything is still connected</Text></VStack></HStack> : setup.isDone ? <Done {...props}><Button variant="ghost" label={isOpen ? 'Hide the steps' : 'Show the steps'} aria-expanded={isOpen} onClick={() => setChoice(!isOpen)} /></Done> : (
           <HStack gap={3} vAlign="center" wrap="wrap">
             <StackItem size="fill"><Heading level={2}>{isPractice ? 'Practise setting up a project' : 'Set up your project'}</Heading></StackItem>
-            <Text color="secondary" hasTabularNumbers>{`${done} of ${setup.steps.length}${isPractice ? '' : ' done'}`}</Text>
+            <Text color="secondary" hasTabularNumbers>{`${done} of ${needed.length}${isPractice ? '' : ' done'}`}</Text>
           </HStack>
         )}
-        {(isOpen || !setup.isDone) && lines}
+        {!isSettling && (isOpen || !setup.isDone) && lines}
       </VStack>
     </Card>
   );

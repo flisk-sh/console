@@ -37,8 +37,10 @@ export const tagCounts = (domain, site) => {
 };
 /** An address many people share, so no one person can add it to Analytics. */
 export const isSharedHost = (site) => analyticsDomain(site) === 'pages.flisk.si';
-/** An app that Ship runs, by its long address. */
-export const isShipHost = (site) => analyticsDomain(site).endsWith('.app.flisk.si');
+/** A short name of an app on Ship, <name>.flisk.sh. Analytics takes the long address only and refuses these (flisk-sh/analytics src/claim.js). */
+export const isShortHost = (site) => analyticsDomain(site).endsWith('.flisk.sh');
+/** An app that Ship runs, by its long address or its short name. */
+export const isShipHost = (site) => analyticsDomain(site).endsWith('.app.flisk.si') || isShortHost(site);
 
 /** "owner/name" for a typed repository or a github.com address, or null. */
 export function parseRepo(input) {

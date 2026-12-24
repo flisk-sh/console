@@ -3,7 +3,7 @@
 //   action: a link { label, href }, or { label, opens } for a dialog of the platform. page: a second link.
 //   state: 'on' (seen by the check) · 'todo' (checked, something to fix or install) · 'ready' (open, nothing to see)
 //          'closed' (not open to everyone) · 'unknown' (could not be checked) · 'wait' (being checked)
-import { analyticsDomain, isSharedHost } from '../worker/hosts.js';
+import { analyticsDomain, isSharedHost, isShortHost, tagCounts } from '../worker/hosts.js';
 import { analyticsNew, analyticsSite, shipPage, type PlaceId, type Result, type Results, type ShipApp } from './api.ts';
 import { newPageUrl } from './places.ts';
 
@@ -40,6 +40,8 @@ export const isBusy = (status?: string | null) => status === 'queued' || status 
 /** Online, or asleep and awake again on a visit. While a push is deployed the version before it still answers: Ship then keeps the address. */
 export const isUp = (app?: ShipApp | null) => Boolean(app && (app.status === 'live' || app.sleeping || (isBusy(app.status) && app.domain)));
 export const SHIP_STEPS = ['Starting a computer', 'Getting the code', 'Building', 'Going online'];
+/** "building…": the step a deploy is at, inside a sentence. */
+export const stepOf = (app?: ShipApp | null) => `${(SHIP_STEPS[app?.step ?? 0] ?? '').toLowerCase()}…`;
 // `ship` is what Ship says about this repository for the signed-in person. Without it (signed out, not a saved project) or when
 // Ship cannot be asked, the button opens Ship itself, so a person is never stuck here.
 function shipWire({ repo = '', ship, login, isPractice }: Known): Wire {
@@ -101,9 +103,12 @@ export const SERVICES: Service[] = [
       const domain = analyticsDomain(site);
       const connect: Action = isSaved ? { label: 'Connect', opens: 'analytics' } : open('Connect', analyticsNew(domain));
       const numbers = open('Open', analyticsSite(domain));
-      if (!seen && tag) return plain('on', 'The tag was in your page when it was last read', numbers);
+      // As in setup.ts: a tag that was seen after this check is newer than it, so the list and the setup say the same.
+      const isIn = Boolean(seen?.found && tagCounts(seen.domain, site));
+      if (tag && !isIn && (!seen || tag > (results.start?.at ?? 0))) return plain('on', 'The tag was in your page when it was last read', numbers);
       if (!results.site) return busy ? plain('wait', 'Looking for the tag') : plain('ready', 'Not checked yet', connect);
       if (!seen) return plain('unknown', results.site.rests ? 'The app is asleep, so its page was not read' : 'The page could not be read', connect);
+      if (!seen.found && isShortHost(site)) return plain('ready', 'Needs the long address of the app, not its short name');
       if (!seen.found) return plain('todo', 'No tag in the page yet', connect);
       const other = seen.domain && seen.domain !== site.split('/')[0];
       return plain('on', other ? `The tag counts for ${seen.domain}` : 'The tag is in your page', numbers);
@@ -165,6 +170,8 @@ export const readWires = (ctx: Known): Connected[] => SERVICES.map((s) => ({ ...
 export function splitWires(wires: Connected[], hide: string[] = []) {
   const shown = wires.filter((w) => !hide.includes(w.id));
   const is = (state: WireState) => shown.filter((w) => w.wire.state === state);
-  return { todo: is('todo'), on: is('on'), more: shown.filter((w) => w.wire.state !== 'todo' && w.wire.state !== 'on') };
+  // The checks are done by now, so what still waits is a new version that Ship is putting online. It is not folded away.
+  const on = shown.filter((w) => w.wire.state === 'on' || w.wire.state === 'wait');
+  return { todo: is('todo'), on, more: shown.filter((w) => !['todo', 'on', 'wait'].includes(w.wire.state)) };
 }
 export const countOn = (wires: Connected[]) => wires.filter((w) => w.wire.state === 'on').length;

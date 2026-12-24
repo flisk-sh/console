@@ -23,7 +23,7 @@ import { useProjects } from '../projects.tsx';
 import { Samples } from '../Samples.tsx';
 import { isBusy, isUp } from '../services.ts';
 import { Setup } from '../Setup.tsx';
-import { readSetup } from '../setup.ts';
+import { readSetup, shownBySetup } from '../setup.ts';
 import { PracticeBanner } from '../PracticeBanner.tsx';
 import { TargetInput } from '../TargetInput.tsx';
 import { useCheck } from '../useCheck.ts';
@@ -51,12 +51,12 @@ function One({ p }: { p: Project }) {
   const known = { site: p.site, repo: p.repo, results, busy: check.busy, login: who?.login, ship, tag: p.tag, isSaved: true, isPractice };
   const setup = readSetup(known);
 
-  // A look at a real page. In practice there is none.
-  const lookNow = useCallback(async () => {
-    if (isPractice) return;
-    setProblem('');
-    try { await look(); } catch (e) { setProblem(wordsOf(e)); }
+  // A look at a real page: '' or why it could not be done. In practice there is none.
+  const tryLook = useCallback(async () => {
+    if (isPractice) return '';
+    try { await look(); return ''; } catch (e) { return wordsOf(e); }
   }, [isPractice, look]);
+  const lookNow = useCallback(async () => { setProblem(await tryLook()); }, [tryLook]);
   // When a deploy that was watched here ends, the page is read again: the tag may be in the new version.
   const isDeploying = isBusy(ship?.app?.status);
   const isOnline = isUp(ship?.app) && !isDeploying;
@@ -69,8 +69,7 @@ function One({ p }: { p: Project }) {
   const isNew = setup.isMeasured && !p.tag;
   useEffect(() => { if (isNew) void lookNow(); }, [isNew, lookNow]);
 
-  // While the setup asks for them, these two are not also in the list.
-  const hidden = setup.steps.flatMap((s) => (s.state === 'done' || s.state === 'practised' || s.state === 'skipped' ? [] : s.id === 'online' ? ['ship'] : s.id === 'analytics' ? ['analytics'] : []));
+  const hidden = shownBySetup(setup, Boolean(p.site));
 
   const design = check.results.design?.found ? check.results.design : undefined;
   const shown = tab === 'design' && !design ? 'connections' : tab;
@@ -110,7 +109,7 @@ function One({ p }: { p: Project }) {
         {shown === 'design' && design ? <Design repo={p.repo} design={design} /> : shown === 'code' ? <Samples site={p.site} repo={p.repo} /> : (
           <>
             <Setup p={p} setup={setup} app={ship?.app} login={who?.login} why={results.place?.why} isPractice={isPractice} onDeploy={openDeploy} onAdd={add} onEdit={() => setIsEditing(true)}
-              onLook={lookNow} onAskShip={async () => { await ship?.again(); }} onLeavePractice={() => { practise('leave').then(() => go('/'), (e: unknown) => setProblem(wordsOf(e))); }} />
+              onLook={lookNow} onRead={tryLook} onAskShip={async () => { await ship?.again(); }} onLeavePractice={() => { practise('leave').then(() => go('/'), (e: unknown) => setProblem(wordsOf(e))); }} />
             {!p.repo && setup.current !== 'repo' && !setup.isWaiting && <TargetInput label="Add its GitHub repository" description="Turns on deploy, README and pull request checks" placeholder="owner/repo" button="Add" want="repo" isQuiet onTarget={add} />}
             {p.links.length > 0 && (
               <HStack gap={2} wrap="wrap" aria-label="Links">
@@ -123,7 +122,7 @@ function One({ p }: { p: Project }) {
       </VStack>
       <EditDialog key={p.updated} project={p} isOpen={isEditing} setIsOpen={setIsEditing} onSaved={load} />
       {ship && <DeployDialog key={`deploy-${deploy.turn}`} repo={p.repo} login={who?.login} app={ship.app} place={check.results.place} start={deploy.start} isOpen={deploy.isOpen} setIsOpen={(isOpen) => setDeploy((d) => ({ ...d, isOpen }))} onDone={ship.again} isPractice={isPractice} />}
-      {p.site && <AnalyticsDialog site={p.site} tag={setup.tag} tagFor={setup.tagFor} isOnShip={isUp(ship?.app)} onLook={lookNow} onDeploy={() => { setIsConnecting(false); openDeploy('ship'); }} isOpen={isConnecting} setIsOpen={setIsConnecting} />}
+      {p.site && <AnalyticsDialog site={p.site} tag={setup.tag} tagFor={setup.tagFor} isOnShip={isUp(ship?.app)} onLook={tryLook} onDeploy={() => { setIsConnecting(false); openDeploy('ship'); }} isOpen={isConnecting} setIsOpen={setIsConnecting} />}
       <AlertDialog isOpen={isSure} onOpenChange={setIsSure} title={`Remove ${p.name}?`} description="It goes from your list here. The website, the repository and the app on Ship stay as they are." cancelLabel="Keep" actionLabel="Remove" onAction={remove} />
     </Page>
   );

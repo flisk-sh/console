@@ -72,7 +72,7 @@ export function Connections(known: Known) {
  *  `hide` are the services the setup is about right now. They come in when the check is done, so no line moves while a person reads. */
 export function Others({ hide, onOpen, ...known }: Known & { hide: string[]; onOpen: OnOpen }) {
   const [isMore, setIsMore] = useState(false);
-  if (known.busy) return <VStack gap={3}><Heading level={2}>Other services</Heading><LoadingRows rows={3} label="Checking the other services" /></VStack>;
+  if (known.busy || known.ship?.loading) return <VStack gap={3}><Heading level={2}>Other services</Heading><LoadingRows rows={3} label="Checking the other services" /></VStack>;
   const { todo, on, more } = splitWires(readWires(known), hide);
   const group = (title: string, about: string) => <VStack gap={0.5}><Heading level={2}>{title}</Heading><Text color="secondary">{about}</Text></VStack>;
   return (

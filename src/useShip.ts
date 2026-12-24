@@ -4,8 +4,10 @@ import { shipApp, shipDeployment, type ShipApp } from './api.ts';
 import { isBusy, isUp } from './services.ts';
 
 const POLL_MS = 4000;
-// Coming back to this tab, for example from connecting a provider in Ship, asks again. Not more often than this.
+// Coming back to this tab asks again: the person may have connected a provider in Ship, or saved secrets there and deployed with them.
+// Not more often than this; an app that is up is asked about less, as Ship's own page does.
 const BACK_MS = 10_000;
+const BACK_UP_MS = 60_000;
 
 export interface ShipState { app: ShipApp | null; loading?: boolean; error?: string; again: () => Promise<void> }
 interface State { repo: string | null; app: ShipApp | null; loading: boolean; error: string }
@@ -42,13 +44,14 @@ export function useShip(repo: string): ShipState | undefined {
     return () => clearInterval(timer);
   }, [deployId, again]);
 
-  const isWaiting = Boolean(repo) && state.repo === repo && !isUp(state.app) && !deployId;
+  const isIdle = Boolean(repo) && state.repo === repo && !deployId;
+  const every = isUp(state.app) ? BACK_UP_MS : BACK_MS;
   useEffect(() => {
-    if (!isWaiting) return undefined;
-    const back = () => { if (!document.hidden && Date.now() - asked.current > BACK_MS) void again(); };
+    if (!isIdle) return undefined;
+    const back = () => { if (!document.hidden && Date.now() - asked.current > every) void again(); };
     document.addEventListener('visibilitychange', back);
     return () => document.removeEventListener('visibilitychange', back);
-  }, [isWaiting, again]);
+  }, [isIdle, every, again]);
 
   if (!repo) return undefined;
   return state.repo === repo ? { ...state, again } : { app: null, loading: true, error: '', again };

@@ -13,7 +13,7 @@ export interface Project extends Target { id: string; name: string; links: Link[
   tag?: number }
 /** What can change in a project. Only the fields sent change; '' clears a website or a repository. */
 export interface Edit { name?: string; site?: string; repo?: string; links?: Link[] }
-export interface ShipApp { id: string; target: string; deployId: string; status: string | null; sleeping: boolean; domain: string | null; stopAfterMinutes?: number; step?: number; reason?: string | null }
+export interface ShipApp { id: string; target: string; deployId: string; status: string | null; sleeping: boolean; domain: string | null; /** The long address, also when `domain` is a short name. Analytics takes only this one. */ address?: string | null; stopAfterMinutes?: number; step?: number; reason?: string | null }
 interface Deployment { id: string; status: string; step?: number; reason?: string | null }
 
 /** One line of the live check. Which fields it has depends on the check. */

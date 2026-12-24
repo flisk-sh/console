@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { analyticsNew } from '../src/api.ts';
 import { analyticsTag, samples } from '../src/samples.ts';
 import { readWires, splitWires } from '../src/services.ts';
-import { readSetup } from '../src/setup.ts';
+import { readSetup, shownBySetup } from '../src/setup.ts';
 import { findTracker } from '../worker/check.js';
 import { tagCounts } from '../worker/hosts.js';
 
@@ -138,4 +138,43 @@ test('a sleeping app gets no score for its error page', () => {
   const wires = Object.fromEntries(readWires({ site: HOST, results: { site: { state: 'bad', rests: true }, citable: { state: 'ok', score: 5 }, preview: { state: 'ok', score: 3 } } }).map((s) => [s.id, s.wire]));
   expect([wires.citable.state, wires.preview.state]).toEqual(['unknown', 'unknown']);
   expect(wires.citable.score).toBeUndefined();
+});
+
+describe('the setup and the list below it say the same', () => {
+  const wire = (known, id = 'analytics') => readWires(known).find((s) => s.id === id).wire;
+  test('a tag that was seen after the last check is in both', () => {
+    // "Check again" found it, then the page was opened again: the check of 5 minutes ago still says "no tag".
+    const known = { site: HOST, repo: REPO, isSaved: true, tag: AT + 1000, ship: { app: app() }, results: checked({ site: site() }) };
+    expect(readSetup(known).isMeasured).toBe(true);
+    expect(wire(known).state).toBe('on');
+    expect(wire({ ...known, tag: AT - 1000 })).toMatchObject({ state: 'todo', action: { opens: 'analytics' } });
+  });
+  test('a website that refuses the check can still be connected from the list', () => {
+    const known = { site: 'a.com', repo: '', isSaved: true, results: checked({ site: { state: 'bad', message: 'The site answered 403.' } }) };
+    expect(readSetup(known).current).toBe('repo');
+    expect(shownBySetup(readSetup(known), true)).not.toContain('analytics');
+    expect(wire(known).action).toEqual({ label: 'Connect', opens: 'analytics' });
+  });
+  test('the step at work is not in the list too', () => {
+    const fresh = { site: '', repo: REPO, ship: { app: null }, results: checked({ place: place() }) };
+    expect(shownBySetup(readSetup(fresh), false)).toEqual(['ship', 'analytics']);
+    expect(shownBySetup(readSetup({ ...fresh, site: HOST, ship: { app: app() }, results: checked({ site: site() }) }), true)).toEqual(['analytics']);
+  });
+});
+
+test('a new version over one that is online is told, and the setup does not go back', () => {
+  const known = { site: HOST, repo: REPO, ship: { app: app({ status: 'running', step: 2 }) }, results: checked({ site: site() }) };
+  expect(states(known)).toBe('done done done current');
+  expect(readSetup(known).steps[1].text).toBe(`On Ship: ${HOST}. New version: building…`);
+  expect(splitWires(readWires(known)).on.map((w) => w.id)).toContain('ship');
+});
+
+test('an app with a short name: the long address is offered, because Analytics refuses the short one', () => {
+  const ship = { app: app({ domain: 'jobs.flisk.sh', address: HOST }) };
+  expect(readSetup({ site: '', repo: REPO, ship, results: checked({ place: place() }) }).offer).toBe(HOST);
+  // Saved by hand: no step that can never end, and no button to a form that refuses it.
+  const known = { site: 'jobs.flisk.sh', repo: REPO, isSaved: true, ship, results: checked({ site: site() }) };
+  expect(readSetup(known)).toMatchObject({ isDone: true, isMeasured: false });
+  expect(readWires(known).find((s) => s.id === 'analytics').wire.action).toBeUndefined();
+  expect(readSetup({ ...known, results: checked({ site: found('jobs.flisk.sh') }) }).isMeasured).toBe(true);
 });

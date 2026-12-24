@@ -60,7 +60,7 @@ describe('calls to Ship', () => {
   });
   test('the app of a repository, whatever the capitals, and the Fleet one first', async () => {
     const env = makeEnv(fakeShip({ projects: [app({ repo: 'ana/other' }), app({ id: 'e'.repeat(16), target: 'sevalla' }), app({ shortDomain: 'shop.flisk.sh' })] }));
-    expect((await call('/api/ship?repo=ana/shop', { env })).body.app).toMatchObject({ id: 'b'.repeat(16), domain: 'shop.flisk.sh', status: 'live' });
+    expect((await call('/api/ship?repo=ana/shop', { env })).body.app).toMatchObject({ id: 'b'.repeat(16), domain: 'shop.flisk.sh', address: 'shop-ana.app.flisk.si', status: 'live' });
     expect((await call('/api/ship?repo=ana/none', { env })).body).toEqual({ app: null });
   });
   test('Ship writes addresses with https, and the platform keeps the host', async () => {

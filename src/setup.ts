@@ -1,8 +1,8 @@
 // "Set up your project": which steps are done and which one is next (docs/adr/0014). Pure: what the platform knows goes in, four
 // steps come out. Nothing here comes from a click on "done". A step is done when Ship, GitHub or the page itself says so.
-import { analyticsDomain, isSharedHost, isShipHost, tagCounts } from '../worker/hosts.js';
+import { analyticsDomain, isSharedHost, isShipHost, isShortHost, tagCounts } from '../worker/hosts.js';
 import type { PlaceId } from './api.ts';
-import { isBusy, isUp, SHIP_STEPS, type Known } from './services.ts';
+import { isBusy, isUp, SHIP_STEPS, stepOf, type Known } from './services.ts';
 
 export type StepId = 'repo' | 'online' | 'site' | 'analytics';
 //   done       seen to be true
@@ -53,7 +53,8 @@ function readOnline({ site, repo, results = {}, busy, ship, isPractice }: Known)
   const seen = results.site;
   if (isUp(app) && app) {
     if (isPractice) return { fact: yes('Ship showed the steps. Nothing is online'), online: 'up' };
-    return { fact: yes(`${app.sleeping ? 'On Ship, asleep until the next visit' : 'On Ship'}: ${app.domain}`), online: 'up', offer: app.domain ?? undefined };
+    const address = app.address ?? app.domain ?? undefined;
+    return { fact: yes(`${app.sleeping ? 'On Ship, asleep until the next visit' : 'On Ship'}: ${address}${isBusy(app.status) ? `. New version: ${stepOf(app)}` : ''}`), online: 'up', offer: address };
   }
   if (page?.online) return { fact: yes(`On Pages: ${bare(page.url)}`), online: 'up', offer: bare(page.url) };
   // Kept for 5 minutes, so an answer from before the owner stopped the app is not believed.
@@ -75,9 +76,10 @@ function readTag({ site, results = {}, busy, tag = 0, isPractice }: Known): { fa
   const there = yes('The Flisk Analytics tag is in the page');
   // The newer of the two is right: a check that is up to 5 minutes old does not undo what was seen after it.
   if (tag > (results.start?.at ?? 0) || (tag && !seen?.analytics)) return { fact: there, tag: 'on' };
+  if (seen?.analytics?.found && tagCounts(seen.analytics.domain, site)) return { fact: there, tag: 'on' };
+  if (isShortHost(site)) return { fact: skip('Analytics does not take short names. To count visits, save the long address of the app'), tag: 'none' };
   if (seen?.analytics?.found) {
-    return tagCounts(seen.analytics.domain, site) ? { fact: there, tag: 'on' }
-      : { fact: no(seen.analytics.domain ? `The tag in the page is for ${seen.analytics.domain}` : 'The tag in the page has no data-domain'), tag: 'other', tagFor: seen.analytics.domain };
+    return { fact: no(seen.analytics.domain ? `The tag in the page is for ${seen.analytics.domain}` : 'The tag in the page has no data-domain'), tag: 'other', tagFor: seen.analytics.domain };
   }
   if (seen?.analytics) return { fact: no('See who visits, without cookies'), tag: 'missing' };
   if (!seen) return { fact: busy ? wait('Looking for the tag') : no('See who visits, without cookies'), tag: 'none' };
@@ -110,4 +112,10 @@ export function readSetup(known: Known): Setup {
     isHidden: Boolean(results.place?.closed) && !isPractice, fits: results.place?.fits,
     problem: online === 'failed' ? known.ship?.app?.reason ?? undefined : undefined,
   };
+}
+
+/** The services the setup is about right now, so the list below does not repeat them. Analytics comes back when the setup is stuck before
+ *  its step, for example at a website that answers people and refuses the check: the person can still connect it from the list. */
+export function shownBySetup({ steps }: Setup, hasSite: boolean): string[] {
+  return steps.flatMap((s) => (s.state === 'current' || s.state === 'wait' || (s.state === 'later' && !hasSite) ? (s.id === 'online' ? ['ship'] : s.id === 'analytics' ? ['analytics'] : []) : []));
 }

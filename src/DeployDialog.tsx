@@ -40,10 +40,13 @@ function NeedsProvider({ repo, login, why, onDeploy }: { repo: string; login?: s
 
 function ShipPart({ repo, login, app, onDone, close, isPractice }: ShipProps) {
   const [problem, setProblem] = useState<CallError | null>(null);
+  // The deploy that was there when Ship asked for a provider. A newer one means that it was solved in Ship.
+  const [refusedAt, setRefusedAt] = useState<string>();
   const run = (action: (repo: string) => Promise<unknown>) => async () => {
     try { await action(repo); setProblem(null); await onDone(); close(); } catch (e) {
       const refused = e instanceof CallError ? e : new CallError(wordsOf(e));
       setProblem(refused);
+      setRefusedAt(app?.deployId);
       if (refused.status === 409 && !refused.needs) await onDone(); // a deploy is running already, for example one started in Ship
     }
   };
@@ -57,7 +60,7 @@ function ShipPart({ repo, login, app, onDone, close, isPractice }: ShipProps) {
     );
   }
   const up = isUp(app);
-  if (problem?.needs === 'provider' && !up) return <NeedsProvider repo={repo} login={login} why={problem.message} onDeploy={run(shipDeploy)} />;
+  if (problem?.needs === 'provider' && refusedAt === app?.deployId) return <NeedsProvider repo={repo} login={login} why={problem.message} onDeploy={run(shipDeploy)} />;
   const sleeps = app?.stopAfterMinutes ?? 30;
   return (
     <VStack gap={4}>

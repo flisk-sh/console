@@ -97,6 +97,7 @@ describe('reading the tag', () => {
   test('only Ship\'s own words mean asleep, and an error page says nothing about the tag', async () => {
     const seen = (site, res) => checkSite(parseSite(site), { fetch: async () => res() });
     expect(await seen(APP, asleep)).toMatchObject({ state: 'bad', rests: true });
+    expect(await seen('jobs.flisk.sh', asleep)).toMatchObject({ rests: true, message: 'The app is asleep or stopped.' });
     expect(await seen('example.com', asleep)).not.toHaveProperty('rests');
     const own404 = await seen(APP, () => new Response('Cannot GET /', { status: 404, headers: { 'content-type': 'text/html' } }));
     expect(own404).toMatchObject({ state: 'bad', message: 'The site answered 404.' });
