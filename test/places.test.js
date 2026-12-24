@@ -41,6 +41,7 @@ test('the workflow made here is found again, with its address', async () => {
 test('names and folders that would break the workflow are refused', () => {
   expect(slugOf('o/My.Repo_')).toBe('my-repo');
   expect(slugOf('o/___')).toBe('page');
+  expect(slugOf(`o/${'a'.repeat(62)}-b`)).toBe('a'.repeat(62));
   for (const good of ['.', 'docs', 'web/site.v2']) expect(folderProblem(good)).toBe('');
   for (const bad of ['', '..', '../x', 'a/../b', '/etc', 'a b', 'a"\nrun: x', '.github', 'a/']) expect(folderProblem(bad)).not.toBe('');
   for (const bad of ['', 'A', '-a', 'a b', 'a\nb']) expect(slugProblem(bad)).not.toBe('');

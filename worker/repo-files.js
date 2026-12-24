@@ -36,7 +36,8 @@ function startScript(text) {
 
 /** The address a workflow of ours publishes to, or null. */
 export function publishedAt(workflow, repo) {
-  const slug = /^\s*slug:\s*["']?([a-z0-9][a-z0-9-]{0,62})["']?\s*$/m.exec(workflow ?? '')?.[1];
+  const line = (workflow ?? '').split('\n').map((l) => l.trim()).find((l) => l.startsWith('slug:'));
+  const slug = /^["']?([a-z0-9][a-z0-9-]{0,62})["']?$/.exec(line?.slice('slug:'.length).trim() ?? '')?.[1];
   return slug ? `https://pages.flisk.si/@${repo.split('/')[0].toLowerCase()}/${slug}/` : null;
 }
 

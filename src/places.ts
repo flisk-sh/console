@@ -10,7 +10,10 @@ export const PLACES: Place[] = [
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const FOLDER = /^(\.|[A-Za-z0-9_][\w.-]*(\/[A-Za-z0-9_][\w.-]*)*)$/;
-export const slugOf = (repo: string) => (repo.split('/')[1] ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 63).replace(/-+$/, '') || 'page';
+export const slugOf = (repo: string) => {
+  const slug = (repo.split('/')[1] ?? '').toLowerCase().split(/[^a-z0-9]/).filter(Boolean).join('-').slice(0, 63);
+  return (slug.endsWith('-') ? slug.slice(0, -1) : slug) || 'page'; // the cut can end on a dash, and there is never more than one
+};
 export const pageAddress = (repo: string, slug: string) => `https://pages.flisk.si/@${(repo.split('/')[0] ?? '').toLowerCase()}/${slug}/`;
 export const slugProblem = (slug: string) => (SLUG.test(slug) ? '' : 'Use small letters, numbers and dashes.');
 export const folderProblem = (folder: string) => (FOLDER.test(folder) ? '' : 'Write a folder of the repository, such as docs, or a dot for all of it.');
