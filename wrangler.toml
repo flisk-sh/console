@@ -13,7 +13,7 @@ command = "bun run build"
 [assets]
 directory = "dist"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*", "/auth/*", "/healthz", "/person-data", "/fs1/check"]
+run_worker_first = ["/api/*", "/auth/*", "/healthz", "/person-data", "/fs1/check", "/service/projects"]
 
 [vars]
 PUBLIC_ORIGIN = "https://platform.flisk.si"

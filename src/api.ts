@@ -2,7 +2,15 @@
 import { call } from '../kit/session.tsx';
 
 export interface Target { site: string; repo: string }
-export interface Project extends Target { id: string; name: string; created: number }
+export const LINK_KINDS = [
+  { value: 'x', label: 'X' }, { value: 'linkedin', label: 'LinkedIn' }, { value: 'youtube', label: 'YouTube' },
+  { value: 'instagram', label: 'Instagram' }, { value: 'mastodon', label: 'Mastodon' }, { value: 'other', label: 'Other' },
+] as const;
+export const MAX_LINKS = 8;
+export interface Link { kind: (typeof LINK_KINDS)[number]['value']; url: string }
+export interface Project extends Target { id: string; name: string; links: Link[]; created: number; updated: number }
+/** What can change in a project. Only the fields sent change; '' clears a website or a repository. */
+export interface Edit { name?: string; site?: string; repo?: string; links?: Link[] }
 export interface ShipApp { id: string; target: string; deployId: string; status: string | null; sleeping: boolean; domain: string | null; stopAfterMinutes?: number; step?: number; reason?: string | null }
 interface Deployment { id: string; status: string; step?: number; reason?: string | null }
 
@@ -16,6 +24,7 @@ export type Results = Record<string, Result>;
 
 export const listProjects = () => call<{ projects: Project[] }>('/api/projects').then((b) => b.projects);
 export const addProject = (p: Target & { name?: string }) => call<{ project: Project }>('/api/projects', { method: 'POST', body: p }).then((b) => b.project);
+export const editProject = (id: string, edit: Edit) => call<{ project: Project }>(`/api/projects/${id}`, { method: 'PATCH', body: edit }).then((b) => b.project);
 export const removeProject = (id: string) => call(`/api/projects/${id}`, { method: 'DELETE' });
 export const deleteMyData = () => call('/api/me', { method: 'DELETE' });
 export const shipApp = (repo: string) => call<{ app: ShipApp | null }>(`/api/ship?${new URLSearchParams({ repo })}`);
