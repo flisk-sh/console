@@ -98,18 +98,19 @@ async function projects({ req, env, user, now, url }: ApiCall<Env>, store?: Stor
 // act for the new one (flisk-sh/connectors ADR 0132).
 const FRESH_MS = 24 * 3600_000;
 
-async function ship({ req, env, user, url, now }: ApiCall<Env>) {
+async function ship({ req, env, user, url, now }: ApiCall<Env>, practiceId: string | null = null) {
   const reading = req.method === 'GET';
   const what = url.pathname.slice('/api/ship'.length);
   if (!canCallShip(env)) return fail(503, 'Deploying from here is not set up yet. Open Ship to deploy.');
-  const client = shipClient(env, user, now);
+  const client = shipClient(env, user, now, practiceId);
   try {
     if (reading && what.startsWith('/deployments/')) return json(await client.deployment(what.slice('/deployments/'.length)));
     if (!(reading && what === '') && !(req.method === 'POST' && (what === '/deploy' || what === '/stop'))) return fail(405, 'Method not allowed.');
     const repo = parseRepo(reading ? url.searchParams.get('repo') : (await req.json().catch(() => null) as { repo?: string } | null)?.repo);
     if (!repo) return fail(400, 'Write the repository as owner/name.');
     if (reading) return json({ app: await client.find(repo) });
-    if (now - user.since > FRESH_MS) return fail(401, 'Sign in again first. For your safety, this needs a sign-in from the last 24 hours.', 'signin');
+    // Nothing in practice is real, so it asks for no fresh sign-in.
+    if (!practiceId && now - user.since > FRESH_MS) return fail(401, 'Sign in again first. For your safety, this needs a sign-in from the last 24 hours.', 'signin');
     return what === '/deploy' ? json(await client.deploy(repo), 202) : json(await client.stop(repo));
   } catch (e) {
     if (e instanceof ShipError) return fail(e.status, e.message, e.needs);
@@ -125,6 +126,12 @@ async function practice(call: ApiCall<Env>, id: string | null) {
   const store = id ? practiceOf(env, id, user.id, now) : null;
   const ended = () => json({ active: false }, 200, { 'set-cookie': clearPracticeCookie(env) });
   if (kind === 'same') return projects(call, store as Store);
+  if (kind === 'ship') {
+    // The session must be alive, and the call counts like any other.
+    const used = await (store as Store).fetch('https://practice/_use', { method: 'POST' });
+    if (!used.ok) return json({ error: used.status === 429 ? (await used.json() as { error: string }).error : 'This practice session has ended.', needs: used.status === 429 ? undefined : 'practice-ended' }, used.status === 429 ? 429 : 410, used.status === 429 ? {} : { 'set-cookie': clearPracticeCookie(env) });
+    return ship(call, id);
+  }
 
   const path = call.url.pathname;
   if (req.method === 'GET') {

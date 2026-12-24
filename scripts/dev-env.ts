@@ -43,23 +43,26 @@ const PRACTICE_DESK = inMemory(PracticeDesk);
 
 const live = { fetch: (req: Request) => fetch(req.url, { headers: { 'user-agent': req.headers.get('user-agent') ?? '' }, signal: req.signal }) };
 
-interface App { id: string; repo: string; at: number; stopped?: boolean }
+interface App { id: string; repo: string; at: number; stopped?: boolean; practice?: boolean }
 const apps = new Map<string, App>();
 function stateOf(a: App) {
   const step = Math.min(4, Math.floor((Date.now() - a.at) / 5000));
   const building = step >= 2 && a.repo.endsWith('/broken') ? 'failed' : step < 4 ? 'running' : 'live';
   const status = a.stopped ? 'stopped' : a.at ? building : null;
-  return { status, step: Math.min(step, 3), domain: status === 'live' ? `${a.repo.split('/').reverse().join('-').toLowerCase()}.app.flisk.si` : null };
+  // A practice token (the header type says so) gets an address that cannot exist, as Ship's practice target does.
+  const host = a.practice ? `${a.id.slice(0, 8)}.practice.invalid` : `${a.repo.split('/').reverse().join('-').toLowerCase()}.app.flisk.si`;
+  return { status, step: Math.min(step, 3), domain: status === 'live' ? host : null };
 }
 const SHIP = {
   async fetch(req: Request) {
     const [, , kind, id = '', act] = new URL(req.url).pathname.split('/');
+    const practice = /practice/.test(JSON.parse(Buffer.from(((req.headers.get('authorization') ?? '').split('.')[0] ?? '').replace('Bearer ', ''), 'base64url').toString() || '{}').typ ?? '');
     const app = apps.get(id);
     if (kind === 'deployments' && app) return Response.json({ id, ...stateOf(app), reason: stateOf(app).status === 'failed' ? 'npm run build ended with 1' : null });
     if (act === 'deploy' && app) { app.at = Date.now(); app.stopped = false; return Response.json({ id }, { status: 202 }); }
     if (act === 'stop' && app) { app.stopped = true; return Response.json({ stopped: true }); }
     if (req.method === 'POST') {
-      const made: App = { id: crypto.randomUUID().replaceAll('-', '').slice(0, 16), repo: (await req.json() as { repo: string }).repo, at: 0 };
+      const made: App = { id: crypto.randomUUID().replaceAll('-', '').slice(0, 16), repo: (await req.json() as { repo: string }).repo, at: 0, practice };
       apps.set(made.id, made);
       return Response.json(made, { status: 201 });
     }

@@ -31,8 +31,8 @@ function One({ p }: { p: Project }) {
   const { who } = useSession();
   const { load, practice } = useProjects();
   const check = useCheck(p);
-  // Ship has no practice mode yet, so nothing here deploys while practising.
-  const ship = useShip(practice?.active ? '' : p.repo);
+  // In practice Ship shows the steps of a deploy and starts nothing (flisk-sh/ship ADR 0035).
+  const ship = useShip(p.repo);
   const [tab, setTab] = useState('connections');
   // `turn` makes each opening of the dialog a new one, so it starts with the place whose button was pressed.
   const [deploy, setDeploy] = useState<{ isOpen: boolean; start: PlaceId; turn: number }>({ isOpen: false, start: 'ship', turn: 0 });
@@ -89,7 +89,7 @@ function One({ p }: { p: Project }) {
         )}
       </VStack>
       <EditDialog key={p.updated} project={p} isOpen={isEditing} setIsOpen={setIsEditing} onSaved={load} />
-      {ship && <DeployDialog key={`deploy-${deploy.turn}`} repo={p.repo} login={who?.login} app={ship.app} place={check.results.place} start={deploy.start} isOpen={deploy.isOpen} setIsOpen={(isOpen) => setDeploy((d) => ({ ...d, isOpen }))} onDone={ship.again} />}
+      {ship && <DeployDialog key={`deploy-${deploy.turn}`} repo={p.repo} login={who?.login} app={ship.app} place={check.results.place} start={deploy.start} isOpen={deploy.isOpen} setIsOpen={(isOpen) => setDeploy((d) => ({ ...d, isOpen }))} onDone={ship.again} isPractice={Boolean(practice?.active)} />}
       <AlertDialog isOpen={isSure} onOpenChange={setIsSure} title={`Remove ${p.name}?`} description="It goes from your list here. The website, the repository and the app on Ship stay as they are." cancelLabel="Keep" actionLabel="Remove" onAction={remove} />
     </Page>
   );
