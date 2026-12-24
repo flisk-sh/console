@@ -1,5 +1,7 @@
 // What `bun run dev` gives the Worker instead of the live bindings. The check services are the real public ones.
-// Ship is a stand-in: a "deploy" takes about 20 seconds and starts nothing. A repository named "broken" fails to build.
+// Ship is a stand-in: a "deploy" takes about 20 seconds and starts nothing. A repository named "broken" fails to build, one named "sleepy"
+// falls asleep a minute after a deploy, and one named "first" is refused once because no provider is connected.
+// Its apps answer on their address here, in this process only: without the Analytics tag after the first deploy, with it after the second.
 // Projects are kept in memory, in the real class over SQLite. The key is made for this run.
 import { Practice, PracticeDesk } from '../worker/practice.js';
 import { Account } from '../worker/projects.js';
@@ -43,30 +45,45 @@ const PRACTICE_DESK = inMemory(PracticeDesk);
 
 const live = { fetch: (req: Request) => fetch(req.url, { headers: { 'user-agent': req.headers.get('user-agent') ?? '' }, signal: req.signal }) };
 
-interface App { id: string; repo: string; at: number; stopped?: boolean; practice?: boolean }
+interface App { id: string; repo: string; at: number; stopped?: boolean; practice?: boolean; deploys?: number; refused?: boolean }
 const apps = new Map<string, App>();
 function stateOf(a: App) {
   const step = Math.min(4, Math.floor((Date.now() - a.at) / 5000));
   const building = step >= 2 && a.repo.endsWith('/broken') ? 'failed' : step < 4 ? 'running' : 'live';
   const status = a.stopped ? 'stopped' : a.at ? building : null;
   // A practice token (the header type says so) gets an address that cannot exist, as Ship's practice target does.
-  const host = a.practice ? `${a.id.slice(0, 8)}.practice.invalid` : `${a.repo.split('/').reverse().join('-').toLowerCase()}.app.flisk.si`;
-  return { status, step: Math.min(step, 3), domain: status === 'live' ? host : null };
+  const host = a.practice ? `${a.id.slice(0, 8)}.practice.invalid` : hostOf(a);
+  const sleeping = status === 'live' && a.repo.endsWith('/sleepy') && Date.now() - a.at > 80_000;
+  return { status: sleeping ? 'stopped' : status, sleeping, step: Math.min(step, 3), domain: status !== 'live' ? null : a.practice ? host : `https://${host}` };
 }
+function hostOf(a: App) { return `${a.repo.split('/').reverse().join('-').toLowerCase()}.app.flisk.si`; }
+
+const outside = globalThis.fetch;
+globalThis.fetch = Object.assign(async (input: RequestInfo | URL, init?: RequestInit) => {
+  const { hostname } = new URL(input instanceof Request ? input.url : input);
+  if (!hostname.endsWith('.app.flisk.si')) return outside(input, init);
+  const app = [...apps.values()].find((a) => !a.practice && hostOf(a) === hostname);
+  const state = app && stateOf(app);
+  if (state?.status !== 'live') return new Response('This site is not online.', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  const tag = (app?.deploys ?? 0) > 1 ? `<script defer data-domain="${hostname}" src="https://analytics.flisk.si/a.js"></script>` : '';
+  return new Response(`<!doctype html><html lang="en"><head><title>${app?.repo}</title>${tag}</head><body><div id="root"></div></body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+}, { preconnect: outside.preconnect }) as typeof fetch;
+
 const SHIP = {
   async fetch(req: Request) {
     const [, , kind, id = '', act] = new URL(req.url).pathname.split('/');
     const practice = /practice/.test(JSON.parse(Buffer.from(((req.headers.get('authorization') ?? '').split('.')[0] ?? '').replace('Bearer ', ''), 'base64url').toString() || '{}').typ ?? '');
     const app = apps.get(id);
     if (kind === 'deployments' && app) return Response.json({ id, ...stateOf(app), reason: stateOf(app).status === 'failed' ? 'npm run build ended with 1' : null });
-    if (act === 'deploy' && app) { app.at = Date.now(); app.stopped = false; return Response.json({ id }, { status: 202 }); }
+    if (act === 'deploy' && app?.repo.endsWith('/first') && !app.practice && !app.refused) { app.refused = true; return Response.json({ error: 'connect a free provider first; your app runs there', needs: 'provider' }, { status: 409 }); }
+    if (act === 'deploy' && app) { app.at = Date.now(); app.stopped = false; app.deploys = (app.deploys ?? 0) + 1; return Response.json({ id }, { status: 202 }); }
     if (act === 'stop' && app) { app.stopped = true; return Response.json({ stopped: true }); }
     if (req.method === 'POST') {
       const made: App = { id: crypto.randomUUID().replaceAll('-', '').slice(0, 16), repo: (await req.json() as { repo: string }).repo, at: 0, practice };
       apps.set(made.id, made);
       return Response.json(made, { status: 201 });
     }
-    return Response.json({ stopAfterMinutes: 30, projects: [...apps.values()].map((a) => ({ id: a.id, repo: a.repo, target: 'fleet', deployId: a.at ? a.id : null, sleeping: false, ...stateOf(a) })) });
+    return Response.json({ stopAfterMinutes: 30, projects: [...apps.values()].map((a) => ({ id: a.id, repo: a.repo, target: 'fleet', deployId: a.at ? a.id : null, ...stateOf(a) })) });
   },
 };
 

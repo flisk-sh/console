@@ -1,10 +1,17 @@
 // The code a developer copies, filled in with their own site and repository. test/web.test.js checks that every SDK call here exists.
-import type { Target } from './api.ts';
+import { analyticsDomain } from '../worker/hosts.js';
+import { analyticsNew, type Target } from './api.ts';
+
+/** The course for a person who has nothing to add yet (flisk-sh/learn, course id node-react). */
+export const COURSE_URL = 'https://learn.flisk.si/courses/node-react';
 
 export interface Sample { id: string; name: string; text: string; link?: { label: string; href: string }; code: { title: string; language: string; code: string }[] }
 
+/** The line that Flisk Analytics gives on its install page (flisk-sh/analytics, snippets() in src/ui.js). */
+export const analyticsTag = (domain: string) => `<script defer data-domain="${domain}" src="https://analytics.flisk.si/a.js"></script>`;
+
 export function samples({ site, repo }: Target): Sample[] {
-  const domain = site ? site.split('/')[0] : 'example.com';
+  const domain = site ? analyticsDomain(site) : 'example.com';
   const url = `https://${site || 'example.com'}`;
   const r = repo || 'owner/repo';
   return [
@@ -28,9 +35,9 @@ export function samples({ site, repo }: Target): Sample[] {
       code: [{ title: 'pod.js', language: 'javascript', code: `import { createFlisk } from './sdk.js';\n\nconst flisk = createFlisk({ fleetKey: process.env.FLEET_API_KEY });\nconst pod = await flisk.pods.start({ cpu: 1, ram: 1 });\ntry {\n  console.log(await flisk.pods.run(pod.id, 'uname -a'));\n} finally {\n  await flisk.pods.stop(pod.id);\n}` }],
     },
     {
-      id: 'analytics', name: 'Analytics', text: 'Visits without cookies. New sites are invite only for now.', link: { label: 'About Analytics', href: 'https://analytics.flisk.si/' },
+      id: 'analytics', name: 'Analytics', text: 'Visits without cookies. Free for 3 websites and 1,000 page views a day. Add the website there first.', link: { label: 'Add the website', href: site ? analyticsNew(domain) : 'https://analytics.flisk.si/' },
       code: [
-        { title: 'In the <head> of your page', language: 'html', code: `<script defer data-domain="${domain}" src="https://analytics.flisk.si/a.js"></script>` },
+        { title: 'In the <head> of your page', language: 'html', code: analyticsTag(domain) },
         { title: 'Count an event', language: 'html', code: `<script type="module">\n  import { createFlisk } from 'https://platform.flisk.si/sdk.js';\n  document.querySelector('#buy').addEventListener('click', () => createFlisk().track('buy'));\n</script>` },
       ],
     },

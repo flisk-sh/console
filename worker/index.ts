@@ -2,14 +2,15 @@
 // The pages are static files, so this Worker runs only for /api, /auth, /healthz, /person-data and /fs1/check for account.flisk.si, and /service/projects for Ship and Analytics.
 import { createWorker, fail, HEADERS, json, type ApiCall, type Ctx, type Deps, type OpenCall, type PortalEnv } from '../kit/server/portal.ts';
 import { sendTrace } from '../kit/server/trace.js';
-import { runChecks } from './check.js';
-import { parseRepo, parseSite } from './hosts.js';
+import { checkSite, runChecks } from './check.js';
+import { parseRepo, parseSite, tagCounts } from './hosts.js';
 import { clearPracticeCookie, endPracticeOf, practiceCookie, practiceIdOf, practiceOf, startPractice } from './practice.js';
 import { PATHS, practiceKind } from './practice-routes.js';
 import { practiceCalls } from './practice-calls.js';
 import { projectCalls } from './project-calls.js';
 import { readEdit, readNew } from './project-input.js';
 import { personRoutes } from './person.js';
+import { checkPlace } from './repo-files.js';
 import { canCallShip, ShipError, shipClient } from './ship.js';
 
 export { Deletions } from './person.js';
@@ -74,9 +75,32 @@ async function check({ req, env, ctx, url, now, deps }: OpenCall<Env>) {
 const ID = /^[a-f0-9-]{36}$/;
 const accountOf = (env: Env, user: { id: number }) => env.ACCOUNTS.get(env.ACCOUNTS.idFromName(`github:${user.id}`));
 
+// A look at one project's own page and repository, now: never from the cache, which is up to 5 minutes old. "Check again" in the setup
+// uses it (docs/adr/0014). It remembers that the tag was seen, because an app on Ship is asleep most of the day and cannot be read then.
+const LOOK = /^([a-f0-9-]{36})\/look$/;
+async function look({ env, user, now, deps }: ApiCall<Env>, id: string) {
+  const account = accountOf(env, user);
+  const { projects: mine } = await (await account.fetch('https://account/')).json() as { projects: { id: string; site: string; repo: string; tag?: number }[] };
+  const p = mine.find((x) => x.id === id);
+  if (!p) return fail(404, 'Not found.');
+  if (env.CHECK_LIMIT && !(await env.CHECK_LIMIT.limit({ key: `person:${user.id}` })).success) return fail(429, 'Too many checks. Wait a minute and try again.');
+  const site = p.site ? parseSite(p.site) : null;
+  const [seen, place] = await Promise.all([site ? checkSite(site, deps) : null, p.repo ? checkPlace(p.repo, deps) : null]);
+  let project: unknown = p;
+  const analytics = seen && 'analytics' in seen ? seen.analytics : undefined;
+  if (analytics) {
+    const tag = analytics.found && tagCounts(analytics.domain, p.site) ? now : 0;
+    if (tag || p.tag) project = (await (await account.fetch(`https://account/${id}`, { method: 'PUT', body: JSON.stringify({ site: p.site, tag }) })).json() as { project?: unknown }).project ?? p;
+  }
+  return json({ at: now, results: [seen, place].filter(Boolean), project });
+}
+
 type Store = { fetch(url: string, init?: RequestInit): Promise<Response> };
-async function projects({ req, env, user, now, url }: ApiCall<Env>, store?: Store) {
+async function projects(call: ApiCall<Env>, store?: Store) {
+  const { req, env, user, now, url } = call;
   const id = url.pathname.slice('/api/projects/'.length);
+  const looked = LOOK.exec(id)?.[1];
+  if (looked && !store) return req.method === 'POST' ? look(call, looked) : fail(405, 'Method not allowed.');
   const account = store ?? accountOf(env, user);
   const pass = async (res: Response) => json(await res.json(), res.status);
   if (req.method === 'GET' && !id) return pass(await account.fetch('https://account/'));

@@ -4,7 +4,7 @@ import type { PlaceId, Result } from './api.ts';
 
 export interface Place { id: PlaceId; name: string; about: string }
 export const PLACES: Place[] = [
-  { id: 'ship', name: 'Ship', about: 'An app with a server. It runs on a computer in your own provider account, sleeps when nobody visits, and can cost money.' },
+  { id: 'ship', name: 'Ship', about: 'An app with a server. It runs on a computer in your own provider account, sleeps 30 minutes after a deploy and wakes on a visit.' },
   { id: 'pages', name: 'Pages', about: 'Files without a server, such as docs, a report or a design system. Free and always on.' },
 ];
 

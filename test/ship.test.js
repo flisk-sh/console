@@ -63,6 +63,13 @@ describe('calls to Ship', () => {
     expect((await call('/api/ship?repo=ana/shop', { env })).body.app).toMatchObject({ id: 'b'.repeat(16), domain: 'shop.flisk.sh', status: 'live' });
     expect((await call('/api/ship?repo=ana/none', { env })).body).toEqual({ app: null });
   });
+  test('Ship writes addresses with https, and the platform keeps the host', async () => {
+    // As flisk-sh/ship answers: domainOf() in src/domain.js and shortDomainOf() in src/short-name.js.
+    const at = async (over) => (await call('/api/ship?repo=ana/shop', { env: makeEnv(fakeShip({ projects: [app(over)] })) })).body.app.domain;
+    expect(await at({ domain: 'https://shop-ana.app.flisk.si' })).toBe('shop-ana.app.flisk.si');
+    expect(await at({ domain: 'https://shop-ana.app.flisk.si', shortDomain: 'https://shop.flisk.sh' })).toBe('shop.flisk.sh');
+    expect(await at({ domain: null })).toBeNull();
+  });
   test('reading a deploy gives its step, not its log', async () => {
     const { body } = await call(`/api/ship/deployments/${'c'.repeat(16)}`, { env: makeEnv(fakeShip()) });
     expect(body).toEqual({ id: 'c'.repeat(16), status: 'running', step: 2, reason: null, domain: null });

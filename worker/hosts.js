@@ -27,6 +27,19 @@ export function parseSite(input) {
   return { url: `https://${u.hostname}${path || '/'}`, host: u.hostname, site: `${u.hostname}${path}` };
 }
 
+/** The domain Flisk Analytics knows a website by: its host without www. It keeps one entry for a whole domain, never for a page. */
+export const analyticsDomain = (site) => String(site ?? '').split('/')[0].toLowerCase().replace(/^www\./, '');
+/** Does a tag for `domain` count this website? Analytics takes a visit from that domain and from the names under it, and drops any other. */
+export const tagCounts = (domain, site) => {
+  const host = analyticsDomain(site);
+  const named = analyticsDomain(domain);
+  return Boolean(named) && (host === named || host.endsWith(`.${named}`));
+};
+/** An address many people share, so no one person can add it to Analytics. */
+export const isSharedHost = (site) => analyticsDomain(site) === 'pages.flisk.si';
+/** An app that Ship runs, by its long address. */
+export const isShipHost = (site) => analyticsDomain(site).endsWith('.app.flisk.si');
+
 /** "owner/name" for a typed repository or a github.com address, or null. */
 export function parseRepo(input) {
   const text = String(input ?? '').trim().replace(/^(https?:\/\/)?(www\.)?github\.com\//i, '').replace(/^git@github\.com:/i, '');

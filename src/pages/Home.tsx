@@ -17,6 +17,7 @@ import { checkUrl, type Project } from '../api.ts';
 import { Connections, UpMark } from '../Connections.tsx';
 import { useProjects } from '../projects.tsx';
 import { PracticeBanner } from '../PracticeBanner.tsx';
+import { COURSE_URL } from '../samples.ts';
 import { TargetInput } from '../TargetInput.tsx';
 import { useCheck } from '../useCheck.ts';
 
@@ -24,7 +25,8 @@ function Start() {
   const { query } = useRoute();
   const [isFailed] = useState(() => query.get('signin') === 'failed');
   return (
-    <Page title="Connect your website to everything" about="Deploy, AI, analytics and checks for your site, on one platform. See what is connected now. Free, no sign-in." width="mixed">
+    <Page title="Connect your website to everything" about="Deploy, AI, analytics and checks for your site, on one platform. See what is connected now. Free, no sign-in." width="mixed"
+      actions={<Button label="Sign in to add a project" href={signInUrl('/new')} />}>
       <VStack gap={8}>
         {isFailed && <Banner status="error" title="Sign-in did not finish" description="The sign-in link works for one minute, in the browser that started it. Try again." endContent={<Button size="sm" label="Sign in" href={signInUrl('/')} />} />}
         <TargetInput label="Your website or GitHub repository" placeholder="example.com or owner/repo" button="Check my site" size="lg" onTarget={(t) => go(checkUrl(t))} />
@@ -51,7 +53,8 @@ function Overview() {
   const body = () => {
     if (!projects) return <LoadingRows label="Loading your projects" />;
     if (error && !projects.length) return <Failed message={error} onRetry={() => { void load(); }} />;
-    if (!projects.length) return <Empty icon={FolderIcon} title="No projects yet" message="Add your website. You then see what is connected and what to connect next." action={<Button variant="primary" label="Add a project" href="/new" />} />;
+    if (!projects.length) return <Empty icon={FolderIcon} title="No projects yet" message="Add a repository or a website. Its page then takes you step by step: online, its address, its visits."
+      action={<HStack gap={2} wrap="wrap" hAlign="center"><Button variant="primary" label="Add a project" href="/new" /><Button label="Learn with a course" href={COURSE_URL} target="_blank" rel="noopener" /></HStack>} />;
     return <List hasDividers edge="flush">{projects.map((p) => <ProjectRow key={p.id} p={p} />)}</List>;
   };
   return <Page title="Your projects" about="Each one is a website, a repository, or both." width="mixed"><VStack gap={5}><PracticeBanner />{body()}</VStack></Page>;

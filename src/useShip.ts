@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { wordsOf } from '../kit/session.tsx';
 import { shipApp, shipDeployment, type ShipApp } from './api.ts';
+import { isBusy, isUp } from './services.ts';
 
 const POLL_MS = 4000;
-export const isBusy = (status?: string | null) => status === 'queued' || status === 'running';
+// Coming back to this tab, for example from connecting a provider in Ship, asks again. Not more often than this.
+const BACK_MS = 10_000;
 
 export interface ShipState { app: ShipApp | null; loading?: boolean; error?: string; again: () => Promise<void> }
 interface State { repo: string | null; app: ShipApp | null; loading: boolean; error: string }
@@ -12,8 +14,10 @@ interface State { repo: string | null; app: ShipApp | null; loading: boolean; er
  *  While a deploy runs, only that deploy is asked for, and only while the page is in view. Off without a repository. */
 export function useShip(repo: string): ShipState | undefined {
   const [state, setState] = useState<State>({ repo: null, app: null, loading: true, error: '' });
+  const asked = useRef(0);
   const again = useCallback(async () => {
     if (!repo) return;
+    asked.current = Date.now();
     try {
       const { app } = await shipApp(repo);
       // The reason of a failed deploy is not in the list.
@@ -37,6 +41,14 @@ export function useShip(repo: string): ShipState | undefined {
     }, POLL_MS);
     return () => clearInterval(timer);
   }, [deployId, again]);
+
+  const isWaiting = Boolean(repo) && state.repo === repo && !isUp(state.app) && !deployId;
+  useEffect(() => {
+    if (!isWaiting) return undefined;
+    const back = () => { if (!document.hidden && Date.now() - asked.current > BACK_MS) void again(); };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [isWaiting, again]);
 
   if (!repo) return undefined;
   return state.repo === repo ? { ...state, again } : { app: null, loading: true, error: '', again };
