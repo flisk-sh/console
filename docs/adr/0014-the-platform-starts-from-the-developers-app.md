@@ -22,7 +22,7 @@ The owner opened the platform as a React developer and could not tell who it is 
 2. **The first page has three parts, in this order:** start something new, bring what you have, what you can add. The third lists only what a new project can use today.
 3. **`/start` goes from an empty folder to a public address** in four steps: make it, put it on GitHub, put it online, add what it needs.
 4. **Three ways to start:** React (Vite), Next.js, and React with an API (Flisk CLI). We use the tools developers already know and do not wrap them.
-5. **It says what does not work.** Ship cannot deploy the project that Flisk CLI creates: it looks for apps in the root and in `services/*/*`, and the CLI writes `web/` and `api/`. The page says so before the person spends time on it.
+5. **It says what does not work, or is not proven.** When this was written, Ship could not deploy the project that Flisk CLI creates. Since [ship ADR 0036](https://github.com/flisk-sh/ship/blob/main/docs/adr/0036-a-website-and-its-api-on-one-address.md) it can. That has not run on a live computer yet, so the page says that it is new. Remove the note after the first real deploy.
 6. **Each command is run before it is written in `src/starts.ts`**, and none asks a question, because people paste the whole block.
 
 ## Options
@@ -45,8 +45,8 @@ For the way to start:
 
 1. The right place for a Vite app (#50).
 2. This page: the first screen and `/start`.
-3. Ship deploys what Flisk CLI creates. It needs a decision in flisk-sh/ship: two parts, one address.
-4. A React template on GitHub, so nobody needs a terminal.
+3. Ship deploys what Flisk CLI creates (ship ADR 0036, 2026-12-24). A first real deploy is still missing.
+4. Finished examples on GitHub that a person can fork, so nobody needs a terminal: Next.js, React and an API, Vue, Angular, AdonisJS (2026-12-24).
 5. A few live examples in React, each with its code.
 
 ## Consequences
