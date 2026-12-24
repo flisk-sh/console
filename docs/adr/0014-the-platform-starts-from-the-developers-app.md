@@ -13,7 +13,7 @@ The owner opened the platform as a React developer and could not tell who it is 
 - The first page asked for a website or a repository. Someone with neither had no next step.
 - Under it were 15 rows of Flisk services. They said what Flisk has, not what the visitor needs.
 - Nothing in the menu said start, template or React.
-- For a new Vite app the platform recommended Pages, where it stays blank (corrected in #50).
+- For a new Vite app the platform recommended Pages, where it stays blank (corrected in [#50](https://github.com/flisk-sh/platform/pull/50)).
 - Flisk CLI can create a React app with an API in one command. The platform did not mention it.
 
 ## Decision
@@ -23,7 +23,7 @@ The owner opened the platform as a React developer and could not tell who it is 
 3. **`/start` goes from an empty folder to a public address** in four steps: make it, put it on GitHub, put it online, add what it needs.
 4. **Three ways to start:** React (Vite), Next.js, and React with an API (Flisk CLI). We use the tools developers already know and do not wrap them.
 5. **It says what does not work.** Ship cannot deploy the project that Flisk CLI creates: it looks for apps in the root and in `services/*/*`, and the CLI writes `web/` and `api/`. The page says so before the person spends time on it.
-6. **Each command is run before it is written in `src/starts.ts`.**
+6. **Each command is run before it is written in `src/starts.ts`**, and none asks a question, because people paste the whole block.
 
 ## Options
 
