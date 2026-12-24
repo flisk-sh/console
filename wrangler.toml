@@ -13,7 +13,7 @@ command = "bun run build"
 [assets]
 directory = "dist"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*", "/auth/*", "/healthz", "/person-data", "/fs1/check", "/service/projects"]
+run_worker_first = ["/api/*", "/auth/*", "/healthz", "/person-data", "/fs1/check", "/service/projects", "/service/practice"]
 
 [vars]
 PUBLIC_ORIGIN = "https://platform.flisk.si"
@@ -37,6 +37,19 @@ class_name = "Deletions"
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Deletions"]
+
+# Practice sessions and the one counter for them (worker/practice.js, docs/adr/0011).
+[[durable_objects.bindings]]
+name = "PRACTICE"
+class_name = "Practice"
+
+[[durable_objects.bindings]]
+name = "PRACTICE_DESK"
+class_name = "PracticeDesk"
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Practice", "PracticeDesk"]
 
 [[services]]
 binding = "CITABLE"

@@ -2,6 +2,7 @@
 // The rules of the two calls are in person-data.js, which is shared. This file says what the platform keeps: the projects.
 import { CALLERS, personData } from './person-data.js';
 import { CALLERS as SERVICE_CALLERS } from './service-callers.js';
+import { endPracticeOf } from './practice.js';
 import * as jwt from './service-jwt.js';
 
 const HOUR = 3600_000;
@@ -55,6 +56,8 @@ export async function personRoutes(req, env, now) {
     async remove(person) {
       const res = await store(person).fetch('https://account/', { method: 'DELETE' });
       if (!res.ok) throw new Error(`the store answered ${res.status}`);
+      // Practice sessions this person started go too. They are not in a download: nothing in them is theirs (ADR 0151).
+      await endPracticeOf(env, person.githubId, now);
       return { status: 'completed', stays: [{ what: "Copies in our provider's backups", why: 'They cannot be deleted one by one. They expire by themselves.', until: new Date(now + BACKUP_DAYS * 24 * HOUR).toISOString().slice(0, 10) }] };
     },
     firstUse: async ({ jti, exp }) => (await ask({ jti, exp })).first,

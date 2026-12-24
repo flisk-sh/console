@@ -1,0 +1,21 @@
+// The line that says you are practising, on every page that shows projects. Nothing in practice is real (docs/adr/0011).
+import { useState } from 'react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { wordsOf } from '../kit/session.tsx';
+import { useProjects } from './projects.tsx';
+
+/** "7 January 2027": the day a practice session ends, in the browser's own time zone. */
+export const endDay = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+export function PracticeBanner() {
+  const { practice, practise } = useProjects();
+  const [problem, setProblem] = useState('');
+  if (!practice?.active) return null;
+  const run = async (what: 'reset' | 'leave') => { setProblem(''); try { await practise(what); } catch (e) { setProblem(wordsOf(e)); } };
+  return (
+    <Banner status="warning" title="You are practising. Nothing here is real."
+      description={problem || `These projects are only for trying things. Nothing is deployed, nothing is public, nothing costs money. It ends on ${endDay(practice.expires ?? 0)}.`}
+      endContent={<Button size="sm" label="Leave practice" onClick={() => { void run('leave'); }} />} />
+  );
+}

@@ -16,6 +16,7 @@ import { Empty, Failed, LoadingRows } from '../../kit/states.tsx';
 import { checkUrl, type Project } from '../api.ts';
 import { Connections, UpMark } from '../Connections.tsx';
 import { useProjects } from '../projects.tsx';
+import { PracticeBanner } from '../PracticeBanner.tsx';
 import { TargetInput } from '../TargetInput.tsx';
 import { useCheck } from '../useCheck.ts';
 
@@ -53,7 +54,7 @@ function Overview() {
     if (!projects.length) return <Empty icon={FolderIcon} title="No projects yet" message="Add your website. You then see what is connected and what to connect next." action={<Button variant="primary" label="Add a project" href="/new" />} />;
     return <List hasDividers edge="flush">{projects.map((p) => <ProjectRow key={p.id} p={p} />)}</List>;
   };
-  return <Page title="Your projects" about="Each one is a website, a repository, or both." width="mixed">{body()}</Page>;
+  return <Page title="Your projects" about="Each one is a website, a repository, or both." width="mixed"><VStack gap={5}><PracticeBanner />{body()}</VStack></Page>;
 }
 
 export default function Home() {
