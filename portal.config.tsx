@@ -1,7 +1,7 @@
 // Flisk Platform: its name, its menu and its screens. The frame around them is the kit (docs/adr/0008).
 import { lazy } from 'react';
-import { CodeBracketIcon, CodeBracketSquareIcon, CommandLineIcon, HomeIcon, QuestionMarkCircleIcon, ScaleIcon, DocumentTextIcon, ShieldCheckIcon, Squares2X2Icon } from '@heroicons/react/24/outline';
-import { CodeBracketSquareIcon as CodeSolid, HomeIcon as HomeSolid, ScaleIcon as ScaleSolid, Squares2X2Icon as SquaresSolid } from '@heroicons/react/24/solid';
+import { BeakerIcon, CodeBracketIcon, CodeBracketSquareIcon, CommandLineIcon, HomeIcon, QuestionMarkCircleIcon, ScaleIcon, DocumentTextIcon, ShieldCheckIcon, Squares2X2Icon } from '@heroicons/react/24/outline';
+import { BeakerIcon as BeakerSolid, CodeBracketSquareIcon as CodeSolid, HomeIcon as HomeSolid, ScaleIcon as ScaleSolid, Squares2X2Icon as SquaresSolid } from '@heroicons/react/24/solid';
 import { definePortal } from './kit/config.ts';
 import { ProjectsProvider, useLive } from './src/projects.tsx';
 
@@ -16,6 +16,7 @@ export default definePortal({
       { label: 'Services', to: '/services', icon: Squares2X2Icon, selectedIcon: SquaresSolid },
       { label: 'SDK and API', to: '/connect', icon: CodeBracketSquareIcon, selectedIcon: CodeSolid },
       { label: 'Compare clouds', to: '/compare', icon: ScaleIcon, selectedIcon: ScaleSolid },
+      { label: 'Practice', to: '/practice', icon: BeakerIcon, selectedIcon: BeakerSolid },
     ] },
   ],
   screens: [
@@ -25,6 +26,7 @@ export default definePortal({
     { path: '/p/:id', title: 'Project', page: lazy(() => import('./src/pages/Project.tsx')), needsSignIn: true },
     { path: '/services', title: 'Services', page: lazy(() => import('./src/pages/Services.tsx')), words: ['products', 'catalog'] },
     { path: '/connect', title: 'SDK and API', page: lazy(() => import('./src/pages/Connect.tsx')), words: ['code', 'keys', 'developer'] },
+    { path: '/practice', title: 'Practice', page: lazy(() => import('./src/pages/Practice.tsx')), words: ['try', 'learn', 'sandbox', 'test'], needsSignIn: true },
     { path: '/compare', title: 'Compare clouds', page: lazy(() => import('./src/pages/Compare.tsx')), words: ['aws', 'google', 'vercel'] },
   ],
   links: [

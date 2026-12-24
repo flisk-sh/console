@@ -26,6 +26,12 @@ export const listProjects = () => call<{ projects: Project[] }>('/api/projects')
 export const addProject = (p: Target & { name?: string }) => call<{ project: Project }>('/api/projects', { method: 'POST', body: p }).then((b) => b.project);
 export const editProject = (id: string, edit: Edit) => call<{ project: Project }>(`/api/projects/${id}`, { method: 'PATCH', body: edit }).then((b) => b.project);
 export const removeProject = (id: string) => call(`/api/projects/${id}`, { method: 'DELETE' });
+/** The practice session of this person: nothing in it is real, and it ends by itself (docs/adr/0011). */
+export interface PracticeState { active: boolean; id?: string; expires?: number; calls?: number; callsLeft?: number }
+export const practiceState = () => call<PracticeState>('/api/practice');
+export const startPractice = () => call<PracticeState>('/api/practice', { method: 'POST' });
+export const resetPractice = () => call<PracticeState>('/api/practice/reset', { method: 'POST' });
+export const leavePractice = () => call<PracticeState>('/api/practice', { method: 'DELETE' });
 export const deleteMyData = () => call('/api/me', { method: 'DELETE' });
 export const shipApp = (repo: string) => call<{ app: ShipApp | null }>(`/api/ship?${new URLSearchParams({ repo })}`);
 export const shipDeployment = (id: string) => call<Deployment>(`/api/ship/deployments/${id}`);

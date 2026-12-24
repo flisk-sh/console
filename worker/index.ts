@@ -4,18 +4,22 @@ import { createWorker, fail, HEADERS, json, type ApiCall, type Ctx, type Deps, t
 import { sendTrace } from '../kit/server/trace.js';
 import { runChecks } from './check.js';
 import { parseRepo, parseSite } from './hosts.js';
+import { clearPracticeCookie, endPracticeOf, practiceCookie, practiceIdOf, practiceOf, startPractice } from './practice.js';
+import { PATHS, practiceKind } from './practice-routes.js';
+import { practiceCalls } from './practice-calls.js';
 import { projectCalls } from './project-calls.js';
 import { readEdit, readNew } from './project-input.js';
 import { personRoutes } from './person.js';
 import { canCallShip, ShipError, shipClient } from './ship.js';
 
 export { Deletions } from './person.js';
+export { Practice, PracticeDesk } from './practice.js';
 export { Account } from './projects.js';
 
 interface Service { fetch(req: Request): Promise<Response> }
 interface Objects { idFromName(name: string): unknown; get(id: unknown): { fetch(url: string, init?: RequestInit): Promise<Response> } }
 export interface Env extends PortalEnv {
-  ACCOUNTS: Objects; DELETIONS: Objects;
+  ACCOUNTS: Objects; DELETIONS: Objects; PRACTICE: Objects; PRACTICE_DESK: Objects;
   CITABLE: Service; LINK_PREVIEW: Service; README: Service; MAIL: Service; PINS: Service; VERSIONS: Service; RANKER: Service; SHIP?: Service;
   CHECK_LIMIT?: { limit(of: { key: string }): Promise<{ success: boolean }> };
 }
@@ -68,9 +72,10 @@ async function check({ req, env, ctx, url, now, deps }: OpenCall<Env>) {
 const ID = /^[a-f0-9-]{36}$/;
 const accountOf = (env: Env, user: { id: number }) => env.ACCOUNTS.get(env.ACCOUNTS.idFromName(`github:${user.id}`));
 
-async function projects({ req, env, user, now, url }: ApiCall<Env>) {
+type Store = { fetch(url: string, init?: RequestInit): Promise<Response> };
+async function projects({ req, env, user, now, url }: ApiCall<Env>, store?: Store) {
   const id = url.pathname.slice('/api/projects/'.length);
-  const account = accountOf(env, user);
+  const account = store ?? accountOf(env, user);
   const pass = async (res: Response) => json(await res.json(), res.status);
   if (req.method === 'GET' && !id) return pass(await account.fetch('https://account/'));
   if (req.method === 'DELETE' && ID.test(id)) return pass(await account.fetch(`https://account/${id}`, { method: 'DELETE' }));
@@ -110,16 +115,53 @@ async function ship({ req, env, user, url, now }: ApiCall<Env>) {
   }
 }
 
+// Practice: the person's own session with data of its own (docs/adr/0011). `id` is the session the person's cookie names.
+async function practice(call: ApiCall<Env>, id: string | null) {
+  const { req, env, user, now } = call;
+  const kind = practiceKind(req.method, call.url.pathname);
+  if (kind === 'refused') return fail(403, id ? 'Not in practice. This would touch real data, another service, or cost something. Leave practice first.' : 'Not found.', id ? 'leave-practice' : undefined);
+  const store = id ? practiceOf(env, id, user.id, now) : null;
+  const ended = () => json({ active: false }, 200, { 'set-cookie': clearPracticeCookie(env) });
+  if (kind === 'same') return projects(call, store as Store);
+
+  const path = call.url.pathname;
+  if (req.method === 'GET') {
+    if (!store) return json({ active: false });
+    const res = await store.fetch('https://practice/_status');
+    return res.ok ? json({ active: true, ...(await res.json()) }) : ended();
+  }
+  if (req.method === 'POST' && path === '/api/practice') {
+    if (store) {
+      const res = await store.fetch('https://practice/_status');
+      if (res.ok) return json({ active: true, ...(await res.json()) });
+    }
+    const made = await startPractice(env, { person: user.id, now });
+    if ('error' in made) return fail(made.status ?? 500, made.error ?? 'Practice could not start.');
+    return json({ active: true, ...made.session }, 201, { 'set-cookie': await practiceCookie(env, { id: made.session.id, person: user.id }, now) });
+  }
+  if (!store) return fail(404, 'You are not in practice.');
+  if (req.method === 'POST') {
+    const res = await store.fetch('https://practice/_reset', { method: 'POST' });
+    return res.ok ? json({ active: true, ...(await res.json()) }) : ended();
+  }
+  await store.fetch('https://practice/_end', { method: 'POST' });
+  return json({ active: false }, 200, { 'set-cookie': clearPracticeCookie(env) });
+}
+
 const worker = createWorker<Env>({
   slug: 'platform',
-  routes: ['/api/check', '/api/projects', '/api/ship', '/api/ship/deploy', '/api/ship/stop'],
+  routes: ['/api/check', '/api/projects', '/api/ship', '/api/ship/deploy', '/api/ship/stop', ...(PATHS as string[])],
   // Anyone may check a site (docs/adr/0003-live-checks.md).
   open: (call) => (call.url.pathname === '/api/check' && (call.req.method === 'GET' || call.req.method === 'HEAD') ? check(call) : null),
   async api(call): Promise<Response | null> {
     const { pathname } = call.url;
+    // In practice, every route is decided by the table in practice-routes.js. What is not in it is refused.
+    const inPractice = await practiceIdOf(call.req, call.env, call.user, call.now);
+    if (inPractice || pathname === '/api/practice' || pathname.startsWith('/api/practice/')) return practice(call, inPractice);
     if (pathname === '/api/me') {
       if (call.req.method !== 'DELETE') return fail(405, 'Method not allowed.');
       await accountOf(call.env, call.user).fetch('https://account/', { method: 'DELETE' });
+      await endPracticeOf(call.env, call.user.id, call.now);
       return worker.signedOut(call.env);
     }
     if (pathname === '/api/ship' || pathname.startsWith('/api/ship/')) return ship(call);
@@ -129,10 +171,10 @@ const worker = createWorker<Env>({
 });
 // Calls from account.flisk.si come first: they carry a service token and no session.
 export const handle = async (req: Request, env: Env, ctx?: Ctx, deps: Deps = {}): Promise<Response> =>
-  (await personRoutes(req, env, deps.now ?? Date.now())) ?? (await projectCalls(req, env, deps.now ?? Date.now())) ?? worker.handle(req, env, ctx, deps);
+  (await personRoutes(req, env, deps.now ?? Date.now())) ?? (await practiceCalls(req, env, deps.now ?? Date.now())) ?? (await projectCalls(req, env, deps.now ?? Date.now())) ?? worker.handle(req, env, ctx, deps);
 export default {
   async fetch(req: Request, env: Env, ctx: Ctx): Promise<Response> {
     const { pathname } = new URL(req.url);
-    return pathname === '/person-data' || pathname === '/fs1/check' || pathname === '/service/projects' ? handle(req, env, ctx) : worker.fetch(req, env, ctx);
+    return pathname === '/person-data' || pathname === '/fs1/check' || pathname === '/service/projects' || pathname === '/service/practice' ? handle(req, env, ctx) : worker.fetch(req, env, ctx);
   },
 };
