@@ -1,6 +1,7 @@
 // How the platform answers account.flisk.si when a person downloads or deletes their data (flisk-sh/connectors ADR 0136).
 // The rules of the two calls are in person-data.js, which is shared. This file says what the platform keeps: the projects.
 import { CALLERS, personData } from './person-data.js';
+import { CALLERS as SERVICE_CALLERS } from './service-callers.js';
 import * as jwt from './service-jwt.js';
 
 const HOUR = 3600_000;
@@ -37,9 +38,9 @@ export class Deletions {
 /** The answer to /person-data and /fs1/check, or null for every other path. */
 export async function personRoutes(req, env, now) {
   const origin = env.PUBLIC_ORIGIN;
-  // flisk-sh/secrets tests a new key of account here, before account gets it.
+  // flisk-sh/secrets tests a new key of account, ship or analytics here, before the caller gets it.
   if (req.method === 'GET' && new URL(req.url).pathname === '/fs1/check') {
-    const callers = jwt.callersWithKeys({ account: { ...CALLERS.account, actions: ['check'], why: ['cleanup'] } }, env);
+    const callers = jwt.callersWithKeys(Object.fromEntries(Object.keys({ ...CALLERS, ...SERVICE_CALLERS }).map((iss) => [iss, { actions: ['check'], why: ['cleanup'] }])), env);
     const good = await (async () => jwt.verifyServiceJwt(jwt.serviceJwtOf(req), { callers, aud: origin, action: 'check', now: now / 1000 }))().then(() => true, () => false);
     return new Response(null, { status: good ? 204 : 401, headers: { 'cache-control': 'no-store' } });
   }
@@ -49,7 +50,7 @@ export async function personRoutes(req, env, now) {
     jwt, env, service: 'platform', origin, now,
     async read(person) {
       const { projects } = await (await store(person).fetch('https://account/')).json();
-      return { projects: projects.map((p) => ({ name: p.name, site: p.site, repo: p.repo, created: new Date(p.created).toISOString() })) };
+      return { projects: projects.map((p) => ({ name: p.name, site: p.site, repo: p.repo, links: p.links, created: new Date(p.created).toISOString() })) };
     },
     async remove(person) {
       const res = await store(person).fetch('https://account/', { method: 'DELETE' });

@@ -1,9 +1,11 @@
 // platform.flisk.si. The kit does sign-in and the checks around the API; this adds the live check, the projects and Ship.
-// The pages are static files, so this Worker runs only for /api, /auth, /healthz, and /person-data and /fs1/check for account.flisk.si.
+// The pages are static files, so this Worker runs only for /api, /auth, /healthz, /person-data and /fs1/check for account.flisk.si, and /service/projects for Ship and Analytics.
 import { createWorker, fail, HEADERS, json, type ApiCall, type Ctx, type Deps, type OpenCall, type PortalEnv } from '../kit/server/portal.ts';
 import { sendTrace } from '../kit/server/trace.js';
 import { runChecks } from './check.js';
 import { parseRepo, parseSite } from './hosts.js';
+import { projectCalls } from './project-calls.js';
+import { readEdit, readNew } from './project-input.js';
 import { personRoutes } from './person.js';
 import { canCallShip, ShipError, shipClient } from './ship.js';
 
@@ -63,6 +65,7 @@ async function check({ req, env, ctx, url, now, deps }: OpenCall<Env>) {
   return new Response(readable, { headers: type });
 }
 
+const ID = /^[a-f0-9-]{36}$/;
 const accountOf = (env: Env, user: { id: number }) => env.ACCOUNTS.get(env.ACCOUNTS.idFromName(`github:${user.id}`));
 
 async function projects({ req, env, user, now, url }: ApiCall<Env>) {
@@ -70,19 +73,18 @@ async function projects({ req, env, user, now, url }: ApiCall<Env>) {
   const account = accountOf(env, user);
   const pass = async (res: Response) => json(await res.json(), res.status);
   if (req.method === 'GET' && !id) return pass(await account.fetch('https://account/'));
-  if (req.method === 'DELETE' && /^[a-f0-9-]{36}$/.test(id)) return pass(await account.fetch(`https://account/${id}`, { method: 'DELETE' }));
-  if (req.method !== 'POST' || id) return fail(405, 'Method not allowed.');
+  if (req.method === 'DELETE' && ID.test(id)) return pass(await account.fetch(`https://account/${id}`, { method: 'DELETE' }));
+  const isEdit = req.method === 'PATCH' && ID.test(id);
+  if (!isEdit && (req.method !== 'POST' || id)) return fail(405, 'Method not allowed.');
 
-  if (Number(req.headers.get('content-length') || 0) > 4096) return fail(413, 'Too large.');
-  const body = await req.json().catch(() => null) as { site?: string; repo?: string; name?: string } | null;
-  const site = body?.site ? parseSite(body.site) : null;
-  const repo = body?.repo ? parseRepo(body.repo) : null;
-  if (body?.site && !site) return fail(400, 'That does not look like a public website address.');
-  if (body?.repo && !repo) return fail(400, 'Write the repository as owner/name.');
-  if (!site && !repo) return fail(400, 'Give a website or a repository.');
-  const name = String(body?.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 60) || site?.host || repo?.split('/')[1];
-  const project = { id: crypto.randomUUID(), name, site: site?.site ?? '', repo: repo ?? '', created: now };
-  return pass(await account.fetch('https://account/', { method: 'POST', body: JSON.stringify(project) }));
+  if (Number(req.headers.get('content-length') || 0) > 8192) return fail(413, 'Too large.');
+  const body = await req.json().catch(() => null);
+  if (isEdit) {
+    const edit = readEdit(body);
+    return 'error' in edit ? fail(400, edit.error) : pass(await account.fetch(`https://account/${id}`, { method: 'PATCH', body: JSON.stringify({ change: edit.change, now }) }));
+  }
+  const made = readNew(body, now);
+  return 'error' in made ? fail(400, made.error) : pass(await account.fetch('https://account/', { method: 'POST', body: JSON.stringify({ project: made.project }) }));
 }
 
 // An action in another service needs a sign-in from the last 24 hours: a GitHub name can change owner, and an old session must not
@@ -127,10 +129,10 @@ const worker = createWorker<Env>({
 });
 // Calls from account.flisk.si come first: they carry a service token and no session.
 export const handle = async (req: Request, env: Env, ctx?: Ctx, deps: Deps = {}): Promise<Response> =>
-  (await personRoutes(req, env, deps.now ?? Date.now())) ?? worker.handle(req, env, ctx, deps);
+  (await personRoutes(req, env, deps.now ?? Date.now())) ?? (await projectCalls(req, env, deps.now ?? Date.now())) ?? worker.handle(req, env, ctx, deps);
 export default {
   async fetch(req: Request, env: Env, ctx: Ctx): Promise<Response> {
     const { pathname } = new URL(req.url);
-    return pathname === '/person-data' || pathname === '/fs1/check' ? handle(req, env, ctx) : worker.fetch(req, env, ctx);
+    return pathname === '/person-data' || pathname === '/fs1/check' || pathname === '/service/projects' ? handle(req, env, ctx) : worker.fetch(req, env, ctx);
   },
 };

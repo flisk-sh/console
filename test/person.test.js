@@ -37,7 +37,7 @@ const token = (action, over = {}, now = NOW) => signServiceJwt({ iss: 'account',
 const quiet = async (run) => { const spies = ['log', 'warn', 'error'].map((k) => spyOn(console, k).mockImplementation(() => {})); try { return await run(); } finally { for (const s of spies) s.mockRestore(); } };
 const send = (env, method, jwt, { path = '/person-data', now = NOW } = {}) => quiet(() => handle(new Request(ORIGIN + path, { method, headers: { authorization: `Bearer ${jwt}` } }), env, undefined, { now }));
 const store = (env, id) => env.ACCOUNTS.get(`github:${id}`);
-const add = (env, id, name) => store(env, id).fetch('https://account/', { method: 'POST', body: JSON.stringify({ name, site: 'https://a.com/', repo: 'ana/shop', created: NOW }) });
+const add = (env, id, name) => store(env, id).fetch('https://account/', { method: 'POST', body: JSON.stringify({ project: { id: crypto.randomUUID(), name, site: 'https://a.com/', repo: 'ana/shop', created: NOW } }) });
 const count = async (env, id) => (await (await store(env, id).fetch('https://account/')).json()).projects.length;
 
 describe('what account.flisk.si can ask for a person', () => {
@@ -49,7 +49,7 @@ describe('what account.flisk.si can ask for a person', () => {
     expect(res.status).toBe(200);
     const { service, data } = await res.json();
     expect(service).toBe('platform');
-    expect(data.projects).toEqual([{ name: 'Shop', site: 'https://a.com/', repo: 'ana/shop', created: expect.stringMatching(/^\d{4}-/) }]);
+    expect(data.projects).toEqual([{ name: 'Shop', site: 'https://a.com/', repo: 'ana/shop', links: [], created: expect.stringMatching(/^\d{4}-/) }]);
   });
   test('a deletion removes them, says what stays, can be repeated, and leaves others alone', async () => {
     const env = makeEnv();
