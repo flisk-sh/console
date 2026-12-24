@@ -1,6 +1,7 @@
 // platform.flisk.si. The kit does sign-in and the checks around the API; this adds the live check, the projects and Ship.
 // The pages are static files, so this Worker runs only for /api, /auth, /healthz, and /person-data and /fs1/check for account.flisk.si.
 import { createWorker, fail, HEADERS, json, type ApiCall, type Ctx, type Deps, type OpenCall, type PortalEnv } from '../kit/server/portal.ts';
+import { sendTrace } from '../kit/server/trace.js';
 import { runChecks } from './check.js';
 import { parseRepo, parseSite } from './hosts.js';
 import { personRoutes } from './person.js';
@@ -53,6 +54,8 @@ async function check({ req, env, ctx, url, now, deps }: OpenCall<Env>) {
       return result;
     }));
     await writer.close().catch(() => {});
+    // The answer is a 200 even when a Flisk service did not answer, so it is reported here: which service, never which site or repository. `site` and `gel` ask other servers, not ours.
+    for (const r of results) if (r.state === 'unknown' && r.check !== 'site' && r.check !== 'gel') sendTrace(env, ctx, { route: '/api/check', kind: 'unexpected', why: `${r.check}: could not be checked` });
     // A failed check is tried again next time, so only a complete result is kept.
     if (cache && results.every((r) => r.state !== 'unknown')) await cache.put(key, new Response(lines.join(''), { headers: { ...type, 'cache-control': 'public, max-age=300' } }));
   })();
@@ -107,6 +110,7 @@ async function ship({ req, env, user, url, now }: ApiCall<Env>) {
 
 const worker = createWorker<Env>({
   slug: 'platform',
+  routes: ['/api/check', '/api/projects', '/api/ship', '/api/ship/deploy', '/api/ship/stop'],
   // Anyone may check a site (docs/adr/0003-live-checks.md).
   open: (call) => (call.url.pathname === '/api/check' && (call.req.method === 'GET' || call.req.method === 'HEAD') ? check(call) : null),
   async api(call): Promise<Response | null> {
