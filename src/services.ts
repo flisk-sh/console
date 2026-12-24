@@ -3,10 +3,11 @@
 //   action: a link { label, href }, or { label, opens } for a dialog of the platform. page: a second link.
 //   state: 'on' (seen by the check) · 'todo' (checked, something to fix or install) · 'ready' (open, nothing to see)
 //          'closed' (not open to everyone) · 'unknown' (could not be checked) · 'wait' (being checked)
-import { shipPage, type Result, type Results, type ShipApp } from './api.ts';
+import { shipPage, type PlaceId, type Result, type Results, type ShipApp } from './api.ts';
+import { newPageUrl } from './places.ts';
 
 export type WireState = 'on' | 'todo' | 'ready' | 'closed' | 'unknown' | 'wait';
-export interface Action { label: string; href?: string; opens?: 'ship' }
+export interface Action { label: string; href?: string; opens?: PlaceId }
 export interface Wire { state: WireState; text: string; action?: Action; page?: Action; score?: number; word?: string }
 /** What is known about a project. Everything can be missing: a visitor on the first page has none of it. */
 export interface Known { site?: string; repo?: string; results?: Results; busy?: boolean; login?: string; ship?: { app: ShipApp | null; loading?: boolean; error?: string } }
@@ -45,10 +46,27 @@ function shipWire(repo: string, ship: Known['ship'], login?: string): Wire {
   return plain('ready', 'Not online yet', ask('Deploy'));
 }
 
+// Pages publishes from a workflow file in the repository, so the platform only sees whether the page is there (docs/adr/0012).
+function pagesWire(repo: string, results: Results, busy: boolean | undefined, saved: boolean): Wire {
+  const place = results.place;
+  if (!place) return busy ? plain('wait', 'Looking for a page') : plain('ready', 'Not checked yet');
+  if (place.state !== 'ok') return plain('unknown', place.message ?? 'No answer');
+  const add: Action = saved ? { label: 'Publish', opens: 'pages' } : open('Publish', newPageUrl(repo, place));
+  if (place.closed) return plain('unknown', 'The repository is private or not there', add);
+  if (!place.page) return plain('ready', 'Free and always on, for files without a server', add);
+  const address = place.page.url.replace('https://', '');
+  return place.page.online ? { ...plain('on', address, saved ? { label: 'Manage', opens: 'pages' } : undefined), page: open('Open', place.page.url) }
+    : plain('todo', 'The workflow is there, but the page is not online yet', open('See its runs', `https://github.com/${repo}/actions/workflows/flisk-pages.yml`));
+}
+
 export const SERVICES: Service[] = [
   {
     id: 'ship', host: 'ship.flisk.si', name: 'Deploy', product: 'Ship', icon: '/marks/ship.svg', group: 'Run',
     read: ({ repo, ship, login }) => (repo ? shipWire(repo, ship, login) : NEED_REPO),
+  },
+  {
+    id: 'pages', host: 'pages.flisk.si', name: 'Page', product: 'Pages', icon: '/icons/put-my-page-online.svg', group: 'Run',
+    read: ({ repo, results, busy, ship }) => (repo ? pagesWire(repo, results, busy, Boolean(ship)) : NEED_REPO),
   },
   {
     id: 'inference', host: 'inference.flisk.si', name: 'AI', product: 'Inference', icon: '/icons/flisk-inference.svg', group: 'Run',

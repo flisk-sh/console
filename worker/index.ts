@@ -24,6 +24,8 @@ export interface Env extends PortalEnv {
   CHECK_LIMIT?: { limit(of: { key: string }): Promise<{ success: boolean }> };
 }
 
+const ELSEWHERE = new Set(['site', 'gel', 'place', 'design']);
+
 async function check({ req, env, ctx, url, now, deps }: OpenCall<Env>) {
   const typedSite = url.searchParams.get('site');
   const typedRepo = url.searchParams.get('repo');
@@ -60,8 +62,8 @@ async function check({ req, env, ctx, url, now, deps }: OpenCall<Env>) {
       return result;
     }));
     await writer.close().catch(() => {});
-    // The answer is a 200 even when a Flisk service did not answer, so it is reported here: which service, never which site or repository. `site` and `gel` ask other servers, not ours.
-    for (const r of results) if (r.state === 'unknown' && r.check !== 'site' && r.check !== 'gel') sendTrace(env, ctx, { route: '/api/check', kind: 'unexpected', why: `${r.check}: could not be checked` });
+    // The answer is a 200 even when a Flisk service did not answer, so it is reported here: which service, never which site or repository. The checks in ELSEWHERE ask other servers, not ours.
+    for (const r of results) if (r.state === 'unknown' && !ELSEWHERE.has(r.check)) sendTrace(env, ctx, { route: '/api/check', kind: 'unexpected', why: `${r.check}: could not be checked` });
     // A failed check is tried again next time, so only a complete result is kept.
     if (cache && results.every((r) => r.state !== 'unknown')) await cache.put(key, new Response(lines.join(''), { headers: { ...type, 'cache-control': 'public, max-age=300' } }));
   })();
