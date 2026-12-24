@@ -1,6 +1,14 @@
 # Flisk Platform
 
-> One platform for every Flisk service. Type a website or a GitHub repository and see what is connected: deploy, AI, analytics and checks. Free. A check needs no sign-in; saving a project needs a Flisk Account (GitHub).
+> For developers who want their app online. Start with React or bring a GitHub repository, deploy it, then add AI and checks. Free; an app with a server runs in your own provider account, which can bill you. A check needs no sign-in; saving a project needs a Flisk Account (GitHub).
+
+## Start a project
+
+Steps for each: https://platform.flisk.si/start
+
+- React: `npm create vite@latest my-app -- --template react-ts`. Ship builds it and keeps the finished files.
+- Next.js: `npx create-next-app@latest my-app --yes`. Ship runs its server.
+- React and an API: `npx @flisk-sh/flisk create my-app --yes`. It runs on your computer. The platform cannot put both parts online together yet.
 
 ## API
 
