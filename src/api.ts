@@ -20,7 +20,7 @@ export interface Result {
   ms?: number; host?: string | null; analytics?: { found: boolean; domain?: string | null };
   score?: number; fixes?: string[]; found?: boolean; none?: boolean; domain?: string; stars?: number;
   /** check: place. `closed` is a repository that a visitor cannot read. */
-  closed?: boolean; fits?: PlaceId; why?: string; folder?: string; branch?: string; page?: { url: string; online: boolean };
+  closed?: boolean; fits?: PlaceId; why?: string; /** Pages cannot show it: its files are source. */ needsBuild?: boolean; folder?: string; branch?: string; page?: { url: string; online: boolean };
   /** check: design */
   rules?: boolean; broken?: boolean; name?: string; themes?: { name: string; colors: { name: string; value: string }[] }[]; fonts?: string[];
 }

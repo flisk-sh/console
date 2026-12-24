@@ -4,8 +4,8 @@ import type { PlaceId, Result } from './api.ts';
 
 export interface Place { id: PlaceId; name: string; about: string }
 export const PLACES: Place[] = [
-  { id: 'ship', name: 'Ship', about: 'An app with a server. It runs on a computer in your own provider account, sleeps when nobody visits, and can cost money.' },
-  { id: 'pages', name: 'Pages', about: 'Files without a server, such as docs, a report or a design system. Free and always on.' },
+  { id: 'ship', name: 'Ship', about: 'An app that is built first, such as React, or has a server. It uses a computer in your own provider account, and that can cost money. A server sleeps when nobody visits.' },
+  { id: 'pages', name: 'Pages', about: 'Files that are ready as they are, such as docs, a report or a design system. Free and always on.' },
 ];
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/;

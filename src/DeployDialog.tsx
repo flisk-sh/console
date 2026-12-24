@@ -15,10 +15,10 @@ import { CallError, signInUrl, wordsOf } from '../kit/session.tsx';
 import { shipDeploy, shipPage, shipStop, type PlaceId, type Result, type ShipApp } from './api.ts';
 import { folderProblem, newPageUrl, pageAddress, PLACES, slugOf, slugProblem, takeDownUrl } from './places.ts';
 
-interface ShipProps { repo: string; login?: string; app: ShipApp | null; onDone: () => Promise<void>; close: () => void; isPractice?: boolean }
+interface ShipProps { repo: string; login?: string; app: ShipApp | null; onDone: () => Promise<void>; close: () => void; isPractice?: boolean; needsBuild?: boolean }
 const isUp = (app: ShipApp | null) => app?.status === 'live' || app?.sleeping;
 
-function ShipPart({ repo, login, app, onDone, close, isPractice }: ShipProps) {
+function ShipPart({ repo, login, app, onDone, close, isPractice, needsBuild }: ShipProps) {
   const [problem, setProblem] = useState<CallError | null>(null);
   const run = (action: (repo: string) => Promise<unknown>) => async () => {
     setProblem(null);
@@ -38,6 +38,7 @@ function ShipPart({ repo, login, app, onDone, close, isPractice }: ShipProps) {
         <Text>{isPractice ? 'Press Deploy to see the steps of a deploy, from the clone to the address.' : up ? 'Deploying again puts the newest code online at the same address.' : 'Anyone with the link can open the app.'}</Text>
         {isPractice ? <Text color="secondary">Practice has no computer behind it, so there is nothing to bill.</Text> : app?.target === 'sevalla'
           ? <Text color="secondary">It runs in your own Sevalla account, which can bill you.</Text>
+          : needsBuild ? <Text color="secondary">It is built on a computer in your own provider account, which can bill you if you are past its free plan. Ship keeps the finished files, so the app does not sleep.</Text>
           : <Text color="secondary">{`It runs on a computer in your own provider account, which can bill you if you are past its free plan.${sleeps ? ` The computer stops ${sleeps} minutes after a deploy and starts again on a visit.` : ''}`}</Text>}
       </VStack>
       <HStack gap={2} wrap="wrap">
@@ -87,7 +88,7 @@ function PagesPart({ repo, place }: { repo: string; place?: Result }) {
 
 interface Props { repo: string; login?: string; app: ShipApp | null; place?: Result; start: PlaceId; isOpen: boolean; setIsOpen: (o: boolean) => void; onDone: () => Promise<void>; isPractice?: boolean }
 
-/** In practice there is no choice of a place: Pages would put a real file in a real repository. `start` is the place whose button was pressed. A place that is already online is managed, not chosen again. */
+/** No choice of a place in practice (Pages would put a real file in a real repository) and for an app that has to be built first (only Ship can). `start` is the place whose button was pressed. A place that is already online is managed, not chosen again. */
 export function DeployDialog({ repo, login, app, place, start, isOpen, setIsOpen, onDone, isPractice }: Props) {
   const [where, setWhere] = useState<PlaceId>(start);
   const isOnline = isPractice || start === 'ship' ? isUp(app) : Boolean(place?.page);
@@ -97,7 +98,7 @@ export function DeployDialog({ repo, login, app, place, start, isOpen, setIsOpen
       <Layout header={<DialogHeader title={isOnline ? repo : `Deploy ${repo}`} onOpenChange={setIsOpen} />} content={(
         <LayoutContent>
           <VStack gap={6}>
-            {!isOnline && !isPractice && (
+            {!isOnline && !isPractice && !place?.needsBuild && (
               <RadioList label="Where should it go?" value={where} onChange={(v) => setWhere(v as PlaceId)}>
                 {PLACES.map((p) => (
                   <RadioListItem key={p.id} value={p.id} aria-label={p.name} description={place?.fits === p.id ? `${p.about} ${place.why}.` : p.about}
@@ -105,7 +106,7 @@ export function DeployDialog({ repo, login, app, place, start, isOpen, setIsOpen
                 ))}
               </RadioList>
             )}
-            {shown === 'ship' ? <ShipPart repo={repo} login={login} app={app} onDone={onDone} close={() => setIsOpen(false)} isPractice={isPractice} /> : <PagesPart repo={repo} place={place} />}
+            {shown === 'ship' ? <ShipPart repo={repo} login={login} app={app} onDone={onDone} close={() => setIsOpen(false)} isPractice={isPractice} needsBuild={place?.needsBuild} /> : <PagesPart repo={repo} place={place} />}
           </VStack>
         </LayoutContent>
       )} />
