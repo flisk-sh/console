@@ -51,13 +51,10 @@ export default function Start() {
           <Text>This uses <Link href="https://cli.github.com/" isExternalLink>GitHub CLI</Link> and makes a public repository. Without it, <Link href="https://github.com/new" isExternalLink>make a repository on GitHub</Link> and follow the steps there.</Text>
         </Part>
         <Part title="3. Put it online">
-          {s.deploys ? (
-            <>
-              {problem && <Banner status="error" title={problem} />}
-              <TargetInput label="Your new repository" description="Next you press Deploy. The first time, Ship asks you to connect a provider with a free plan. Your app is built there." placeholder="your-name/my-app" button="Continue" want="repo" onTarget={next} />
-              <Text color="secondary">{s.after}</Text>
-            </>
-          ) : <Banner status="info" title="Not online yet" description={s.after} />}
+          {s.warning && <Banner status="info" title="This is new" description={s.warning} />}
+          {problem && <Banner status="error" title={problem} />}
+          <TargetInput label="Your new repository" description="Next you press Deploy. The first time, Ship asks you to connect a provider with a free plan. Your app is built there." placeholder="your-name/my-app" button="Continue" want="repo" onTarget={next} />
+          <Text color="secondary">{s.after}</Text>
         </Part>
         <Part title="4. Add what it needs">
           <Text>Ask a free AI model, or check your page after each deploy. <Link href="/connect">Copy the code</Link>. A key stays on a server, never in React code that runs in the browser.</Text>
