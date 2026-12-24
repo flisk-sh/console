@@ -27,7 +27,9 @@ test('an app with a server fits Ship, files without one fit Pages, and else noth
   const vite = JSON.stringify({ scripts: { dev: 'vite', build: 'tsc -b && vite build', preview: 'vite preview' } });
   const app = '<div id="root"></div><script type="module" src="/src/main.tsx"></script>';
   expect(await place({ 'package.json': vite, 'index.html': app })).toMatchObject({ fits: 'ship', why: 'It has to be built first' });
-  expect(await place({ 'package.json': vite, 'index.html': '<script type="module" src="/src/main.js"></script>' })).toMatchObject({ fits: 'ship' });
+  expect(await place({ 'package.json': vite, 'index.html': '<script type="module" src="/src/main.js"></script>' })).toMatchObject({ fits: 'ship', needsBuild: true });
+  // Plain JavaScript in src/ runs as it is when the build is for something else.
+  expect(await place({ 'package.json': '{"scripts":{"build":"tailwindcss -o out.css"}}', 'index.html': '<script src="src/app.js"></script>' })).toMatchObject({ fits: 'pages' });
   // A page that works as it is stays on Pages, also when a build makes its CSS.
   expect(await place({ 'package.json': vite, 'index.html': '<link rel="stylesheet" href="out.css"><script src="app.js"></script>' })).toMatchObject({ fits: 'pages' });
   // So does a project that already publishes there.
@@ -104,6 +106,11 @@ test('the Pages line says what was seen', () => {
   expect(pages({})).toMatchObject({ state: 'ready', action: { label: 'Publish' } });
   expect(pages({}).action.href).toStartWith('https://github.com/o/r/new/main?');
   expect(pages({}, { app: null }).action).toEqual({ label: 'Publish', opens: 'pages' });
+  // An app that has to be built first is never sent to Pages, and a visitor reads which place fits.
+  expect(pages({ fits: 'ship', why: 'It has to be built first', needsBuild: true })).toEqual({ state: 'ready', text: 'Not for this project. It has to be built first, and Ship does that', action: undefined });
+  expect(pages({ fits: 'pages', why: 'It has index.html and no server' }).text).toStartWith('Fits this project. It has index.html');
+  const ship = readWires({ repo: 'o/r', results: { place: { state: 'ok', fits: 'ship', why: 'It has to be built first' } } }).find((s) => s.id === 'ship').wire;
+  expect(ship.text).toBe('Fits this project. It has to be built first');
   expect(pages({ closed: true }).state).toBe('unknown');
   const url = 'https://pages.flisk.si/@o/r/';
   expect(pages({ page: { url, online: true } })).toMatchObject({ state: 'on', text: 'pages.flisk.si/@o/r/', page: { href: url } });
