@@ -1,29 +1,11 @@
 // The live check of a site and its repository: only what any visitor can read (docs/adr/0003-live-checks.md).
 // Each check is a function that returns one plain object. The Worker sends each as a JSON line when it is done.
 import { parseSite } from './hosts.js';
+import { readSome } from './read.js';
+import { checkDesign, checkPlace } from './repo-files.js';
 
-const MAX_BYTES = 512 * 1024;
 const TIMEOUT_MS = 10_000;
 const AGENT = 'FliskPlatform/1.0 (+https://platform.flisk.si)';
-
-/** The first MAX_BYTES of a body as text. The rest is never downloaded. */
-export async function readSome(res, max = MAX_BYTES) {
-  if (!res.body) return '';
-  const reader = res.body.getReader();
-  const parts = [];
-  let size = 0;
-  while (size < max) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    parts.push(value.subarray(0, max - size));
-    size += value.length;
-  }
-  await reader.cancel().catch(() => {});
-  const all = new Uint8Array(Math.min(size, max));
-  let at = 0;
-  for (const p of parts) { all.set(p, at); at += p.length; }
-  return new TextDecoder().decode(all);
-}
 
 const HOSTS = [
   ['Vercel', (h) => h.has('x-vercel-id')],
@@ -164,6 +146,6 @@ export async function checkGel(repo, { fetch: fetchFn = fetch } = {}) {
 export function runChecks({ site, repo }, env, ip, deps = {}) {
   return [
     ...(site ? [checkSite(site, deps), checkCitable(site, env, ip), checkPreview(site, env, ip), checkMail(site, env, ip)] : []),
-    ...(repo ? [checkReadme(repo, env, ip), checkGel(repo, deps), checkPins(repo, env, ip), checkVersions(repo, env, ip), checkStars(repo, env, ip)] : []),
+    ...(repo ? [checkReadme(repo, env, ip), checkGel(repo, deps), checkPins(repo, env, ip), checkVersions(repo, env, ip), checkStars(repo, env, ip), checkPlace(repo, deps), checkDesign(repo, deps)] : []),
   ];
 }

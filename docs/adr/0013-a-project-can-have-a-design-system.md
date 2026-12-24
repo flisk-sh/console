@@ -1,10 +1,10 @@
 # 0013. A project can have a design system: files in its repository
 
-Status: Proposed (2026-12-24). Needs nothing from [0012](0012-a-project-is-deployed-where-it-fits.md), and is easier to share with it.
+Status: Accepted (2026-12-24, by the owner). Needs nothing from [0012](0012-a-project-is-deployed-where-it-fits.md), and is easier to share with it.
 
 ## In short
 
-If a project's repository has `docs/design/`, the platform shows its colours, type and icons, and gives one line to paste into an agent so that what it builds looks right.
+If a project's repository has `docs/design/`, the platform shows its colours and typefaces, and gives one line to paste into an agent so that what it builds looks right.
 
 ## Context
 
@@ -14,9 +14,9 @@ People build with several agents: Chat, Flisk Code, Claude Code. Each one guesse
 
 1. **The place is `docs/design/` in the repository:** `README.md` with the rules, and `tokens.json` with the values. `components/` and `icons/` are optional.
 2. **The format of `tokens.json` is the one in flisk-themes,** until the standard [design tokens format](https://www.designtokens.org/) can be read by our tools. Then we move to that and do not keep our own.
-3. **The platform only reads it.** It shows a small preview on the project page and links to the files. It stores no copy.
+3. **The platform only reads it.** The project page gets a Design tab with the colours, the typefaces and a link to the files. Icons are not shown: listing a folder needs GitHub's API, which has an hourly limit that all visitors would share. It stores no copy.
 4. **One line for agents:** "Follow the design system in docs/design/README.md". The person can copy it.
-5. **No file, no nagging.** The project page says nothing, or offers a starter file on request.
+5. **No file, no nagging.** The project page says nothing, and "Start a design system" in its menu opens a small first file on GitHub.
 
 ## Considered options
 
@@ -30,6 +30,6 @@ Good: a contributor sees the look in the repository, and every agent reads the s
 
 Bad: nothing forces an agent to follow them. A check that finds colours outside the tokens could be a GEL guard later.
 
-## For the owner to decide
+## Decided by the owner
 
-Build it after 0012 step 1 (recommended), or leave it as a convention with no screen in the platform?
+Build it, together with 0012 (2026-12-24).

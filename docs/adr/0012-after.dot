@@ -1,7 +1,7 @@
 // Drawn for 0012-a-project-is-deployed-where-it-fits.md. Redraw: dot -Tsvg docs/adr/0012-after.dot -o docs/adr/0012-after.svg
 digraph after {
   rankdir=LR; nodesep=0.45; ranksep=1.1; bgcolor="white"; pad=0.2; fontname="Helvetica"; fontsize=17; labelloc=t;
-  label=<<b>Proposed: one project, one Deploy button, two places</b><br/><font point-size="13">green = new, grey = as today</font><br/> >;
+  label=<<b>One project, one Deploy button, two places</b><br/><font point-size="13">green = new, grey = as today</font><br/> >;
   node [fontname="Helvetica", fontsize=15, shape=box, style="rounded,filled", fillcolor="white", color="#7a7f87", margin="0.16,0.1"];
   edge [fontname="Helvetica", fontsize=13, color="#7a7f87", fontcolor="#444444"];
   project [label=<<b>Project</b><br/><font point-size="12">name, website, repository</font>>];

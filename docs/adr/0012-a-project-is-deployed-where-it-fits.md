@@ -1,12 +1,12 @@
 # 0012. A project is deployed where it fits: Pages for files, Ship for an app with a server
 
-Status: Proposed (2026-12-24). Builds on [0006](0006-deploy-from-the-console.md), [0010](0010-edit-and-share-projects.md) and connectors [ADR 0151](https://github.com/flisk-sh/connectors/blob/main/docs/adr/0151-one-project-a-practice-account-and-switching.md).
+Status: Accepted (2026-12-24, by the owner). Builds on [0006](0006-deploy-from-the-console.md), [0010](0010-edit-and-share-projects.md) and connectors [ADR 0151](https://github.com/flisk-sh/connectors/blob/main/docs/adr/0151-one-project-a-practice-account-and-switching.md).
 
 ## In short
 
 You make a project, press Deploy, and choose where it goes. The platform recommends one place. Pages needs no new permission and no key.
 
-![Proposed: Deploy asks where. Ship is called as today; for Pages the person adds a workflow file to the repository](0012-after.svg)
+![Deploy asks where. Ship is called as today; for Pages the person adds a workflow file to the repository](0012-after.svg)
 
 ## Context
 
@@ -19,7 +19,7 @@ What Pages already does: a job in GitHub Actions publishes a folder to `pages.fl
 1. **Deploy asks where.** Two places, each with one line on what it is for, what it costs and that the result is public.
 2. **One is recommended, with the reason.** A start script, a Dockerfile or a Flisk project means Ship. An `index.html` or `index.md` and none of those means Pages. When it is not clear, nothing is recommended.
 3. **Pages works through a file in the repository.** The platform opens GitHub's "new file" page with the workflow filled in. The person commits it. From then on each merge publishes.
-4. **The platform holds no right to publish.** It reads the public address to see if the page is online, as it does for a website.
+4. **The platform holds no right to publish.** It reads the workflow file and the public address to see if the page is online, as it does for a website. It stores neither.
 5. **A project can be in both places:** an app on Ship and its docs on Pages.
 6. **A place is one module** with the same parts: does it fit, start, state, address, and how to take it down. Ship did this for its own targets (ship ADR 0007). A third place is then one more module.
 
@@ -36,16 +36,18 @@ What Pages already does: a job in GitHub Actions publishes a folder to `pages.fl
 
 ## Order of work
 
+All three came in the pull request of this page:
+
 1. The Pages line on the project page: online or not, and the prefilled workflow.
 2. The "where" step in the Deploy dialog, with the recommendation.
-3. The two places as modules.
+3. The two places in one list (`src/places.ts`).
 
 ## Consequences
 
 Good: a static project is free and always on, and nothing new has to be trusted.
 
-Bad: the first Pages deploy needs a commit, so it takes a minute, not one press.
+Bad: the first Pages deploy needs a commit, so it takes a minute, not one press. For a private repository the platform cannot see whether the page is there.
 
-## For the owner to decide
+## Decided by the owner
 
-Is a commit for the first Pages deploy fine (recommended), or should it be one press, with the new right that needs?
+A commit for the first Pages deploy is fine. The platform gets no new right (2026-12-24).

@@ -7,7 +7,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { StatusDot, type StatusDotVariant } from '@astryxdesign/core/StatusDot';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
-import type { Results, Target } from './api.ts';
+import type { PlaceId, Results, Target } from './api.ts';
 import { countOn, readWires, type Action, type Connected, type Known, type WireState } from './services.ts';
 
 const SAY: Record<WireState, [StatusDotVariant, string]> = {
@@ -23,14 +23,17 @@ function Status({ s }: { s: Connected }) {
   return <HStack gap={2} vAlign="center"><StatusDot variant={wire.word ? 'error' : variant} label={label} /><Text type="supporting" hasTabularNumbers>{label}</Text></HStack>;
 }
 
-function Act({ action, s, isMain, onOpen }: { action: Action; s: Connected; isMain?: boolean; onOpen?: () => void }) {
+function Act({ action, s, isMain, onOpen }: { action: Action; s: Connected; isMain?: boolean; onOpen?: (place: PlaceId) => void }) {
+  const { opens } = action;
   const props = { size: 'sm', variant: isMain ? 'primary' : 'secondary', label: action.label, 'aria-label': `${action.label}: ${s.product}` } as const;
-  return action.opens ? <Button {...props} onClick={onOpen} /> : <Button {...props} href={action.href} target="_blank" rel="noopener" />;
+  return opens ? <Button {...props} onClick={() => onOpen?.(opens)} /> : <Button {...props} href={action.href} target="_blank" rel="noopener" />;
 }
 
-export function Connections({ onOpen, ...known }: Known & { onOpen?: () => void }) {
+export function Connections({ onOpen, ...known }: Known & { onOpen?: (place: PlaceId) => void }) {
   const isPhone = useMediaQuery('(max-width: 767px)');
   const seen = readWires(known);
+  // One main button: the place that fits, unless the project is already online there.
+  const main = known.results?.place?.fits ?? 'ship';
   // What needs fixing comes first in its group (docs/adr/0007), once the check is done, so no line moves while a person reads.
   const wires = known.busy ? seen : [...seen.filter((s) => s.wire.state === 'todo'), ...seen.filter((s) => s.wire.state !== 'todo')];
   return (
@@ -40,7 +43,7 @@ export function Connections({ onOpen, ...known }: Known & { onOpen?: () => void 
           {wires.filter((s) => s.group === group).map((s) => {
             const buttons = [
               s.wire.page && <Act key="page" action={s.wire.page} s={s} />,
-              s.wire.action && <Act key="action" action={s.wire.action} s={s} isMain={s.wire.action.opens === 'ship' && s.wire.state === 'ready'} onOpen={onOpen} />,
+              s.wire.action && <Act key="action" action={s.wire.action} s={s} isMain={s.wire.action.opens === main && s.wire.state === 'ready'} onOpen={onOpen} />,
             ];
             return (
               <ListItem key={s.id} startContent={<Avatar src={s.icon} alt="" name={s.product} shape="rounded" size="md" tooltip={false} />}
