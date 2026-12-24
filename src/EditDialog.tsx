@@ -41,7 +41,7 @@ export function EditDialog({ project, isOpen, setIsOpen, onSaved }: Props) {
           <VStack gap={5}>
             {problem && <Banner status="error" title={problem} />}
             <TextInput label="Name" value={name} onChange={setName} width="100%" />
-            <TextInput label="Website" description="Keep one of website or repository" placeholder="example.com" value={site} onChange={setSite} width="100%" isOptional
+            <TextInput label="Website" description="A project needs a website, a repository, or both" placeholder="example.com" value={site} onChange={setSite} width="100%" isOptional
               autoCapitalize="none" hasAutoCorrect={false} hasSpellCheck={false} inputMode="url" />
             <TextInput label="GitHub repository" placeholder="owner/repo" value={repo} onChange={setRepo} width="100%" isOptional
               autoCapitalize="none" hasAutoCorrect={false} hasSpellCheck={false} />

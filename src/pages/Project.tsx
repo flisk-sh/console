@@ -71,7 +71,7 @@ function One({ p }: { p: Project }) {
               placeholder={p.site ? 'owner/repo' : 'example.com'} button="Add" want={p.site ? 'repo' : 'site'} onTarget={addOther} />}
             {p.links.length > 0 && (
               <HStack gap={2} wrap="wrap" aria-label="Links">
-                {p.links.map((l) => <Button key={l.url} size="sm" label={`${LINK_KINDS.find((k) => k.value === l.kind)?.label ?? 'Link'}: ${new URL(l.url).host}`} href={l.url} target="_blank" rel="noopener noreferrer" />)}
+                {p.links.map((l) => <Button key={l.url} size="sm" label={l.kind === 'other' ? new URL(l.url).host : `${LINK_KINDS.find((k) => k.value === l.kind)?.label}: ${new URL(l.url).host}`} href={l.url} target="_blank" rel="noopener noreferrer" />)}
               </HStack>
             )}
             <Connections {...known} onOpen={() => setIsDeploying(true)} />
