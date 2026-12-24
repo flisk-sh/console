@@ -1,4 +1,4 @@
-// "Set up your project": which steps are done and which one is next (docs/adr/0014). Pure: what the platform knows goes in, four
+// "Set up your project": which steps are done and which one is next (docs/adr/0015). Pure: what the platform knows goes in, four
 // steps come out. Nothing here comes from a click on "done". A step is done when Ship, GitHub or the page itself says so.
 import { analyticsDomain, isSharedHost, isShipHost, isShortHost, tagCounts } from '../worker/hosts.js';
 import type { PlaceId } from './api.ts';

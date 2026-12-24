@@ -13,7 +13,7 @@ export interface Project extends Target { id: string; name: string; links: Link[
   tag?: number }
 /** What can change in a project. Only the fields sent change; '' clears a website or a repository. */
 export interface Edit { name?: string; site?: string; repo?: string; links?: Link[] }
-export interface ShipApp { id: string; target: string; deployId: string; status: string | null; sleeping: boolean; domain: string | null; /** The long address, also when `domain` is a short name. Analytics takes only this one. */ address?: string | null; stopAfterMinutes?: number; step?: number; reason?: string | null }
+export interface ShipApp { id: string; target: string; deployId: string; status: string | null; sleeping: boolean; /** Online as finished files that Ship keeps: it does not sleep, and Ship cannot stop it, only delete it. */ isStatic?: boolean; domain: string | null; /** The long address, also when `domain` is a short name. Analytics takes only this one. */ address?: string | null; stopAfterMinutes?: number; step?: number; reason?: string | null }
 interface Deployment { id: string; status: string; step?: number; reason?: string | null }
 
 /** One line of the live check. Which fields it has depends on the check. */
@@ -22,7 +22,7 @@ export interface Result {
   ms?: number; host?: string | null; rests?: boolean; analytics?: { found: boolean; domain?: string | null };
   score?: number; fixes?: string[]; found?: boolean; none?: boolean; domain?: string; stars?: number;
   /** check: place. `closed` is a repository that a visitor cannot read. */
-  closed?: boolean; fits?: PlaceId; why?: string; folder?: string; branch?: string; page?: { url: string; online: boolean };
+  closed?: boolean; fits?: PlaceId; why?: string; /** Pages cannot show it: its files are source. */ needsBuild?: boolean; folder?: string; branch?: string; page?: { url: string; online: boolean };
   /** check: design */
   rules?: boolean; broken?: boolean; name?: string; themes?: { name: string; colors: { name: string; value: string }[] }[]; fonts?: string[];
 }
@@ -32,7 +32,7 @@ export type Results = Record<string, Result>;
 export const listProjects = () => call<{ projects: Project[] }>('/api/projects').then((b) => b.projects);
 export const addProject = (p: Target & { name?: string }) => call<{ project: Project }>('/api/projects', { method: 'POST', body: p }).then((b) => b.project);
 export const editProject = (id: string, edit: Edit) => call<{ project: Project }>(`/api/projects/${id}`, { method: 'PATCH', body: edit }).then((b) => b.project);
-/** Looks at the project's page and repository now, past the 5 minutes that a check is kept, and remembers the tag (docs/adr/0014). */
+/** Looks at the project's page and repository now, past the 5 minutes that a check is kept, and remembers the tag (docs/adr/0015). */
 export const lookAt = (id: string) => call<{ at: number; results: Result[]; project: Project }>(`/api/projects/${id}/look`, { method: 'POST' });
 export const removeProject = (id: string) => call(`/api/projects/${id}`, { method: 'DELETE' });
 /** The practice session of this person: nothing in it is real, and it ends by itself (docs/adr/0011). */

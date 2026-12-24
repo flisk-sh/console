@@ -7,7 +7,7 @@ const json = (body, status = 200) => Response.json(body, { status });
 const same = (a, b) => a !== '' && a.toLowerCase() === b.toLowerCase();
 
 // links, updated and tag are later additions: rows from before have none, which reads as no links, "never edited" and no tag.
-// tag: when the platform last saw the Flisk Analytics tag in the page of `site` (docs/adr/0014). Left out when it never did.
+// tag: when the platform last saw the Flisk Analytics tag in the page of `site` (docs/adr/0015). Left out when it never did.
 const shape = ({ links, updated, tag, ...p }) => ({ ...p, links: JSON.parse(links || '[]'), updated: updated || p.created, ...(tag && { tag }) });
 
 export class Account {

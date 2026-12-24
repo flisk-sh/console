@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 import { decodeJwt, decodeProtectedHeader } from 'jose';
 import { handle } from '../worker/index.ts';
 import { callersWithKeys, verifyServiceJwt } from '../worker/service-jwt.js';
-import { readWires } from '../src/services.ts';
+import { isBuilt, readWires } from '../src/services.ts';
 import { sessionCookie } from './session.js';
 
 const ORIGIN = 'https://platform.flisk.si';
@@ -70,6 +70,11 @@ describe('calls to Ship', () => {
     expect(await at({ domain: 'https://shop-ana.app.flisk.si', shortDomain: 'https://shop.flisk.sh' })).toBe('shop.flisk.sh');
     expect(await at({ domain: null })).toBeNull();
   });
+  test('Ship says if it keeps the app as finished files, which never sleep', async () => {
+    const at = async (over) => (await call('/api/ship?repo=ana/shop', { env: makeEnv(fakeShip({ projects: [app(over)] })) })).body.app.isStatic;
+    expect(await at({ static: true })).toBe(true);
+    expect(await at({})).toBe(false);
+  });
   test('reading a deploy gives its step, not its log', async () => {
     const { body } = await call(`/api/ship/deployments/${'c'.repeat(16)}`, { env: makeEnv(fakeShip()) });
     expect(body).toEqual({ id: 'c'.repeat(16), status: 'running', step: 2, reason: null, domain: null });
@@ -113,6 +118,16 @@ test('what Ship refuses is passed on in its own words, and a refused key is not 
   expect((await call('/api/ship?repo=a/b', { env: makeEnv({ fetch: async () => { throw new Error('down'); } }) })).status).toBe(502);
 });
 
+test('an app is finished files when Ship says so, and before it is online when it has to be built first', () => {
+  const vite = { needsBuild: true };
+  expect(isBuilt(null, vite)).toBe(true);
+  expect(isBuilt(null, {})).toBe(false);
+  expect(isBuilt(null)).toBe(false);
+  expect(isBuilt({ status: 'failed', isStatic: false }, vite)).toBe(true);
+  // Online, what Ship runs is right, whatever the repository looks like.
+  expect(isBuilt({ status: 'live', isStatic: false }, vite)).toBe(false);
+  expect(isBuilt({ status: 'live', isStatic: true }, {})).toBe(true);
+});
 test('the Deploy line says where the app is', () => {
   const line = (ship) => readWires({ repo: 'ana/shop', ship }).find((s) => s.id === 'ship').wire;
   const at = (over) => line({ app: app(over) });

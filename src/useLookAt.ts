@@ -1,4 +1,4 @@
-// "Check again" for one project: its page and its repository read now, not from the 5 minutes that a check is kept (docs/adr/0014).
+// "Check again" for one project: its page and its repository read now, not from the 5 minutes that a check is kept (docs/adr/0015).
 import { useCallback, useState } from 'react';
 import { lookAt, type Project, type Results } from './api.ts';
 

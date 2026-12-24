@@ -13,19 +13,19 @@ import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { CallError, signInUrl, wordsOf } from '../kit/session.tsx';
 import { shipDeploy, shipHome, shipPage, shipStop, type PlaceId, type Result, type ShipApp } from './api.ts';
-import { isBusy, isUp, SHIP_STEPS } from './services.ts';
+import { isBuilt, isBusy, isUp, SHIP_STEPS } from './services.ts';
 import { folderProblem, newPageUrl, pageAddress, PLACES, slugOf, slugProblem, takeDownUrl } from './places.ts';
 
-interface ShipProps { repo: string; login?: string; app: ShipApp | null; onDone: () => Promise<void>; close: () => void; isPractice?: boolean }
+interface ShipProps { repo: string; login?: string; app: ShipApp | null; onDone: () => Promise<void>; close: () => void; isPractice?: boolean; place?: Result }
 
 /** Ship answered that it has no place to run the app. What that means, what to do there, and the way back (flisk-sh/ship ADR 0029). */
-function NeedsProvider({ repo, login, why, onDeploy }: { repo: string; login?: string; why: string; onDeploy: () => Promise<void> }) {
+function NeedsProvider({ repo, login, why, isFiles, onDeploy }: { repo: string; login?: string; why: string; isFiles: boolean; onDeploy: () => Promise<void> }) {
   const [isOpened, setIsOpened] = useState(false);
   return (
     <VStack gap={5}>
       <Banner status="info" title="One thing first: a computer for your app" description={`Ship said: ${why}.`} />
       <VStack gap={2}>
-        <Text>A provider is a company that lends you a small computer. Your app runs there, in an account that is yours, on its free plan. You connect it once, for all your apps.</Text>
+        <Text>{`A provider is a company that lends you a small computer. Your app ${isFiles ? 'is built' : 'runs'} there, in an account that is yours, on its free plan. You connect it once, for all your apps.`}</Text>
         <Text>1. Open Ship. Your repository is filled in: press Deploy there. Ship then shows the provider to pick, Upstash.</Text>
         <Text>2. Sign up at Upstash, make an API key, and paste it in Ship. Ship keeps it sealed. Press Connect and deploy.</Text>
         <Text>3. Come back to this tab. It shows the deploy as it goes on.</Text>
@@ -38,7 +38,7 @@ function NeedsProvider({ repo, login, why, onDeploy }: { repo: string; login?: s
   );
 }
 
-function ShipPart({ repo, login, app, onDone, close, isPractice }: ShipProps) {
+function ShipPart({ repo, login, app, onDone, close, isPractice, place }: ShipProps) {
   const [problem, setProblem] = useState<CallError | null>(null);
   // The deploy that was there when Ship asked for a provider. A newer one means that it was solved in Ship.
   const [refusedAt, setRefusedAt] = useState<string>();
@@ -60,7 +60,8 @@ function ShipPart({ repo, login, app, onDone, close, isPractice }: ShipProps) {
     );
   }
   const up = isUp(app);
-  if (problem?.needs === 'provider' && refusedAt === app?.deployId) return <NeedsProvider repo={repo} login={login} why={problem.message} onDeploy={run(shipDeploy)} />;
+  const isFiles = isBuilt(app, place);
+  if (problem?.needs === 'provider' && refusedAt === app?.deployId) return <NeedsProvider repo={repo} login={login} why={problem.message} isFiles={isFiles} onDeploy={run(shipDeploy)} />;
   const sleeps = app?.stopAfterMinutes ?? 30;
   return (
     <VStack gap={4}>
@@ -73,18 +74,19 @@ function ShipPart({ repo, login, app, onDone, close, isPractice }: ShipProps) {
         <Text>{isPractice ? 'Press Deploy to see the steps of a deploy, from the clone to the address.' : up ? 'Deploying again puts the newest code online at the same address.' : 'Anyone with the link can open the app.'}</Text>
         {isPractice ? <Text color="secondary">Practice has no computer behind it, so there is nothing to bill.</Text> : app?.target === 'sevalla'
           ? <Text color="secondary">It runs in your own Sevalla account, which can bill you.</Text>
-          : <Text color="secondary">{`It runs on a computer in your own provider account, on its free plan. The provider can bill you if you go past that plan.${sleeps ? ` The computer stops ${sleeps} minutes after a deploy and starts again on a visit.` : ''}`}</Text>}
-        {!isPractice && (
+          : <Text color="secondary">{`It ${isFiles ? 'is built' : 'runs'} on a computer in your own provider account, on its free plan. The provider can bill you if you go past that plan.${isFiles ? ' Ship keeps the finished files, so the app does not sleep.' : sleeps ? ` The computer stops ${sleeps} minutes after a deploy and starts again on a visit.` : ''}`}</Text>}
+        {!isPractice && (isFiles ? <Text color="secondary">Do not put a key or a password in it: everyone who opens the app can read its code. An app that needs a secret needs a server.</Text> : (
           <Text color="secondary">
             {'Does it need a key or a password? Secrets are kept in Ship. '}
             {up ? 'Open Ship, press your app, then Secrets. Save each one, then press Redeploy with these secrets.' : 'Deploy it once first. Then open Ship, press your app, then Secrets.'}
           </Text>
-        )}
+        ))}
+        {!isPractice && isFiles && up && <Text color="secondary">To take it offline, delete it in Ship.</Text>}
       </VStack>
       <HStack gap={2} wrap="wrap">
         <Button variant="primary" label={up ? 'Deploy again' : 'Deploy'} clickAction={run(shipDeploy)} />
-        {app?.status === 'live' && app.target !== 'sevalla' && <Button label="Stop the app" clickAction={run(shipStop)} />}
-        {!isPractice && <Button variant="ghost" label="Secrets and log in Ship" href={app ? shipHome(login) : shipPage(repo, login)} target="_blank" rel="noopener" />}
+        {app?.status === 'live' && app.target !== 'sevalla' && !app.isStatic && <Button label="Stop the app" clickAction={run(shipStop)} />}
+        {!isPractice && <Button variant="ghost" label={isFiles ? 'Open Ship' : 'Secrets and log in Ship'} href={app ? shipHome(login) : shipPage(repo, login)} target="_blank" rel="noopener" />}
       </HStack>
     </VStack>
   );
@@ -128,7 +130,7 @@ function PagesPart({ repo, place }: { repo: string; place?: Result }) {
 
 interface Props { repo: string; login?: string; app: ShipApp | null; place?: Result; start: PlaceId; isOpen: boolean; setIsOpen: (o: boolean) => void; onDone: () => Promise<void>; isPractice?: boolean }
 
-/** In practice there is no choice of a place: Pages would put a real file in a real repository. `start` is the place whose button was pressed. A place that is already online is managed, not chosen again. */
+/** No choice of a place in practice (Pages would put a real file in a real repository) and for an app that has to be built first (only Ship can). `start` is the place whose button was pressed. A place that is already online is managed, not chosen again. */
 export function DeployDialog({ repo, login, app, place, start, isOpen, setIsOpen, onDone, isPractice }: Props) {
   const [where, setWhere] = useState<PlaceId>(start);
   const isOnline = isPractice || start === 'ship' ? isUp(app) : Boolean(place?.page);
@@ -138,7 +140,7 @@ export function DeployDialog({ repo, login, app, place, start, isOpen, setIsOpen
       <Layout header={<DialogHeader title={isOnline ? repo : `Deploy ${repo}`} onOpenChange={setIsOpen} />} content={(
         <LayoutContent>
           <VStack gap={6}>
-            {!isOnline && !isPractice && (
+            {!isOnline && !isPractice && !place?.needsBuild && (
               <RadioList label="Where should it go?" value={where} onChange={(v) => setWhere(v as PlaceId)}>
                 {PLACES.map((p) => (
                   <RadioListItem key={p.id} value={p.id} aria-label={p.name} description={place?.fits === p.id ? `${p.about} ${place.why}.` : p.about}
@@ -146,7 +148,7 @@ export function DeployDialog({ repo, login, app, place, start, isOpen, setIsOpen
                 ))}
               </RadioList>
             )}
-            {shown === 'ship' ? <ShipPart repo={repo} login={login} app={app} onDone={onDone} close={() => setIsOpen(false)} isPractice={isPractice} /> : <PagesPart repo={repo} place={place} />}
+            {shown === 'ship' ? <ShipPart repo={repo} login={login} app={app} onDone={onDone} close={() => setIsOpen(false)} isPractice={isPractice} place={place} /> : <PagesPart repo={repo} place={place} />}
           </VStack>
         </LayoutContent>
       )} />

@@ -1,4 +1,4 @@
-// One project: its setup first, step by step (docs/adr/0014), then the other services and the code that connects them.
+// One project: its setup first, step by step (docs/adr/0015), then the other services and the code that connects them.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { Banner } from '@astryxdesign/core/Banner';
@@ -21,7 +21,7 @@ import { Design } from '../Design.tsx';
 import { EditDialog } from '../EditDialog.tsx';
 import { useProjects } from '../projects.tsx';
 import { Samples } from '../Samples.tsx';
-import { isBusy, isUp } from '../services.ts';
+import { isBuilt, isBusy, isUp } from '../services.ts';
 import { Setup } from '../Setup.tsx';
 import { readSetup, shownBySetup } from '../setup.ts';
 import { PracticeBanner } from '../PracticeBanner.tsx';
@@ -108,7 +108,7 @@ function One({ p }: { p: Project }) {
         {(problem || check.error) && <Banner status="error" title={problem || check.error} />}
         {shown === 'design' && design ? <Design repo={p.repo} design={design} /> : shown === 'code' ? <Samples site={p.site} repo={p.repo} /> : (
           <>
-            <Setup p={p} setup={setup} app={ship?.app} login={who?.login} why={results.place?.why} isPractice={isPractice} onDeploy={openDeploy} onAdd={add} onEdit={() => setIsEditing(true)}
+            <Setup p={p} setup={setup} app={ship?.app} login={who?.login} place={results.place} isPractice={isPractice} onDeploy={openDeploy} onAdd={add} onEdit={() => setIsEditing(true)}
               onLook={lookNow} onRead={tryLook} onAskShip={async () => { await ship?.again(); }} onLeavePractice={() => { practise('leave').then(() => go('/'), (e: unknown) => setProblem(wordsOf(e))); }} />
             {!p.repo && setup.current !== 'repo' && !setup.isWaiting && <TargetInput label="Add its GitHub repository" description="Turns on deploy, README and pull request checks" placeholder="owner/repo" button="Add" want="repo" isQuiet onTarget={add} />}
             {p.links.length > 0 && (
@@ -122,7 +122,7 @@ function One({ p }: { p: Project }) {
       </VStack>
       <EditDialog key={p.updated} project={p} isOpen={isEditing} setIsOpen={setIsEditing} onSaved={load} />
       {ship && <DeployDialog key={`deploy-${deploy.turn}`} repo={p.repo} login={who?.login} app={ship.app} place={check.results.place} start={deploy.start} isOpen={deploy.isOpen} setIsOpen={(isOpen) => setDeploy((d) => ({ ...d, isOpen }))} onDone={ship.again} isPractice={isPractice} />}
-      {p.site && <AnalyticsDialog site={p.site} tag={setup.tag} tagFor={setup.tagFor} isOnShip={isUp(ship?.app)} onLook={tryLook} onDeploy={() => { setIsConnecting(false); openDeploy('ship'); }} isOpen={isConnecting} setIsOpen={setIsConnecting} />}
+      {p.site && <AnalyticsDialog site={p.site} tag={setup.tag} tagFor={setup.tagFor} isOnShip={isUp(ship?.app)} isAlwaysOn={isBuilt(ship?.app, results.place)} onLook={tryLook} onDeploy={() => { setIsConnecting(false); openDeploy('ship'); }} isOpen={isConnecting} setIsOpen={setIsConnecting} />}
       <AlertDialog isOpen={isSure} onOpenChange={setIsSure} title={`Remove ${p.name}?`} description="It goes from your list here. The website, the repository and the app on Ship stay as they are." cancelLabel="Keep" actionLabel="Remove" onAction={remove} />
     </Page>
   );

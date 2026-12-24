@@ -1,4 +1,4 @@
-// "Set up your project" on the project page: what is done, what is next, and the one main button for it (docs/adr/0014).
+// "Set up your project" on the project page: what is done, what is next, and the one main button for it (docs/adr/0015).
 // Which step is which is decided in setup.ts. This file only shows it.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
@@ -15,13 +15,14 @@ import { BeakerIcon, CheckCircleIcon, MinusCircleIcon } from '@heroicons/react/2
 import { CheckCircleIcon as CheckSolid } from '@heroicons/react/24/solid';
 import { analyticsDomain, isShipHost } from '../worker/hosts.js';
 import { AnalyticsSteps, type AnalyticsProps } from './AnalyticsSteps.tsx';
-import { analyticsSite, shipHome, shipPage, type PlaceId, type Project, type ShipApp, type Target } from './api.ts';
-import { isBusy, isUp, SHIP_STEPS, stepOf } from './services.ts';
+import { analyticsSite, shipHome, shipPage, type PlaceId, type Project, type Result, type ShipApp, type Target } from './api.ts';
+import { whereItGoes } from './places.ts';
+import { isBuilt, isBusy, isUp, SHIP_STEPS, stepOf } from './services.ts';
 import type { Setup as Facts, Step, StepState } from './setup.ts';
 import { TargetInput } from './TargetInput.tsx';
 
 interface Props {
-  p: Project; setup: Facts; app?: ShipApp | null; login?: string; why?: string; isPractice?: boolean;
+  p: Project; setup: Facts; app?: ShipApp | null; login?: string; place?: Result; isPractice?: boolean;
   onDeploy: (start: PlaceId) => void;
   onAdd: (t: Target) => Promise<void>;
   onEdit: () => void;
@@ -36,7 +37,7 @@ const SAY: Record<StepState, string> = { done: 'Done', practised: 'Practised', s
 const mark = (state: StepState): ReactNode => (state === 'done' ? <Icon icon={CheckSolid} color="success" /> : state === 'practised' ? <Icon icon={BeakerIcon} color="secondary" />
   : state === 'skipped' ? <Icon icon={MinusCircleIcon} color="secondary" /> : state === 'wait' ? <Spinner size="sm" aria-label="Checking" /> : 'number');
 
-function PutOnline({ p, setup, app, login, why, isPractice, onDeploy, onLook, onAskShip }: Props) {
+function PutOnline({ p, setup, app, login, place, isPractice, onDeploy, onLook, onAskShip }: Props) {
   const start = setup.fits ?? 'ship';
   const log = <Button variant="ghost" label="Open the log in Ship" href={shipHome(login)} target="_blank" rel="noopener" />;
   if (setup.online === 'working') {
@@ -59,7 +60,7 @@ function PutOnline({ p, setup, app, login, why, isPractice, onDeploy, onLook, on
       {setup.online === 'failed' && <Banner status="error" title="The deploy failed" description={setup.problem ?? 'Ship has the log.'} />}
       {setup.isHidden && <Banner status="warning" title={`GitHub does not show ${p.repo} to visitors`} description="Ship and Pages use public repositories. Check the name, or make the repository public." />}
       {setup.online !== 'failed' && (
-        <Text>{isPractice ? 'Ship shows you the steps of a deploy. Nothing starts, and nothing is public.' : setup.fits === 'pages' ? `${why ?? 'It has no server'}, so Pages fits: free and always on.` : 'Ship builds an app with a server and gives it an address. Files without a server go to Pages. You choose in the next window.'}</Text>
+        <Text>{isPractice ? 'Ship shows you the steps of a deploy. Nothing starts, and nothing is public.' : whereItGoes(place)}</Text>
       )}
       <HStack gap={2} wrap="wrap">
         <Button variant="primary" label={setup.online === 'failed' ? 'Try again' : 'Deploy'} onClick={() => onDeploy(app ? 'ship' : start)} />
@@ -71,7 +72,7 @@ function PutOnline({ p, setup, app, login, why, isPractice, onDeploy, onLook, on
 }
 
 function Now(props: Props) {
-  const { p, setup, app, onAdd, onEdit, onRead, onDeploy } = props;
+  const { p, setup, app, place, onAdd, onEdit, onRead, onDeploy } = props;
   // A new version that failed leaves the one before it online, so the setup does not go back.
   const hasFailed = app?.status === 'failed' && isShipHost(p.site);
   if (setup.current === 'repo') {
@@ -94,7 +95,7 @@ function Now(props: Props) {
       </VStack>
     );
   }
-  if (setup.current === 'analytics') return <AnalyticsSteps site={p.site} tag={setup.tag} tagFor={setup.tagFor} isOnShip={isUp(app) || hasFailed} deploying={isBusy(app?.status) ? stepOf(app) : undefined}
+  if (setup.current === 'analytics') return <AnalyticsSteps site={p.site} tag={setup.tag} tagFor={setup.tagFor} isOnShip={isUp(app) || hasFailed} isAlwaysOn={isBuilt(app, place)} deploying={isBusy(app?.status) ? stepOf(app) : undefined}
     failed={hasFailed ? `${app.reason ?? 'Ship has the log'}.` : undefined} onLook={onRead} onDeploy={() => onDeploy('ship')} />;
   return null;
 }

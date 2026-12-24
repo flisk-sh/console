@@ -1,4 +1,4 @@
-// Which step of the setup is done and which one is next (docs/adr/0014).
+// Which step of the setup is done and which one is next (docs/adr/0015).
 import { describe, expect, test } from 'bun:test';
 import { analyticsNew } from '../src/api.ts';
 import { analyticsTag, samples } from '../src/samples.ts';

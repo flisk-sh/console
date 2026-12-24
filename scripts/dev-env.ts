@@ -1,7 +1,7 @@
 // What `bun run dev` gives the Worker instead of the live bindings. The check services are the real public ones.
 // Ship is a stand-in: a "deploy" takes about 20 seconds and starts nothing. A repository named "broken" fails to build, one named "sleepy"
-// falls asleep a minute after a deploy, one named "flaky" fails its second deploy, and one named "first" is refused once because no
-// provider is connected.
+// falls asleep a minute after a deploy, one named "flaky" fails its second deploy, one named "first" is refused once because no
+// provider is connected, and one named "my-app", the name on /start, is kept as finished files, as Ship keeps a Vite app.
 // Its apps answer on their address here, in this process only: without the Analytics tag after the first deploy, with it after the second.
 // Projects are kept in memory, in the real class over SQLite. The key is made for this run.
 import { Practice, PracticeDesk } from '../worker/practice.js';
@@ -58,7 +58,7 @@ function stateOf(a: App) {
   const sleeping = status === 'live' && a.repo.endsWith('/sleepy') && Date.now() - a.at > 80_000;
   // As in Ship, the address stays while a new version is deployed over one that is live (flisk-sh/ship src/overview.js).
   const isLinked = status === 'live' || (status === 'running' && a.old);
-  return { status: sleeping ? 'stopped' : status, sleeping, step: Math.min(step, 3), domain: !isLinked ? null : a.practice ? host : `https://${host}` };
+  return { status: sleeping ? 'stopped' : status, sleeping, static: Boolean(isLinked) && a.repo.endsWith('/my-app'), step: Math.min(step, 3), domain: !isLinked ? null : a.practice ? host : `https://${host}` };
 }
 function hostOf(a: App) { return `${a.repo.split('/').reverse().join('-').toLowerCase()}.app.flisk.si`; }
 

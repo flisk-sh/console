@@ -26,9 +26,10 @@ const withoutComments = (html) => html.split('<!--').map((part, i) => {
   return end < 0 ? '' : part.slice(end + 3);
 }).join('');
 
-/** The Flisk Analytics tag in a page: { domain } or null. Reads tags only; it does not run the page. */
+/** The Flisk Analytics tag in a page: { domain } or null. Reads tags only; it does not run the page.
+ *  A tag ends at the next "<" too, so a page full of "<script" costs no more than its length. */
 export function findTracker(html) {
-  for (const [tag] of withoutComments(html).matchAll(/<script\b[^>]{0,1000}>/gi)) {
+  for (const [tag] of withoutComments(html).matchAll(/<script\b[^<>]{0,1000}>/gi)) {
     if (!/\bsrc\s*=\s*["']?https:\/\/(analytics\.flisk\.si|flisk\.sh)\/a\.js/i.test(tag)) continue;
     return { domain: /\bdata-domain\s*=\s*["']?([a-z0-9.-]{1,253})/i.exec(tag)?.[1].toLowerCase() ?? null };
   }

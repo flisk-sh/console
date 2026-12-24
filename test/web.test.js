@@ -8,6 +8,7 @@ import catalog from '../src/data/catalog.json';
 import notWires from '../src/data/not-wires.json';
 import compare from '../src/data/compare.json';
 import { samples } from '../src/samples.ts';
+import { STARTS, startOf } from '../src/starts.ts';
 import { countOn, readWires, SERVICES } from '../src/services.ts';
 import { createFlisk } from '../public/sdk.js';
 
@@ -68,6 +69,23 @@ test('the samples use only calls the SDK has, and carry the project', () => {
   expect(text).toContain('site=shop.com&repo=o/r');
   expect(text).not.toContain('example.com');
   expect(JSON.stringify(samples({ site: '', repo: 'o/r' }))).toContain('check?repo=o/r');
+});
+test('every way to start is complete, and the text for agents has the same commands', async () => {
+  const llms = await Bun.file(new URL('../public/llms.txt', import.meta.url)).text();
+  expect(STARTS.map((s) => s.id)).toEqual(['react', 'next', 'api']);
+  for (const s of STARTS) {
+    expect(s.create).toContain('cd my-app');
+    expect(s.push).toEndWith('--push');
+    expect(llms).toContain(s.create.split('\n')[0]);
+  }
+  expect(startOf('next').id).toBe('next');
+  expect(startOf('nothing').id).toBe('react');
+  expect(startOf(null).id).toBe('react');
+});
+test('Analytics is open to everyone, so nothing a visitor or an agent reads says otherwise', async () => {
+  for (const path of ['index.html', 'public/llms.txt', 'README.md', 'src/pages/Home.tsx', 'src/pages/Start.tsx', 'src/services.ts', 'src/samples.ts']) {
+    expect(await Bun.file(new URL(`../${path}`, import.meta.url)).text(), path).not.toMatch(/invit/i);
+  }
 });
 test('lines that arrive in pieces', () => {
   expect(takeLines('{"a":1}\n{"b"')).toEqual({ items: [{ a: 1 }], rest: '{"b"' });

@@ -3,7 +3,7 @@ import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { checkDesign, checkPlace, publishedAt, readDesign } from '../worker/repo-files.js';
-import { folderProblem, newDesignUrl, newPageUrl, pageAddress, pagesWorkflow, slugOf, slugProblem, takeDownUrl } from '../src/places.ts';
+import { folderProblem, newDesignUrl, newPageUrl, pageAddress, pagesWorkflow, slugOf, slugProblem, takeDownUrl, whereItGoes } from '../src/places.ts';
 import { readWires } from '../src/services.ts';
 
 const REFS = '001e# service=git-upload-pack\n0000015b1234 HEAD\0multi_ack symref=HEAD:refs/heads/trunk object-format=sha1\n';
@@ -23,6 +23,19 @@ test('an app with a server fits Ship, files without one fit Pages, and else noth
   expect(await place({ 'package.json': start, 'docs/index.md': 'x' })).toEqual({ check: 'place', state: 'ok', branch: 'trunk', folder: 'docs', fits: 'ship', why: 'It has a start script' });
   expect(await place({ Dockerfile: 'FROM x', 'index.html': '' })).toMatchObject({ fits: 'ship', folder: '.' });
   expect(await place({ 'package.json': '{"scripts":{"test":"x"}}', 'site/index.html': '' })).toMatchObject({ fits: 'pages', folder: 'site', why: 'It has site/index.html and no server' });
+  // A new Vite app: its index.html loads /src/main.tsx, which only a build turns into a page.
+  const vite = JSON.stringify({ scripts: { dev: 'vite', build: 'tsc -b && vite build', preview: 'vite preview' } });
+  const app = '<div id="root"></div><script type="module" src="/src/main.tsx"></script>';
+  expect(await place({ 'package.json': vite, 'index.html': app })).toMatchObject({ fits: 'ship', why: 'It has to be built first' });
+  expect(await place({ 'package.json': vite, 'index.html': '<script type="module" src="/src/main.js"></script>' })).toMatchObject({ fits: 'ship', needsBuild: true });
+  // Plain JavaScript in src/ runs as it is when the build is for something else.
+  expect(await place({ 'package.json': '{"scripts":{"build":"tailwindcss -o out.css"}}', 'index.html': '<script src="src/app.js"></script>' })).toMatchObject({ fits: 'pages' });
+  // A page that works as it is stays on Pages, also when a build makes its CSS.
+  expect(await place({ 'package.json': vite, 'index.html': '<link rel="stylesheet" href="out.css"><script src="app.js"></script>' })).toMatchObject({ fits: 'pages' });
+  // So does a project that already publishes there.
+  expect(await place({ 'package.json': vite, 'index.html': app, '.github/workflows/flisk-pages.yml': '  slug: my-app' }, { page: 200 })).toMatchObject({ fits: 'pages' });
+  // A build for something else does not move a docs page.
+  expect(await place({ 'package.json': vite, 'docs/index.html': '' })).toMatchObject({ fits: 'pages', folder: 'docs' });
   const none = await place({ 'package.json': 'not json' });
   expect(none).toEqual({ check: 'place', state: 'ok', branch: 'trunk', folder: '.' });
 });
@@ -88,11 +101,22 @@ test('a design system is read, and only real colours pass', async () => {
   expect(await checkDesign('o/r', repo({ 'docs/design/tokens.json': '{' }))).toMatchObject({ found: true, rules: false, broken: true });
   expect(readDesign('{"color":{"brand":{"$value":"#f00"}}}').themes).toEqual([]);
 });
+test('the setup says which place fits and why, and offers a choice only when there is one', () => {
+  expect(whereItGoes({ fits: 'ship', why: 'It has to be built first', needsBuild: true })).toBe('It has to be built first, so Ship fits: it builds your app and gives it an address.');
+  expect(whereItGoes({ fits: 'ship', why: 'It has a start script' })).toStartWith('It has a start script, so Ship fits');
+  expect(whereItGoes({ fits: 'pages', why: 'It has index.html and no server' })).toStartWith('It has index.html and no server, so Pages fits');
+  for (const unclear of [undefined, {}, { closed: true }]) expect(whereItGoes(unclear)).toContain('You choose');
+});
 test('the Pages line says what was seen', () => {
   const pages = (result, ship) => readWires({ repo: 'o/r', results: { place: { state: 'ok', branch: 'main', ...result } }, ship }).find((s) => s.id === 'pages').wire;
   expect(pages({})).toMatchObject({ state: 'ready', action: { label: 'Publish' } });
   expect(pages({}).action.href).toStartWith('https://github.com/o/r/new/main?');
   expect(pages({}, { app: null }).action).toEqual({ label: 'Publish', opens: 'pages' });
+  // An app that has to be built first is never sent to Pages, and a visitor reads which place fits.
+  expect(pages({ fits: 'ship', why: 'It has to be built first', needsBuild: true })).toEqual({ state: 'ready', text: 'Not for this project. It has to be built first, and Ship does that', action: undefined });
+  expect(pages({ fits: 'pages', why: 'It has index.html and no server' }).text).toStartWith('Fits this project. It has index.html');
+  const ship = readWires({ repo: 'o/r', results: { place: { state: 'ok', fits: 'ship', why: 'It has to be built first' } } }).find((s) => s.id === 'ship').wire;
+  expect(ship.text).toBe('Fits this project. It has to be built first');
   expect(pages({ closed: true }).state).toBe('unknown');
   const url = 'https://pages.flisk.si/@o/r/';
   expect(pages({ page: { url, online: true } })).toMatchObject({ state: 'on', text: 'pages.flisk.si/@o/r/', page: { href: url } });

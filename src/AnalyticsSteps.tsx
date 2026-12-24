@@ -1,4 +1,4 @@
-// Connect Flisk Analytics: add the domain there, put the tag in the page, put the page online, and look (docs/adr/0014).
+// Connect Flisk Analytics: add the domain there, put the tag in the page, put the page online, and look (docs/adr/0015).
 // The platform cannot do the first two for the person, so it opens the right place and gives the exact line.
 import { useEffect, useState, type ReactNode } from 'react';
 import { Banner, type BannerProps } from '@astryxdesign/core/Banner';
@@ -19,6 +19,8 @@ export interface AnalyticsProps {
   site: string; tag: Tag; tagFor?: string | null;
   /** On Ship: how a new version goes online, and that the app sleeps. */
   isOnShip?: boolean;
+  /** On Ship as finished files, which do not sleep. */
+  isAlwaysOn?: boolean;
   /** The step of a new version that Ship is putting online now. */
   deploying?: string;
   /** Why the last new version did not go online. The one before it is what people see. */
@@ -35,7 +37,7 @@ const Part = ({ title, text, children }: { title: string; text: string; children
   </VStack>
 );
 
-export function AnalyticsSteps({ site, tag, tagFor, isOnShip, deploying, failed, onLook, onDeploy }: AnalyticsProps) {
+export function AnalyticsSteps({ site, tag, tagFor, isOnShip, isAlwaysOn, deploying, failed, onLook, onDeploy }: AnalyticsProps) {
   // Which button is the main one, and nothing else: only the page itself turns the step green.
   const [isOpened, setIsOpened] = useState(false);
   // How the last press of "Check again" ended: null before the first one, '' when the page was read, or why it could not be.
@@ -56,10 +58,10 @@ export function AnalyticsSteps({ site, tag, tagFor, isOnShip, deploying, failed,
       <Part title="Add the website in Flisk Analytics" text={`The form opens with ${domain} in it. Press Add website there, then come back. It is free for 3 websites and 1,000 page views a day.`}>
         <HStack><Button variant={isOpened ? 'secondary' : 'primary'} label="Connect" href={analyticsNew(domain)} target="_blank" rel="noopener" onClick={() => setIsOpened(true)} /></HStack>
       </Part>
-      <Part title="Put this tag in your page" text="Inside <head>. In a React app that is index.html, the file with the root element, and not a component.">
-        <CodeBlock width="100%" isWrapped title="index.html" language="html" code={analyticsTag(domain)} />
+      <Part title="Put this tag in your page" text="Inside <head>. In a React app made with Vite that is index.html, and not a component. In Next.js it is app/layout.tsx, with a <head> above <body>.">
+        <CodeBlock width="100%" isWrapped title="In the <head>" language="html" code={analyticsTag(domain)} />
       </Part>
-      <Part title="Put the new version online" text={isOnShip ? 'Commit and push. While the app is awake, Ship deploys a push by itself within a few minutes. You can also deploy it yourself.' : 'Commit the change and publish the website as you always do.'}>
+      <Part title="Put the new version online" text={isOnShip ? `Commit and push. ${isAlwaysOn ? 'Ship' : 'While the app is awake, Ship'} deploys a push by itself within a few minutes. You can also deploy it yourself.` : 'Commit the change and publish the website as you always do.'}>
         {deploying ? <HStack gap={3} vAlign="center"><Spinner size="sm" aria-label="Ship is working" /><Text>{`Ship is putting the new version online: ${deploying}`}</Text></HStack> : (
           <>
             {failed && <Banner status="error" title="The last deploy failed" description={`${failed} The version before it is still online.`} />}

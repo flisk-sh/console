@@ -4,9 +4,16 @@ import type { PlaceId, Result } from './api.ts';
 
 export interface Place { id: PlaceId; name: string; about: string }
 export const PLACES: Place[] = [
-  { id: 'ship', name: 'Ship', about: 'An app with a server. It runs on a computer in your own provider account, sleeps 30 minutes after a deploy and wakes on a visit.' },
-  { id: 'pages', name: 'Pages', about: 'Files without a server, such as docs, a report or a design system. Free and always on.' },
+  { id: 'ship', name: 'Ship', about: 'An app that is built first, such as React, or has a server. It uses a computer in your own provider account, which can cost money. A server sleeps after 30 minutes.' },
+  { id: 'pages', name: 'Pages', about: 'Files that are ready as they are, such as docs, a report or a design system. Free and always on.' },
 ];
+/** The line above the Deploy button of the setup: which place fits, and why. What it costs is in the dialog, where the person decides. */
+export function whereItGoes(place?: Result): string {
+  if (place?.needsBuild) return 'It has to be built first, so Ship fits: it builds your app and gives it an address.';
+  if (place?.fits === 'ship') return `${place.why ?? 'It has a server'}, so Ship fits: it runs your app and gives it an address.`;
+  if (place?.fits === 'pages') return `${place.why ?? 'It has no server'}, so Pages fits: free and always on.`;
+  return 'Ship is for an app that is built first or has a server. Pages is for files that are ready as they are. You choose in the next window.';
+}
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const FOLDER = /^(\.|[A-Za-z0-9_][\w.-]*(\/[A-Za-z0-9_][\w.-]*)*)$/;

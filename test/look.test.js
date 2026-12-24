@@ -1,4 +1,4 @@
-// A look at one project's own page, and what is remembered of it (docs/adr/0014).
+// A look at one project's own page, and what is remembered of it (docs/adr/0015).
 import { describe, expect, test } from 'bun:test';
 import { checkSite, findTracker } from '../worker/check.js';
 import { analyticsDomain, isSharedHost, isShipHost, parseSite, tagCounts } from '../worker/hosts.js';
@@ -93,6 +93,11 @@ describe('reading the tag', () => {
     const start = performance.now();
     findTracker('<!--'.repeat(130_000));
     expect(performance.now() - start).toBeLessThan(500);
+  });
+  test('many opened scripts cost no more than their length, and the tag after them is found', () => {
+    const start = performance.now();
+    expect(findTracker(`${'<script '.repeat(500_000)}${TAG}`)).toEqual({ domain: APP });
+    expect(performance.now() - start).toBeLessThan(150);
   });
   test('only Ship\'s own words mean asleep, and an error page says nothing about the tag', async () => {
     const seen = (site, res) => checkSite(parseSite(site), { fetch: async () => res() });

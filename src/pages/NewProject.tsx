@@ -1,9 +1,10 @@
-// Add a project: one question, what happens after it, and a way in for a person who has nothing yet (docs/adr/0014).
+// Add a project: one question, what happens after it, and a way in for a person who has nothing yet (docs/adr/0015).
 // /new?repo=owner/name and /new?site=example.com fill in the box; the person still presses the button.
 import { useState } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Divider } from '@astryxdesign/core/Divider';
+import { Link } from '@astryxdesign/core/Link';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { Page } from '../../kit/Page.tsx';
@@ -38,11 +39,9 @@ export default function NewProject() {
         <Divider />
         <VStack gap={3}>
           <Heading level={2}>Nothing to add yet?</Heading>
-          <Text color="secondary">The free course builds a small Node.js and React app with you, from an empty repository to a live website. If you know what to build, make a repository on GitHub and come back with its name.</Text>
-          <HStack gap={2} wrap="wrap">
-            <Button label="Start the course" href={COURSE_URL} target="_blank" rel="noopener" />
-            <Button label="Make a repository on GitHub" href="https://github.com/new" target="_blank" rel="noopener" />
-          </HStack>
+          <Text color="secondary">Make an app with React or Next.js and put it on GitHub. It takes a few commands.</Text>
+          <HStack><Button label="Start a project" href="/start" /></HStack>
+          <Text type="supporting" color="secondary">Want to learn it lesson by lesson? <Link href={COURSE_URL} isExternalLink>Take the free course</Link></Text>
         </VStack>
       </VStack>
     </Page>

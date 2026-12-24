@@ -76,7 +76,7 @@ const ID = /^[a-f0-9-]{36}$/;
 const accountOf = (env: Env, user: { id: number }) => env.ACCOUNTS.get(env.ACCOUNTS.idFromName(`github:${user.id}`));
 
 // A look at one project's own page and repository, now: never from the cache, which is up to 5 minutes old. "Check again" in the setup
-// uses it (docs/adr/0014). It remembers that the tag was seen, because an app on Ship is asleep most of the day and cannot be read then.
+// uses it (docs/adr/0015). It remembers that the tag was seen, because an app on Ship is asleep most of the day and cannot be read then.
 const LOOK = /^([a-f0-9-]{36})\/look$/;
 async function look({ env, user, now, deps }: ApiCall<Env>, id: string) {
   const account = accountOf(env, user);

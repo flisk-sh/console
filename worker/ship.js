@@ -59,7 +59,7 @@ export function shipClient(env, who, now = Date.now(), practice = null) {
     const { projects = [], stopAfterMinutes } = await list();
     const mine = projects.filter((p) => p.repo.toLowerCase() === repo.toLowerCase());
     const p = mine.find((x) => x.target === 'fleet') ?? mine[0];
-    return p ? { id: p.id, target: p.target, deployId: p.deployId, status: p.status, sleeping: p.sleeping, domain: hostOf(p.shortDomain || p.domain), address: hostOf(p.domain), stopAfterMinutes } : null;
+    return p ? { id: p.id, target: p.target, deployId: p.deployId, status: p.status, sleeping: p.sleeping, isStatic: Boolean(p.static), domain: hostOf(p.shortDomain || p.domain), address: hostOf(p.domain), stopAfterMinutes } : null;
   };
   const deployment = async (id) => {
     if (!ID.test(id)) throw new ShipError(404, 'Not found.');
