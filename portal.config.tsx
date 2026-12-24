@@ -1,7 +1,7 @@
 // Flisk Platform: its name, its menu and its screens. The frame around them is the kit (docs/adr/0008).
 import { lazy } from 'react';
-import { BeakerIcon, CodeBracketIcon, CodeBracketSquareIcon, CommandLineIcon, HomeIcon, QuestionMarkCircleIcon, ScaleIcon, DocumentTextIcon, ShieldCheckIcon, Squares2X2Icon } from '@heroicons/react/24/outline';
-import { BeakerIcon as BeakerSolid, CodeBracketSquareIcon as CodeSolid, HomeIcon as HomeSolid, ScaleIcon as ScaleSolid, Squares2X2Icon as SquaresSolid } from '@heroicons/react/24/solid';
+import { BeakerIcon, CodeBracketIcon, CodeBracketSquareIcon, CommandLineIcon, HomeIcon, QuestionMarkCircleIcon, RocketLaunchIcon, ScaleIcon, DocumentTextIcon, ShieldCheckIcon, Squares2X2Icon } from '@heroicons/react/24/outline';
+import { BeakerIcon as BeakerSolid, CodeBracketSquareIcon as CodeSolid, HomeIcon as HomeSolid, RocketLaunchIcon as RocketSolid, ScaleIcon as ScaleSolid, Squares2X2Icon as SquaresSolid } from '@heroicons/react/24/solid';
 import { definePortal } from './kit/config.ts';
 import { ProjectsProvider, useLive } from './src/projects.tsx';
 
@@ -13,6 +13,7 @@ export default definePortal({
   menu: [
     { title: 'Platform', isTitleHidden: true, items: [
       { label: 'Home', to: '/', icon: HomeIcon, selectedIcon: HomeSolid },
+      { label: 'Start a project', to: '/start', icon: RocketLaunchIcon, selectedIcon: RocketSolid },
       { label: 'Services', to: '/services', icon: Squares2X2Icon, selectedIcon: SquaresSolid },
       { label: 'SDK and API', to: '/connect', icon: CodeBracketSquareIcon, selectedIcon: CodeSolid },
       { label: 'Compare clouds', to: '/compare', icon: ScaleIcon, selectedIcon: ScaleSolid },
@@ -21,6 +22,7 @@ export default definePortal({
   ],
   screens: [
     { path: '/', title: 'Home', page: lazy(() => import('./src/pages/Home.tsx')), words: ['projects', 'start'] },
+    { path: '/start', title: 'Start a project', page: lazy(() => import('./src/pages/Start.tsx')), words: ['react', 'next', 'vite', 'template', 'starter', 'new', 'create', 'api'] },
     { path: '/new', title: 'Add a project', page: lazy(() => import('./src/pages/NewProject.tsx')), words: ['new', 'create'], needsSignIn: true },
     { path: '/check', title: 'Site check', page: lazy(() => import('./src/pages/Check.tsx')), isHidden: true },
     { path: '/p/:id', title: 'Project', page: lazy(() => import('./src/pages/Project.tsx')), needsSignIn: true },

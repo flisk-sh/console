@@ -1,6 +1,6 @@
 # Flisk Platform
 
-**Connect your website to everything.** Type a website or a GitHub repository at [platform.flisk.si](https://platform.flisk.si) and see what is connected: deploy, AI, analytics and checks. One platform for every Flisk service, free, for developers.
+**Put your app online, then connect what it needs.** For developers. Start with React at [platform.flisk.si/start](https://platform.flisk.si/start), or bring a repository or a website you already have. Deploy it, then add AI and checks.
 
 You can check a site without signing in. Sign in with GitHub to save it as a project.
 
@@ -10,6 +10,7 @@ With two GitHub accounts, use **Switch account** in the menu at the bottom left.
 
 | Part | What you get |
 | --- | --- |
+| **Start** | Commands for React, Next.js, and React with an API, from an empty folder to a public address ([ADR 0014](docs/adr/0014-the-platform-starts-from-the-developers-app.md)) |
 | **Connections** | One line for each service: connected, to do, ready, or not open yet |
 | **Deploy** | An app with a server goes to Ship, and files without one go to Pages. The platform says which fits ([ADR 0012](docs/adr/0012-a-project-is-deployed-where-it-fits.md)) |
 | **Design** | The colours and typefaces in the repository's `docs/design/`, and one line that makes an agent follow them ([ADR 0013](docs/adr/0013-a-project-can-have-a-design-system.md)) |
@@ -50,6 +51,7 @@ bun run check  # lint, types, tests and build
 | --- | --- |
 | `portal.config.tsx` | The menu, the screens and the links |
 | `src/` | The screens, made of [Astryx](https://astryx.atmeta.com) only. The lint refuses HTML |
+| `src/starts.ts` | The ways to start a project. Run a command before you write it here |
 | `src/services.ts` | The list of services. To add one, add an entry here |
 | `worker/` | The Cloudflare Worker: projects, live checks, calls to Ship |
 | `kit/` | The frame, the menu, search and sign-in, the same in every Flisk portal. Never edit it here |
