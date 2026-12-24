@@ -11,6 +11,8 @@ With two GitHub accounts, use **Switch account** in the menu at the bottom left.
 | Part | What you get |
 | --- | --- |
 | **Connections** | One line for each service: connected, to do, ready, or not open yet |
+| **Deploy** | An app with a server goes to Ship, and files without one go to Pages. The platform says which fits ([ADR 0012](docs/adr/0012-a-project-is-deployed-where-it-fits.md)) |
+| **Design** | The colours and typefaces in the repository's `docs/design/`, and one line that makes an agent follow them ([ADR 0013](docs/adr/0013-a-project-can-have-a-design-system.md)) |
 | **Live check** | Is the site up and how fast, can AI answers cite it, do shared links look right, is the README good, does GEL guard the repository |
 | **Code for this project** | Samples filled in with your own site and repository |
 | **SDK** | [`sdk.js`](public/sdk.js): one file, no dependencies, for AI, agent computers, checks and events |

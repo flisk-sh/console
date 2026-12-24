@@ -19,7 +19,12 @@ export interface Result {
   check: string; state?: string; message?: string; at?: number;
   ms?: number; host?: string | null; analytics?: { found: boolean; domain?: string | null };
   score?: number; fixes?: string[]; found?: boolean; none?: boolean; domain?: string; stars?: number;
+  /** check: place. `closed` is a repository that a visitor cannot read. */
+  closed?: boolean; fits?: PlaceId; why?: string; folder?: string; branch?: string; page?: { url: string; online: boolean };
+  /** check: design */
+  rules?: boolean; broken?: boolean; name?: string; themes?: { name: string; colors: { name: string; value: string }[] }[]; fonts?: string[];
 }
+export type PlaceId = 'ship' | 'pages';
 export type Results = Record<string, Result>;
 
 export const listProjects = () => call<{ projects: Project[] }>('/api/projects').then((b) => b.projects);

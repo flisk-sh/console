@@ -1,6 +1,7 @@
 import { Database } from 'bun:sqlite';
 import { beforeAll, describe, expect, test } from 'bun:test';
-import { findTitle, findTracker, hostedOn, readSome } from '../worker/check.js';
+import { findTitle, findTracker, hostedOn } from '../worker/check.js';
+import { readSome } from '../worker/read.js';
 import { parseRepo, parseSite } from '../worker/hosts.js';
 import { safeNext } from '../kit/server/flisk-session.js';
 import { handle } from '../worker/index.ts';
