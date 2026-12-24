@@ -17,6 +17,7 @@ import { Connections, summary, UpMark } from '../Connections.tsx';
 import { EditDialog } from '../EditDialog.tsx';
 import { useProjects } from '../projects.tsx';
 import { Samples } from '../Samples.tsx';
+import { PracticeBanner } from '../PracticeBanner.tsx';
 import { ShipDialog } from '../ShipDialog.tsx';
 import { TargetInput } from '../TargetInput.tsx';
 import { useCheck } from '../useCheck.ts';
@@ -26,9 +27,10 @@ const TRAIL = [{ label: 'Your projects', to: '/' }];
 
 function One({ p }: { p: Project }) {
   const { who } = useSession();
-  const { load } = useProjects();
+  const { load, practice } = useProjects();
   const check = useCheck(p);
-  const ship = useShip(p.repo);
+  // Ship has no practice mode yet, so nothing here deploys while practising.
+  const ship = useShip(practice?.active ? '' : p.repo);
   const [tab, setTab] = useState('connections');
   const [isDeploying, setIsDeploying] = useState(false);
   const [isSure, setIsSure] = useState(false);
@@ -64,6 +66,7 @@ function One({ p }: { p: Project }) {
       )}
       bar={<TabList value={tab} onChange={setTab}><Tab value="connections" label="Connections" /><Tab value="code" label="Code for this project" /></TabList>}>
       <VStack gap={8}>
+        <PracticeBanner />
         {(problem || check.error) && <Banner status="error" title={problem || check.error} />}
         {tab === 'code' ? <Samples site={p.site} repo={p.repo} /> : (
           <>

@@ -4,6 +4,7 @@ import { describe, expect, test } from 'bun:test';
 import { handle } from '../worker/index.ts';
 import { parseLink, readLinks } from '../worker/project-input.js';
 import { Account } from '../worker/projects.js';
+import { practiceEnv } from './practice-env.js';
 import { sessionCookie } from './session.js';
 
 const ORIGIN = 'https://platform.flisk.si';
@@ -25,7 +26,7 @@ function accounts(before) {
     },
   };
 }
-const env = (before) => ({ PUBLIC_ORIGIN: ORIGIN, LOGIN_ORIGIN: 'https://login.flisk.si', LOGIN_PUBLIC_KEY: 'AAAA', SESSION_SECRET: 'test-only', ACCOUNTS: accounts(before) });
+const env = (before) => ({ PUBLIC_ORIGIN: ORIGIN, LOGIN_ORIGIN: 'https://login.flisk.si', LOGIN_PUBLIC_KEY: 'AAAA', SESSION_SECRET: 'test-only', ACCOUNTS: accounts(before), ...practiceEnv() });
 const as = async (user = { login: 'ana', id: 7 }) => ({ cookie: await sessionCookie(user, NOW), origin: ORIGIN, 'x-flisk-account': String(user.id) });
 const call = async (e, method, path, body, user) => {
   const res = await handle(new Request(`${ORIGIN}${path}`, { method, headers: await as(user), body: body === undefined ? undefined : JSON.stringify(body) }), e, { waitUntil() {} }, { now: NOW });

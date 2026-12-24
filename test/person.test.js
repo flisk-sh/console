@@ -4,6 +4,7 @@ import worker, { handle } from '../worker/index.ts';
 import { Deletions } from '../worker/person.js';
 import { Account } from '../worker/projects.js';
 import { signServiceJwt } from '../worker/service-jwt.js';
+import { practiceEnv } from './practice-env.js';
 
 const ORIGIN = 'https://platform.flisk.si';
 const NOW = 1_800_000_000_000;
@@ -32,7 +33,7 @@ beforeAll(async () => {
   const p = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']);
   pair = { priv: b64u(await crypto.subtle.exportKey('pkcs8', p.privateKey)), pub: b64u(await crypto.subtle.exportKey('raw', p.publicKey)) };
 });
-const makeEnv = () => ({ PUBLIC_ORIGIN: ORIGIN, LOGIN_ORIGIN: 'https://login.flisk.si', LOGIN_PUBLIC_KEY: 'AAAA', SESSION_SECRET: 'test-only', ACCOUNTS: objects(Account), DELETIONS: objects(Deletions), [`FS1_PUB_ACCOUNT_${KID}`]: pair.pub });
+const makeEnv = () => ({ PUBLIC_ORIGIN: ORIGIN, LOGIN_ORIGIN: 'https://login.flisk.si', LOGIN_PUBLIC_KEY: 'AAAA', SESSION_SECRET: 'test-only', ACCOUNTS: objects(Account), DELETIONS: objects(Deletions), ...practiceEnv(), [`FS1_PUB_ACCOUNT_${KID}`]: pair.pub });
 const token = (action, over = {}, now = NOW) => signServiceJwt({ iss: 'account', kid: KID, aud: ORIGIN, login: 'ana', githubId: 7, action, why: 'person', ...over }, pair.priv, now / 1000);
 const quiet = async (run) => { const spies = ['log', 'warn', 'error'].map((k) => spyOn(console, k).mockImplementation(() => {})); try { return await run(); } finally { for (const s of spies) s.mockRestore(); } };
 const send = (env, method, jwt, { path = '/person-data', now = NOW } = {}) => quiet(() => handle(new Request(ORIGIN + path, { method, headers: { authorization: `Bearer ${jwt}` } }), env, undefined, { now }));

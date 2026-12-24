@@ -6,7 +6,7 @@ import { FolderIcon as FolderSolid } from '@heroicons/react/24/solid';
 import type { Live } from '../kit/config.ts';
 import { go } from '../kit/router.ts';
 import { useSession, wordsOf } from '../kit/session.tsx';
-import { addProject, deleteMyData, listProjects, type Project, type Target } from './api.ts';
+import { addProject, deleteMyData, leavePractice, listProjects, practiceState, resetPractice, startPractice, type PracticeState, type Project, type Target } from './api.ts';
 import catalog from './data/catalog.json';
 
 interface Shared {
@@ -17,6 +17,10 @@ interface Shared {
   /** Saves a project and opens it. */
   add: (t: Target) => Promise<void>;
   askDelete: () => void;
+  /** Practice: a session with data of its own. `active` is false when the person is not in it. null: not read yet. */
+  practice: PracticeState | null;
+  /** Starts, resets or leaves practice, then reads the projects again: they are the practice session's own. */
+  practise: (what: 'start' | 'reset' | 'leave') => Promise<void>;
 }
 const Projects = createContext<Shared | null>(null);
 
@@ -24,15 +28,21 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   const { who } = useSession();
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [error, setError] = useState('');
+  const [practice, setPractice] = useState<PracticeState | null>(null);
   const [isSure, setIsSure] = useState(false);
   const [problem, setProblem] = useState('');
   const load = useCallback(async () => {
     try { setProjects(await listProjects()); setError(''); } catch (e) { setProjects((old) => old ?? []); setError(wordsOf(e)); }
   }, []);
-  useEffect(() => { if (who) void load(); }, [who, load]);
+  // Practice first: it decides whose projects `load` reads.
+  useEffect(() => { if (who) void practiceState().then(setPractice, () => setPractice({ active: false })).then(load); }, [who, load]);
+  const practise = useCallback(async (what: 'start' | 'reset' | 'leave') => {
+    setPractice(await { start: startPractice, reset: resetPractice, leave: leavePractice }[what]());
+    await load();
+  }, [load]);
   const add = useCallback(async (t: Target) => { const p = await addProject(t); await load(); go(`/p/${p.id}`); }, [load]);
   const askDelete = useCallback(() => { setProblem(''); setIsSure(true); }, []);
-  const value = useMemo(() => ({ projects, error, load, add, askDelete }), [projects, error, load, add, askDelete]);
+  const value = useMemo(() => ({ projects, error, load, add, askDelete, practice, practise }), [projects, error, load, add, askDelete, practice, practise]);
   return (
     <Projects value={value}>
       {children}

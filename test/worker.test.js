@@ -6,6 +6,7 @@ import { safeNext } from '../kit/server/flisk-session.js';
 import { handle } from '../worker/index.ts';
 import { Account, MAX_PROJECTS } from '../worker/projects.js';
 import { plan } from '../kit/server/worker-secrets.ts';
+import { practiceEnv } from './practice-env.js';
 import { sessionCookie } from './session.js';
 
 const ORIGIN = 'https://platform.flisk.si';
@@ -38,7 +39,7 @@ function accounts() {
 }
 const service = (body, status = 200) => ({ seen: [], fetch(req) { this.seen.push(req); return Promise.resolve(Response.json(body, { status })); } });
 const makeEnv = (extra = {}) => ({
-  PUBLIC_ORIGIN: ORIGIN, LOGIN_ORIGIN: 'https://login.flisk.si', LOGIN_PUBLIC_KEY: publicKey, SESSION_SECRET: 'test-only', ACCOUNTS: accounts(),
+  PUBLIC_ORIGIN: ORIGIN, LOGIN_ORIGIN: 'https://login.flisk.si', LOGIN_PUBLIC_KEY: publicKey, SESSION_SECRET: 'test-only', ACCOUNTS: accounts(), ...practiceEnv(),
   CITABLE: service({ score: 80, grade: 'B', checks: [{ title: 'A', status: 'pass' }, { title: 'Add llms.txt', status: 'fail' }] }),
   LINK_PREVIEW: service({ score: 60, checks: [{ id: 'og:image', points: 0, max: 20 }] }),
   README: service({ score: 90, grade: 'A', groups: [{ checks: [{ title: 'Install', pass: false, max: 3 }] }] }),

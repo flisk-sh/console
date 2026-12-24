@@ -6,6 +6,7 @@ import { Deletions } from '../worker/person.js';
 import { Account } from '../worker/projects.js';
 import { CALLERS } from '../worker/service-callers.js';
 import { signServiceJwt } from '../worker/service-jwt.js';
+import { practiceEnv } from './practice-env.js';
 import { sessionCookie } from './session.js';
 
 const ORIGIN = 'https://platform.flisk.si';
@@ -37,7 +38,7 @@ beforeAll(async () => {
 // Platform holds public keys for ship, analytics and account. 'stranger' has none.
 const makeEnv = () => ({
   PUBLIC_ORIGIN: ORIGIN, LOGIN_ORIGIN: 'https://login.flisk.si', LOGIN_PUBLIC_KEY: 'AAAA', SESSION_SECRET: 'test-only',
-  ACCOUNTS: objects(Account), DELETIONS: objects(Deletions),
+  ACCOUNTS: objects(Account), DELETIONS: objects(Deletions), ...practiceEnv(),
   [`FS1_PUB_SHIP_${KID}`]: pairs.ship.pub, [`FS1_PUB_ANALYTICS_${KID}`]: pairs.analytics.pub, [`FS1_PUB_ACCOUNT_${KID}`]: pairs.account.pub,
 });
 const token = (action, over = {}, now = NOW) => {
@@ -53,8 +54,12 @@ const mine = async (env, id = 7) => (await (await env.ACCOUNTS.get(`github:${id}
 const seed = async (env, id, project) => env.ACCOUNTS.get(`github:${id}`).fetch('https://account/', { method: 'POST', body: JSON.stringify({ project: { id: crypto.randomUUID(), name: 'Shop', site: '', repo: '', links: [{ kind: 'x', url: 'https://x.com/s' }], created: NOW, ...project } }) });
 
 describe('the caller list', () => {
-  test('is exactly ship and analytics, for the two actions, for a person', () => {
-    expect(CALLERS).toEqual({ ship: { actions: ['project_list', 'project_add'], why: ['person'] }, analytics: { actions: ['project_list', 'project_add'], why: ['person'] } });
+  test('is ship and analytics for the two actions, and learn for practice only', () => {
+    expect(CALLERS).toEqual({
+      ship: { actions: ['project_list', 'project_add'], why: ['person'] },
+      analytics: { actions: ['project_list', 'project_add'], why: ['person'] },
+      learn: { actions: ['practice_start', 'practice_end', 'project_list', 'project_add'], why: ['person'], practice: ['practice_end', 'project_list', 'project_add'] },
+    });
   });
 });
 

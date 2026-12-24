@@ -1,6 +1,7 @@
 // What `bun run dev` gives the Worker instead of the live bindings. The check services are the real public ones.
 // Ship is a stand-in: a "deploy" takes about 20 seconds and starts nothing. A repository named "broken" fails to build.
 // Projects are kept in memory, in the real class over SQLite. The key is made for this run.
+import { Practice, PracticeDesk } from '../worker/practice.js';
 import { Account } from '../worker/projects.js';
 
 const b64u = (b: ArrayBuffer) => Buffer.from(b).toString('base64url');
@@ -19,6 +20,26 @@ const ACCOUNTS = {
     return { fetch: async (u: string, init?: RequestInit) => (await objects.get(name))!.fetch(new Request(u, init)) };
   },
 };
+
+// Practice and its counter: the real classes over SQLite in memory, with an alarm that is only written down.
+function inMemory(Class: new (state: never) => { fetch(req: Request): Promise<Response> }) {
+  const all = new Map<unknown, Promise<{ fetch(req: Request): Promise<Response> }>>();
+  const make = async () => {
+    const { Database } = await import('bun:sqlite');
+    let db = new Database(':memory:');
+    const exec = (q: string, ...a: string[]) => { const rows = db.query(q).all(...a); return { toArray: () => rows }; };
+    return new Class({ storage: { sql: { exec }, setAlarm: async () => {}, deleteAll: async () => { db = new Database(':memory:'); } } } as never);
+  };
+  return {
+    idFromName: (n: string) => n,
+    get(name: unknown) {
+      if (!all.has(name)) all.set(name, make());
+      return { fetch: async (u: string, init?: RequestInit) => (await all.get(name))!.fetch(new Request(u, init)) };
+    },
+  };
+}
+const PRACTICE = inMemory(Practice);
+const PRACTICE_DESK = inMemory(PracticeDesk);
 
 const live = { fetch: (req: Request) => fetch(req.url, { headers: { 'user-agent': req.headers.get('user-agent') ?? '' }, signal: req.signal }) };
 
@@ -48,5 +69,5 @@ const SHIP = {
 
 export async function devEnv() {
   const caller = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']) as CryptoKeyPair;
-  return { ACCOUNTS, SHIP, CITABLE: live, LINK_PREVIEW: live, README: live, MAIL: live, PINS: live, VERSIONS: live, RANKER: live, FS1_KEY_202612220000: b64u(await crypto.subtle.exportKey('pkcs8', caller.privateKey) as ArrayBuffer) };
+  return { ACCOUNTS, PRACTICE, PRACTICE_DESK, SHIP, CITABLE: live, LINK_PREVIEW: live, README: live, MAIL: live, PINS: live, VERSIONS: live, RANKER: live, FS1_KEY_202612220000: b64u(await crypto.subtle.exportKey('pkcs8', caller.privateKey) as ArrayBuffer) };
 }
