@@ -13,7 +13,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { CallError, signInUrl, wordsOf } from '../kit/session.tsx';
 import { shipDeploy, shipHome, shipPage, shipStop, type PlaceId, type Result, type ShipApp } from './api.ts';
-import { isBuilt, isBusy, isUp, SHIP_STEPS } from './services.ts';
+import { isBuilt, isBusy, isSameDeploy, isUp, SHIP_STEPS } from './services.ts';
 import { folderProblem, newPageUrl, pageAddress, PLACES, slugOf, slugProblem, takeDownUrl } from './places.ts';
 
 interface ShipProps { repo: string; login?: string; app: ShipApp | null; onDone: () => Promise<void>; close: () => void; isPractice?: boolean; place?: Result }
@@ -42,8 +42,8 @@ function ShipPart({ repo, login, app, onDone, close, isPractice, place }: ShipPr
   const [problem, setProblem] = useState<CallError | null>(null);
   // The deploy that was there when Ship asked for a provider. A newer one means that it was solved in Ship.
   const [refusedAt, setRefusedAt] = useState<string>();
-  const run = (action: (repo: string) => Promise<unknown>) => async () => {
-    try { await action(repo); setProblem(null); await onDone(); close(); } catch (e) {
+  const run = (action: (repo: string, isPractice?: boolean) => Promise<unknown>) => async () => {
+    try { await action(repo, isPractice); setProblem(null); await onDone(); close(); } catch (e) {
       const refused = e instanceof CallError ? e : new CallError(wordsOf(e));
       setProblem(refused);
       setRefusedAt(app?.deployId);
@@ -61,7 +61,7 @@ function ShipPart({ repo, login, app, onDone, close, isPractice, place }: ShipPr
   }
   const up = isUp(app);
   const isFiles = isBuilt(app, place);
-  if (problem?.needs === 'provider' && refusedAt === app?.deployId) return <NeedsProvider repo={repo} login={login} why={problem.message} isFiles={isFiles} onDeploy={run(shipDeploy)} />;
+  if (problem?.needs === 'provider' && isSameDeploy(refusedAt, app?.deployId)) return <NeedsProvider repo={repo} login={login} why={problem.message} isFiles={isFiles} onDeploy={run(shipDeploy)} />;
   const sleeps = app?.stopAfterMinutes ?? 30;
   return (
     <VStack gap={4}>

@@ -88,7 +88,7 @@ const SHIP = {
       apps.set(made.id, made);
       return Response.json(made, { status: 201 });
     }
-    return Response.json({ stopAfterMinutes: 30, projects: [...apps.values()].map((a) => ({ id: a.id, repo: a.repo, target: 'fleet', deployId: a.at ? a.id : null, ...stateOf(a) })) });
+    return Response.json({ stopAfterMinutes: 30, projects: [...apps.values()].filter((a) => Boolean(a.practice) === practice).map((a) => ({ id: a.id, repo: a.repo, target: 'fleet', deployId: a.at ? a.id : null, ...stateOf(a) })) });
   },
 };
 

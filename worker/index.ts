@@ -130,7 +130,10 @@ async function ship({ req, env, user, url, now }: ApiCall<Env>, practiceId: stri
   try {
     if (reading && what.startsWith('/deployments/')) return json(await client.deployment(what.slice('/deployments/'.length)));
     if (!(reading && what === '') && !(req.method === 'POST' && (what === '/deploy' || what === '/stop'))) return fail(405, 'Method not allowed.');
-    const repo = parseRepo(reading ? url.searchParams.get('repo') : (await req.json().catch(() => null) as { repo?: string } | null)?.repo);
+    const body = reading ? null : await req.json().catch(() => null) as { repo?: string; isPractice?: boolean } | null;
+    // The page still says that nothing is real, and practice was left in another tab or ended. Then nothing real may start or stop.
+    if (body?.isPractice && !practiceId) return fail(409, 'Practice has ended, so nothing was done. Reload this page to see your own projects.');
+    const repo = parseRepo(reading ? url.searchParams.get('repo') : body?.repo);
     if (!repo) return fail(400, 'Write the repository as owner/name.');
     if (reading) return json({ app: await client.find(repo) });
     // Nothing in practice is real, so it asks for no fresh sign-in.

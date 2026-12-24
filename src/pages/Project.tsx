@@ -23,7 +23,7 @@ import { useProjects } from '../projects.tsx';
 import { Samples } from '../Samples.tsx';
 import { isBuilt, isBusy, isUp } from '../services.ts';
 import { Setup } from '../Setup.tsx';
-import { readSetup, shownBySetup } from '../setup.ts';
+import { isTagNews, readSetup, shownBySetup } from '../setup.ts';
 import { PracticeBanner } from '../PracticeBanner.tsx';
 import { TargetInput } from '../TargetInput.tsx';
 import { useCheck } from '../useCheck.ts';
@@ -65,8 +65,8 @@ function One({ p }: { p: Project }) {
     if (wasDeploying.current && isOnline && p.site) void lookNow();
     wasDeploying.current = isDeploying;
   }, [isDeploying, isOnline, p.site, lookNow]);
-  // The check found the tag for the first time: look once, so that it is remembered while the app sleeps.
-  const isNew = setup.isMeasured && !p.tag;
+  // The check found the tag for the first time, or found it gone: look once, so that it is remembered while the app sleeps.
+  const isNew = isTagNews(setup, p.tag);
   useEffect(() => { if (isNew) void lookNow(); }, [isNew, lookNow]);
 
   const hidden = shownBySetup(setup, Boolean(p.site));

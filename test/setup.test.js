@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { analyticsNew } from '../src/api.ts';
 import { analyticsTag, samples } from '../src/samples.ts';
 import { readWires, splitWires } from '../src/services.ts';
-import { readSetup, shownBySetup } from '../src/setup.ts';
+import { isTagNews, readSetup, shownBySetup } from '../src/setup.ts';
 import { findTracker } from '../worker/check.js';
 import { tagCounts } from '../worker/hosts.js';
 
@@ -88,6 +88,24 @@ describe('the Analytics tag', () => {
     expect(readSetup(at({ site: site() }, { tag: AT - 1000 })).tag).toBe('missing'); // the tag was taken out
     expect(readSetup({ ...at({}), results: {}, busy: true, tag: AT }).isDone).toBe(true); // the page opens as it was left
   });
+  test('the visits are under the domain of the tag, also when that is above the website', () => {
+    const known = { site: 'www.blog.lena.dev', repo: REPO, isSaved: true, results: checked({ site: found('lena.dev') }) };
+    expect(readSetup(known)).toMatchObject({ isMeasured: true, countedAs: 'lena.dev' });
+    expect(readWires(known).find((s) => s.id === 'analytics').wire.action.href).toBe('https://analytics.flisk.si/site/lena.dev');
+    // The page was not read now, so the domain of the website is the best answer.
+    expect(readSetup({ ...known, tag: AT, results: {} })).toMatchObject({ isMeasured: true, countedAs: 'blog.lena.dev' });
+  });
+  test('a tag that came or went is looked at once more, so the platform remembers it', () => {
+    const news = (results, tag) => isTagNews(readSetup(at(results, { tag })), tag);
+    expect(news({ site: found(HOST) })).toBe(true);
+    expect(news({ site: found(HOST) }, AT - 1000)).toBe(false);
+    // Taken out: without a new look it would be "in the page" again when the app sleeps.
+    expect(news({ site: site() }, AT - 1000)).toBe(true);
+    expect(news({ site: found('example.com') }, AT - 1000)).toBe(true);
+    expect(news({ site: site() }, AT + 1000)).toBe(false); // the check is older than the look
+    expect(news({ site: { state: 'bad', rests: true } }, AT - 1000)).toBe(false);
+    expect(news({ site: site() })).toBe(false);
+  });
   test('an address that many people share cannot be added there', () => {
     expect(readSetup({ site: 'pages.flisk.si/@lena/cv', repo: '', results: checked({ site: site() }) })).toMatchObject({ isDone: true, isMeasured: false });
   });
@@ -104,6 +122,9 @@ test('in practice nothing is called done, no address is offered, and it does not
   expect(states(known)).toBe('practised practised practised skipped');
   expect(states({ ...known, ship: { app: null } })).toBe('practised current later skipped');
   expect(readWires(known).find((s) => s.id === 'analytics').wire.action).toBeUndefined();
+  // A real workflow whose page is not there does not stop the practice: nothing on GitHub is waited for.
+  const page = { url: 'https://pages.flisk.si/@lena/cv/', online: false };
+  expect(readSetup({ ...known, ship: { app: null }, results: checked({ place: place({ fits: 'pages', page }) }) })).toMatchObject({ online: 'none', current: 'online' });
   // The list says the same: nothing is online, and there is no address to open.
   const ship = readWires(known).find((s) => s.id === 'ship').wire;
   expect(ship.state).toBe('ready');

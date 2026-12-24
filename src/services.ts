@@ -41,6 +41,8 @@ export const isBusy = (status?: string | null) => status === 'queued' || status 
 export const isBuilt = (app?: ShipApp | null, place?: Result) => (isUp(app) ? app?.isStatic : undefined) ?? Boolean(place?.needsBuild);
 /** Online, or asleep and awake again on a visit. While a push is deployed the version before it still answers: Ship then keeps the address. */
 export const isUp = (app?: ShipApp | null) => Boolean(app && (app.status === 'live' || app.sleeping || (isBusy(app.status) && app.domain)));
+/** Is it still the same deploy? A repository that Ship did not know, and one that it knows and never deployed, both have none. */
+export const isSameDeploy = (a?: string | null, b?: string | null) => (a ?? null) === (b ?? null);
 export const SHIP_STEPS = ['Starting a computer', 'Getting the code', 'Building', 'Going online'];
 /** "building…": the step a deploy is at, inside a sentence. */
 export const stepOf = (app?: ShipApp | null) => `${(SHIP_STEPS[app?.step ?? 0] ?? '').toLowerCase()}…`;
@@ -106,7 +108,8 @@ export const SERVICES: Service[] = [
       if (isSharedHost(site)) return plain('ready', 'Needs a domain of your own. Many people share this one');
       const domain = analyticsDomain(site);
       const connect: Action = isSaved ? { label: 'Connect', opens: 'analytics' } : open('Connect', analyticsNew(domain));
-      const numbers = open('Open', analyticsSite(domain));
+      // A tag for the domain above this one counts too, and the numbers are under that name.
+      const numbers = open('Open', analyticsSite(analyticsDomain(seen?.domain || domain)));
       // As in setup.ts: a tag that was seen after this check is newer than it, so the list and the setup say the same.
       const isIn = Boolean(seen?.found && tagCounts(seen.domain, site));
       if (tag && !isIn && (!seen || tag > (results.start?.at ?? 0))) return plain('on', 'The tag was in your page when it was last read', numbers);

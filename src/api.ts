@@ -44,8 +44,9 @@ export const leavePractice = () => call<PracticeState>('/api/practice', { method
 export const deleteMyData = () => call('/api/me', { method: 'DELETE' });
 export const shipApp = (repo: string) => call<{ app: ShipApp | null }>(`/api/ship?${new URLSearchParams({ repo })}`);
 export const shipDeployment = (id: string) => call<Deployment>(`/api/ship/deployments/${id}`);
-export const shipDeploy = (repo: string) => call('/api/ship/deploy', { method: 'POST', body: { repo } });
-export const shipStop = (repo: string) => call('/api/ship/stop', { method: 'POST', body: { repo } });
+// `isPractice` is what the page shows. The Worker refuses when practice was left in another tab, so a page that says "nothing starts" starts nothing.
+export const shipDeploy = (repo: string, isPractice = false) => call('/api/ship/deploy', { method: 'POST', body: { repo, isPractice } });
+export const shipStop = (repo: string, isPractice = false) => call('/api/ship/stop', { method: 'POST', body: { repo, isPractice } });
 
 /** A repository in Ship, with the account used here, so Ship can ask when it is signed in as another one (flisk-sh/connectors ADR 0133). */
 export const shipPage = (repo: string, login?: string) => `https://ship.flisk.si/?repo=${encodeURIComponent(repo)}${login ? `#account=${login}` : ''}`;

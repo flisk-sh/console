@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, test } from 'bun:test';
 import { decodeJwt, decodeProtectedHeader } from 'jose';
 import { handle } from '../worker/index.ts';
 import { callersWithKeys, verifyServiceJwt } from '../worker/service-jwt.js';
-import { isBuilt, readWires } from '../src/services.ts';
+import { isBuilt, isSameDeploy, readWires } from '../src/services.ts';
 import { sessionCookie } from './session.js';
 
 const ORIGIN = 'https://platform.flisk.si';
@@ -118,6 +118,13 @@ test('what Ship refuses is passed on in its own words, and a refused key is not 
   expect((await call('/api/ship?repo=a/b', { env: makeEnv({ fetch: async () => { throw new Error('down'); } }) })).status).toBe(502);
 });
 
+test('a provider that is missing stays the answer when Ship has saved the repository meanwhile, until there is a new deploy', () => {
+  // Ship saves the project before it refuses the first deploy: no app before, and then one with deployId null.
+  expect(isSameDeploy(undefined, null)).toBe(true);
+  expect(isSameDeploy(undefined, 'd1')).toBe(false);
+  expect(isSameDeploy('d1', 'd1')).toBe(true);
+  expect(isSameDeploy('d1', 'd2')).toBe(false);
+});
 test('an app is finished files when Ship says so, and before it is online when it has to be built first', () => {
   const vite = { needsBuild: true };
   expect(isBuilt(null, vite)).toBe(true);

@@ -13,7 +13,7 @@ import { Heading, Text } from '@astryxdesign/core/Text';
 import { useAnnounce } from '@astryxdesign/core/hooks';
 import { BeakerIcon, CheckCircleIcon, MinusCircleIcon } from '@heroicons/react/24/outline';
 import { CheckCircleIcon as CheckSolid } from '@heroicons/react/24/solid';
-import { analyticsDomain, isShipHost } from '../worker/hosts.js';
+import { isShipHost } from '../worker/hosts.js';
 import { AnalyticsSteps, type AnalyticsProps } from './AnalyticsSteps.tsx';
 import { analyticsSite, shipHome, shipPage, type PlaceId, type Project, type Result, type ShipApp, type Target } from './api.ts';
 import { whereItGoes } from './places.ts';
@@ -53,7 +53,7 @@ function PutOnline({ p, setup, app, login, place, isPractice, onDeploy, onLook, 
     );
   }
   if (setup.online === 'unknown') {
-    return <HStack gap={2} wrap="wrap"><Button variant="primary" label="Ask Ship again" clickAction={onAskShip} /><Button label="Deploy in Ship" href={shipPage(p.repo, login)} target="_blank" rel="noopener" /></HStack>;
+    return <HStack gap={2} wrap="wrap"><Button variant="primary" label="Ask Ship again" clickAction={onAskShip} />{!isPractice && <Button label="Deploy in Ship" href={shipPage(p.repo, login)} target="_blank" rel="noopener" />}</HStack>;
   }
   return (
     <VStack gap={4}>
@@ -114,7 +114,7 @@ function Done({ p, setup, isPractice, onLeavePractice, children }: Props & { chi
           <VStack gap={0.5}><Heading level={2}>{doneTitle(setup, isPractice)}</Heading><Text color="secondary">{text}</Text></VStack>
           <HStack gap={2} wrap="wrap">
             {isPractice ? <Button variant="primary" label="Leave practice" onClick={onLeavePractice} /> : <Button variant="primary" label="Open the website" href={`https://${p.site}`} target="_blank" rel="noopener" />}
-            {setup.isMeasured && <Button label="See the visits" href={analyticsSite(analyticsDomain(p.site))} target="_blank" rel="noopener" />}
+            {setup.isMeasured && <Button label="See the visits" href={analyticsSite(setup.countedAs)} target="_blank" rel="noopener" />}
             {children}
           </HStack>
         </VStack>

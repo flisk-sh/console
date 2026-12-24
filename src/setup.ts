@@ -31,6 +31,8 @@ export interface Setup {
   tag: Tag;
   /** The domain the tag in the page is for, when it is another one. */
   tagFor?: string | null;
+  /** The name Analytics keeps the visits under: the domain of the tag, which can be one above the website. */
+  countedAs: string;
   /** Where the app is, when the project has no website yet: "Use this address". */
   offer?: string;
   /** Ship and Pages both need a repository that everyone can read. */
@@ -63,20 +65,21 @@ function readOnline({ site, repo, results = {}, busy, ship, isPractice }: Known)
   if (ship?.loading || (busy && (site ? !seen : !results.place))) return { fact: wait('Looking if it is online already'), online: 'none' };
   if (app?.status === 'failed') return { fact: no('The last deploy did not finish'), online: 'failed' };
   if (app?.status === 'stopped') return { fact: no('You stopped the app. Deploy it to put it online again'), online: 'stopped' };
-  if (page) return { fact: no('The workflow is in the repository, and the page is not online yet'), online: 'publishing' };
+  // In practice nothing on GitHub is waited for: Ship shows its steps for any repository.
+  if (page && !isPractice) return { fact: no('The workflow is in the repository, and the page is not online yet'), online: 'publishing' };
   if (ship?.error) return { fact: no(ship.error), online: 'unknown' };
   return { fact: no(site && !repo ? seen?.message ?? 'The website did not answer' : 'Give it a public address'), online: 'none' };
 }
 
-function readTag({ site, results = {}, busy, tag = 0, isPractice }: Known): { fact: Fact; tag: Tag; tagFor?: string | null } {
+function readTag({ site, results = {}, busy, tag = 0, isPractice }: Known): { fact: Fact; tag: Tag; tagFor?: string | null; countedAs?: string } {
   if (isPractice) return { fact: skip('In a real project you add the Flisk Analytics tag here'), tag: 'none' };
   if (!site) return { fact: no('See who visits, without cookies'), tag: 'none' };
   if (isSharedHost(site)) return { fact: skip(`Analytics counts a whole domain, and many people share ${analyticsDomain(site)}`), tag: 'none' };
   const seen = results.site;
   const there = yes('The Flisk Analytics tag is in the page');
+  if (seen?.analytics?.found && tagCounts(seen.analytics.domain, site)) return { fact: there, tag: 'on', countedAs: analyticsDomain(seen.analytics.domain) };
   // The newer of the two is right: a check that is up to 5 minutes old does not undo what was seen after it.
   if (tag > (results.start?.at ?? 0) || (tag && !seen?.analytics)) return { fact: there, tag: 'on' };
-  if (seen?.analytics?.found && tagCounts(seen.analytics.domain, site)) return { fact: there, tag: 'on' };
   if (isShortHost(site)) return { fact: skip('Analytics does not take short names. To count visits, save the long address of the app'), tag: 'none' };
   if (seen?.analytics?.found) {
     return { fact: no(seen.analytics.domain ? `The tag in the page is for ${seen.analytics.domain}` : 'The tag in the page has no data-domain'), tag: 'other', tagFor: seen.analytics.domain };
@@ -104,7 +107,7 @@ export function readSetup(known: Known): Setup {
     return { id, title, state, text: fact.text };
   });
   return {
-    steps, online, offer: site ? undefined : offer, tag: measured.tag, tagFor: measured.tagFor,
+    steps, online, offer: site ? undefined : offer, tag: measured.tag, tagFor: measured.tagFor, countedAs: measured.countedAs ?? analyticsDomain(site),
     current: steps.find((s) => s.state === 'current')?.id ?? null,
     isDone: steps.every((s) => s.state === 'done' || s.state === 'practised' || s.state === 'skipped'),
     isWaiting: steps.some((s) => s.state === 'wait') || (Boolean(busy) && !results.site && Boolean(site)),
@@ -113,6 +116,10 @@ export function readSetup(known: Known): Setup {
     problem: online === 'failed' ? known.ship?.app?.reason ?? undefined : undefined,
   };
 }
+
+/** Does the page say something else about the tag than what was remembered (`tag` of the project)? Then it is looked at once more, because
+ *  only a look is remembered. Without it, a tag that was taken out would be there again as soon as the app sleeps. */
+export const isTagNews = ({ tag }: Setup, remembered?: number) => (remembered ? tag === 'missing' || tag === 'other' : tag === 'on');
 
 /** The services the setup is about right now, so the list below does not repeat them. Analytics comes back when the setup is stuck before
  *  its step, for example at a website that answers people and refuses the check: the person can still connect it from the list. */
