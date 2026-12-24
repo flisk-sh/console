@@ -59,7 +59,9 @@ export class Practice extends Account {
       return json(this.status(await this.renew({ ...m, calls: 0 }, now, true)));
     }
     if (m.calls >= LIMITS.calls) return json({ error: `This practice session reached its limit of ${LIMITS.calls} calls. Reset practice to start again.` }, 429);
-    await this.renew({ ...m, calls: m.calls + 1 }, now, false);
+    const used = await this.renew({ ...m, calls: m.calls + 1 }, now, false);
+    // A call that is not about projects (a deploy in Ship's practice target) is counted and renewed here and answered by the Worker.
+    if (path === '/_use') return json(this.status(used));
     return super.fetch(req);
   }
 

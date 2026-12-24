@@ -29,8 +29,8 @@ function One({ p }: { p: Project }) {
   const { who } = useSession();
   const { load, practice } = useProjects();
   const check = useCheck(p);
-  // Ship has no practice mode yet, so nothing here deploys while practising.
-  const ship = useShip(practice?.active ? '' : p.repo);
+  // In practice Ship shows the steps of a deploy and starts nothing (flisk-sh/ship ADR 0035).
+  const ship = useShip(p.repo);
   const [tab, setTab] = useState('connections');
   const [isDeploying, setIsDeploying] = useState(false);
   const [isSure, setIsSure] = useState(false);
@@ -82,7 +82,7 @@ function One({ p }: { p: Project }) {
         )}
       </VStack>
       <EditDialog key={p.updated} project={p} isOpen={isEditing} setIsOpen={setIsEditing} onSaved={load} />
-      {ship && <ShipDialog repo={p.repo} login={who?.login} app={ship.app} isOpen={isDeploying} setIsOpen={setIsDeploying} onDone={ship.again} />}
+      {ship && <ShipDialog repo={p.repo} login={who?.login} app={ship.app} isPractice={Boolean(practice?.active)} isOpen={isDeploying} setIsOpen={setIsDeploying} onDone={ship.again} />}
       <AlertDialog isOpen={isSure} onOpenChange={setIsSure} title={`Remove ${p.name}?`} description="It goes from your list here. The website, the repository and the app on Ship stay as they are." cancelLabel="Keep" actionLabel="Remove" onAction={remove} />
     </Page>
   );

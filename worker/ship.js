@@ -23,12 +23,14 @@ export class ShipError extends Error {
 export const canCallShip = (env) => Boolean(env.SHIP && newestKey(env));
 
 // `who` is the signed-in person: { login, id }. Ship compares the id, because a GitHub name can pass to someone else.
-export function shipClient(env, who, now = Date.now()) {
+/** @param {{ login: string, id: number }} who @param {number} [now] @param {string | null} [practice] */
+// `practice` is a practice session id: the token is then a practice token for that session, with no GitHub id (connectors ADR 0151).
+export function shipClient(env, who, now = Date.now(), practice = null) {
   const call = async (action, { id = '', body } = {}) => {
     const key = newestKey(env);
     if (!key || !env.SHIP) throw new ShipError(503, 'Deploying from here is not set up yet. Open Ship to deploy.');
     const [method, path] = ROUTES[action];
-    const jwt = await signServiceJwt({ iss: 'platform', kid: key.kid, aud: SHIP, login: who.login, githubId: who.id, action, why: 'person' }, key.privateKey, now / 1000);
+    const jwt = await signServiceJwt({ iss: 'platform', kid: key.kid, aud: SHIP, ...(practice ? { login: practice, mode: 'practice' } : { login: who.login, githubId: who.id }), action, why: 'person' }, key.privateKey, now / 1000);
     let res;
     try {
       res = await env.SHIP.fetch(new Request(SHIP + path.replace('{id}', id), {

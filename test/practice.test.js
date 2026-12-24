@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { handle } from '../worker/index.ts';
 import { Practice, LIMITS, PRACTICE_ID } from '../worker/practice.js';
 import { ROUTES, practiceKind } from '../worker/practice-routes.js';
-import { signServiceJwt } from '../worker/service-jwt.js';
+import { callersWithKeys, signServiceJwt, verifyServiceJwt } from '../worker/service-jwt.js';
+import { decodeJwt, decodeProtectedHeader } from 'jose';
 import { Account } from '../worker/projects.js';
 import { Deletions } from '../worker/person.js';
 import { objects, practiceEnv } from './practice-env.js';
@@ -26,7 +27,24 @@ function makeEnv(extra = {}) {
   const accounts = objects(Account);
   const touched = [];
   const watched = { all: accounts.all, idFromName: accounts.idFromName, get: (name) => { touched.push(name); return accounts.get(name); } };
-  const ship = { calls: 0, fetch() { this.calls++; return Promise.resolve(Response.json({})); } };
+  // Ship, as the platform sees it: every call is kept with its token.
+  const ship = {
+    calls: [],
+    projects: [],
+    async fetch(req) {
+      const path = new URL(req.url).pathname;
+      this.calls.push({ does: `${req.method} ${path}`, jwt: req.headers.get('authorization').slice(7) });
+      if (path.startsWith('/api/deployments/')) return Promise.resolve(Response.json({ id: path.split('/')[3], status: 'running', step: 1, reason: null, domain: null }));
+      if (path.endsWith('/deploy')) return Promise.resolve(Response.json({ id: 'd'.repeat(16) }, { status: 202 }));
+      if (path.endsWith('/stop')) return Promise.resolve(Response.json({ stopped: true }));
+      if (req.method === 'POST') {
+        const { repo } = await req.json();
+        this.projects.push({ id: 'a'.repeat(16), repo, target: 'practice', deployId: null, status: null, sleeping: false, domain: null });
+        return Response.json({ id: 'a'.repeat(16) }, { status: 201 });
+      }
+      return Response.json({ projects: this.projects, stopAfterMinutes: 0 });
+    },
+  };
   return {
     PUBLIC_ORIGIN: ORIGIN, LOGIN_ORIGIN: 'https://login.flisk.si', LOGIN_PUBLIC_KEY: 'AAAA', SESSION_SECRET: 'test-only',
     ACCOUNTS: watched, DELETIONS: objects(Deletions), ...practiceEnv(), SHIP: ship, touched,
@@ -42,7 +60,7 @@ function person(env, who = { login: 'ana', id: 7 }, start = NOW) {
   const me = {
     jar, now: start,
     async send(method, path, body) {
-      const session = (await sessionCookie(who, me.now)) ;
+      const session = await sessionCookie(who, me.since ?? me.now);
       const cookie = [session, ...Object.entries(jar).map(([k, v]) => `${k}=${v}`)].join('; ');
       const res = await quiet(() => handle(new Request(ORIGIN + path, { method, headers: { cookie, origin: ORIGIN, 'x-flisk-account': String(who.id), 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) }), env, undefined, { now: me.now }));
       for (const line of res.headers.getSetCookie?.() ?? []) {
@@ -261,7 +279,8 @@ describe('every route, in practice', () => {
       const path = pattern.replace(':id', id);
       // /api/practice must not end the session for the routes after it.
       if (path === '/api/practice' && method === 'DELETE') continue;
-      const res = await ana.send(method, path, method === 'GET' || method === 'DELETE' ? undefined : { site: 'x.com', repo: 'a/b', name: 'n' });
+      const query = kind === 'ship' && method === 'GET' && path === '/api/ship' ? '?repo=a/b' : '';
+      const res = await ana.send(method, path + query, method === 'GET' || method === 'DELETE' ? undefined : { site: 'x.com', repo: 'a/b', name: 'n' });
       if (kind === 'refused') {
         expect([method, path, res.status, res.body.needs]).toEqual([method, path, 403, 'leave-practice']);
         expect(res.body.error).toContain('Not in practice');
@@ -270,20 +289,57 @@ describe('every route, in practice', () => {
         expect(res.status).not.toBe(403);
       }
     }
-    expect(env.SHIP.calls).toBe(0);
+    // The four Ship rows reached Ship, each with a practice token for this session and nothing else.
+    expect(env.SHIP.calls.length).toBeGreaterThanOrEqual(4);
+    for (const c of env.SHIP.calls) expect(decodeProtectedHeader(c.jwt).typ).toBe('flisk-service-practice+jwt');
     expect(env.touched).toEqual([]);
     expect(env.DELETIONS.all.size).toBe(0);
   });
 
-  test('/api/ship stays refused while practising, with a word about what it needs', async () => {
+  test('/api/ship in practice sends Ship a practice token for the session: no GitHub id, no name of the person', async () => {
     const env = makeEnv();
     const ana = person(env);
-    await ana.send('POST', '/api/practice');
-    for (const [m, p, b] of [['GET', '/api/ship?repo=a/b'], ['POST', '/api/ship/deploy', { repo: 'a/b' }], ['POST', '/api/ship/stop', { repo: 'a/b' }], ['GET', '/api/ship/deployments/0123456789abcdef']]) {
-      const res = await ana.send(m, p, b);
-      expect(res.status).toBe(403);
+    const { body: s } = await ana.send('POST', '/api/practice');
+    const done = await ana.send('POST', '/api/ship/deploy', { repo: 'ana/salon' });
+    expect(done).toMatchObject({ status: 202, body: { deployId: 'd'.repeat(16) } });
+    expect((await ana.send('GET', '/api/ship?repo=ana/salon')).status).toBe(200);
+    expect((await ana.send('GET', `/api/ship/deployments/${'d'.repeat(16)}`)).body).toMatchObject({ status: 'running', step: 1 });
+    expect((await ana.send('POST', '/api/ship/stop', { repo: 'ana/salon' })).status).toBe(200);
+    expect(env.SHIP.calls.map((c) => c.does).slice(0, 3)).toEqual(['GET /api/projects', 'POST /api/projects', `POST /api/projects/${'a'.repeat(16)}/deploy`]);
+    const callers = callersWithKeys({ platform: { actions: ['project_list', 'project_create', 'project_deploy', 'project_stop', 'deployment_read'], why: ['person'], practice: ['project_list', 'project_create', 'project_deploy', 'project_stop', 'deployment_read'] } }, { [`FS1_PUB_PLATFORM_${KID}`]: pair.pub });
+    for (const { jwt } of env.SHIP.calls) {
+      const claims = decodeJwt(jwt);
+      expect(claims).toMatchObject({ iss: 'platform', sub: s.id, mode: 'practice' });
+      expect(claims).not.toHaveProperty('sub_id');
+      expect(JSON.stringify(claims)).not.toContain('ana');
+      const ok = await verifyServiceJwt(jwt, { callers, aud: 'https://ship.flisk.si', action: claims.scope, now: NOW / 1000 });
+      expect(ok).toMatchObject({ mode: 'practice', owner: `practice:${s.id}` });
     }
-    expect(env.SHIP.calls).toBe(0);
+  });
+
+  test('a call to Ship needs a live session, counts like any call, and needs no fresh sign-in', async () => {
+    const env = makeEnv();
+    const ana = person(env, { login: 'ana', id: 7 });
+    // Signed in more than 24 hours ago: Ship's real deploy would ask to sign in again; a practice one is not real.
+    ana.since = NOW - 3 * DAY;
+    await ana.send('POST', '/api/practice');
+    expect((await ana.send('POST', '/api/ship/deploy', { repo: 'ana/salon' })).status).toBe(202);
+    for (let i = 1; i < LIMITS.calls; i++) expect((await ana.send('GET', '/api/ship?repo=ana/salon')).status).toBe(200);
+    expect((await ana.send('GET', '/api/ship?repo=ana/salon')).status).toBe(429);
+    ana.now = NOW + 8 * DAY;
+    const ended = await ana.send('POST', '/api/ship/deploy', { repo: 'ana/salon' });
+    expect(ended).toMatchObject({ status: 410, body: { needs: 'practice-ended' } });
+    expect(ana.jar).toEqual({});
+  });
+
+  test('outside practice, /api/ship still sends the person\'s own token', async () => {
+    const env = makeEnv();
+    const ana = person(env);
+    await ana.send('GET', '/api/ship?repo=ana/salon');
+    const claims = decodeJwt(env.SHIP.calls[0].jwt);
+    expect(claims).toMatchObject({ sub: 'ana', sub_id: { sub: '7' } });
+    expect(claims).not.toHaveProperty('mode');
+    expect(decodeProtectedHeader(env.SHIP.calls[0].jwt).typ).toBe('flisk-service+jwt');
   });
 
   test('"delete my data" cannot be pressed in practice', async () => {

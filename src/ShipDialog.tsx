@@ -10,9 +10,9 @@ import { Text } from '@astryxdesign/core/Text';
 import { CallError, signInUrl, wordsOf } from '../kit/session.tsx';
 import { shipDeploy, shipPage, shipStop, type ShipApp } from './api.ts';
 
-interface Props { repo: string; login?: string; app: ShipApp | null; isOpen: boolean; setIsOpen: (o: boolean) => void; onDone: () => Promise<void> }
+interface Props { repo: string; login?: string; app: ShipApp | null; isOpen: boolean; setIsOpen: (o: boolean) => void; onDone: () => Promise<void>; isPractice?: boolean }
 
-export function ShipDialog({ repo, login, app, isOpen, setIsOpen, onDone }: Props) {
+export function ShipDialog({ repo, login, app, isOpen, setIsOpen, onDone, isPractice }: Props) {
   const [problem, setProblem] = useState<CallError | null>(null);
   const close = (open: boolean) => { setIsOpen(open); if (!open) setProblem(null); };
   const run = (action: (repo: string) => Promise<unknown>) => async () => {
@@ -29,17 +29,19 @@ export function ShipDialog({ repo, login, app, isOpen, setIsOpen, onDone }: Prop
         {problem && <Banner status="error" title={problem.message} endContent={
           problem.needs === 'signin' ? <Button size="sm" label="Sign in" href={signInUrl()} />
             : problem.needs === 'provider' ? <Button size="sm" label="Connect one in Ship" href={shipPage(repo, login)} target="_blank" rel="noopener" /> : undefined} />}
-        {isUp && app && <Text>It is at <Link href={`https://${app.domain}`} isExternalLink>{app.domain}</Link>.{app.sleeping ? ' It is asleep, and wakes when someone opens it.' : ''}</Text>}
+        {isPractice && <Banner status="warning" title="You are practising. Nothing is deployed." description="Ship only shows you the steps of a deploy. Nothing starts, nothing is public, nothing costs money, and the address it gives is not real." />}
+        {isUp && app && isPractice && <Text>It would be at {app.domain}. That address is not real.</Text>}
+        {isUp && app && !isPractice && <Text>It is at <Link href={`https://${app.domain}`} isExternalLink>{app.domain}</Link>.{app.sleeping ? ' It is asleep, and wakes when someone opens it.' : ''}</Text>}
         <VStack gap={2}>
-          <Text>{isUp ? 'Deploying again puts the newest code online at the same address.' : 'Anyone with the link can open the app.'}</Text>
-          {app?.target === 'sevalla'
+          <Text>{isPractice ? 'Press Deploy to see the steps of a deploy, from the clone to the address.' : isUp ? 'Deploying again puts the newest code online at the same address.' : 'Anyone with the link can open the app.'}</Text>
+          {isPractice ? <Text color="secondary">Practice has no computer behind it, so there is nothing to bill.</Text> : app?.target === 'sevalla'
             ? <Text color="secondary">It runs in your own Sevalla account, which can bill you.</Text>
             : <Text color="secondary">{`It runs on a computer in your own provider account, which can bill you if you are past its free plan.${sleeps ? ` The computer stops ${sleeps} minutes after a deploy and starts again on a visit.` : ''}`}</Text>}
         </VStack>
         <HStack gap={2} wrap="wrap">
           <Button variant="primary" label={isUp ? 'Deploy again' : 'Deploy'} clickAction={run(shipDeploy)} />
           {app?.status === 'live' && app.target !== 'sevalla' && <Button label="Stop the app" clickAction={run(shipStop)} />}
-          <Button variant="ghost" label="Settings and log in Ship" href={shipPage(repo, login)} target="_blank" rel="noopener" />
+          {!isPractice && <Button variant="ghost" label="Settings and log in Ship" href={shipPage(repo, login)} target="_blank" rel="noopener" />}
         </HStack>
           </VStack>
         </LayoutContent>
