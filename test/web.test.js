@@ -8,7 +8,7 @@ import catalog from '../src/data/catalog.json';
 import notWires from '../src/data/not-wires.json';
 import compare from '../src/data/compare.json';
 import { samples } from '../src/samples.ts';
-import { STARTS, startOf } from '../src/starts.ts';
+import { OTHERS, STARTS, startOf } from '../src/starts.ts';
 import { countOn, readWires, SERVICES } from '../src/services.ts';
 import { createFlisk } from '../public/sdk.js';
 
@@ -78,6 +78,7 @@ test('every way to start is complete, and the text for agents has the same comma
     expect(s.push).toEndWith('--push');
     expect(llms).toContain(s.create.split('\n')[0]);
   }
+  for (const repo of EXAMPLES) expect(llms).toContain(`https://github.com/${repo}`);
   expect(startOf('next').id).toBe('next');
   expect(startOf('nothing').id).toBe('react');
   expect(startOf(null).id).toBe('react');
@@ -92,12 +93,13 @@ test('sync reads the two sources', () => {
   expect(toCatalog(yaml)[0].items).toEqual([{ name: 'N', url: 'https://n.si', icon: 'i', text: 'x', status: 'active' }]);
   expect(compare.rows.length).toBeGreaterThan(10);
 });
+const EXAMPLES = [...STARTS.flatMap((s) => s.example ?? []), ...OTHERS.map((o) => o.repo)];
 test('every link to this repository uses the name in package.json', async () => {
   const text = (path) => Bun.file(new URL(`../${path}`, import.meta.url)).text();
   const repo = JSON.parse(await text('package.json')).repository.url.match(/github\.com\/(.+)\.git$/)[1];
   for (const path of ['portal.config.tsx', 'public/llms.txt', 'public/.well-known/security.txt', 'SECURITY.md']) {
     const links = [...(await text(path)).matchAll(/github\.com\/(flisk-sh\/[\w.-]+)/g)].map((m) => m[1]);
-    expect({ path, links: [...new Set(links)] }).toEqual({ path, links: [repo] });
+    expect({ path, links: [...new Set(links)].filter((l) => !EXAMPLES.includes(l)) }).toEqual({ path, links: [repo] });
   }
 });
 test('what a person types becomes a site or a repository', () => {

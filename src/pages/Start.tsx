@@ -1,19 +1,18 @@
 // From an empty folder to a public address, for a person who has no project yet (docs/adr/0014).
-import type { ReactNode } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { CodeBlock } from '@astryxdesign/core/CodeBlock';
 import { Link } from '@astryxdesign/core/Link';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Heading, Text } from '@astryxdesign/core/Text';
-import { useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Page } from '../../kit/Page.tsx';
 import { go, useRoute } from '../../kit/router.ts';
 import { useSession, wordsOf } from '../../kit/session.tsx';
 import { checkUrl, type Target } from '../api.ts';
 import { PracticeBanner } from '../PracticeBanner.tsx';
 import { useProjects } from '../projects.tsx';
-import { STARTS, startOf } from '../starts.ts';
+import { OTHERS, STARTS, startOf } from '../starts.ts';
 import { TargetInput } from '../TargetInput.tsx';
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
@@ -45,6 +44,7 @@ export default function Start() {
         <Part title="1. Make it">
           <CodeBlock width="100%" title="Terminal" language="bash" code={s.create} />
           <Text>Open <Link href={s.address} isExternalLink>{s.address.replace('http://', '')}</Link>. Change something in the code, and the page changes with it.</Text>
+          {s.example && <Text>Prefer a finished app? <Link href={`https://github.com/${s.example}`} isExternalLink>See a small to-do list</Link>, or <Link href={`https://github.com/${s.example}/fork`} isExternalLink>fork it to your GitHub</Link> and go to step 3.</Text>}
         </Part>
         <Part title="2. Put the code on GitHub">
           <CodeBlock width="100%" title="A second terminal, in the folder my-app" language="bash" code={s.push} />
@@ -59,6 +59,7 @@ export default function Start() {
         <Part title="4. Add what it needs">
           <Text>Ask a free AI model, or check your page after each deploy. <Link href="/connect">Copy the code</Link>. A key stays on a server, never in React code that runs in the browser.</Text>
         </Part>
+        <Text color="secondary">Not React? See a finished app in {OTHERS.map((o, i) => <Fragment key={o.repo}>{i > 0 && (i === OTHERS.length - 1 ? ' or ' : ', ')}<Link href={`https://github.com/${o.repo}`} isExternalLink>{o.name}</Link></Fragment>)}.</Text>
       </VStack>
     </Page>
   );

@@ -46,7 +46,7 @@ For the way to start:
 1. The right place for a Vite app (#50).
 2. This page: the first screen and `/start`.
 3. Ship deploys what Flisk CLI creates (ship ADR 0036, 2026-12-24). A first real deploy is still missing.
-4. A React template on GitHub, so nobody needs a terminal.
+4. Finished examples on GitHub that a person can fork, so nobody needs a terminal: Next.js, React and an API, Vue, Angular, AdonisJS (2026-12-24).
 5. A few live examples in React, each with its code.
 
 ## Consequences
