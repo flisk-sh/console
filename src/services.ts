@@ -32,10 +32,10 @@ const none = (result: Result | undefined, text: string): Wire | null => (result?
 const SHIP_STEPS = ['Starting a computer', 'Getting the code', 'Building', 'Going online'];
 // `ship` is what Ship says about this repository for the signed-in person. Without it (signed out, not a saved project) or when
 // Ship cannot be asked, the button opens Ship itself, so a person is never stuck here.
-function shipWire(repo: string, ship: Known['ship'], login?: string): Wire {
+function shipWire(repo: string, ship: Known['ship'], place: Result | undefined, login?: string): Wire {
   const link = open('Deploy', shipPage(repo, login));
   const ask = (label: string): Action => ({ label, opens: 'ship' });
-  if (!ship) return plain('ready', 'Its computer sleeps 30 minutes after a deploy and wakes on a visit', link);
+  if (!ship) return plain('ready', place?.fits === 'ship' && place.why ? `Fits this project. ${place.why}` : 'Its computer sleeps 30 minutes after a deploy and wakes on a visit', link);
   if (ship.loading) return plain('wait', 'Asking Ship');
   if (ship.error) return plain('unknown', ship.error, link);
   const { app } = ship;
@@ -53,7 +53,8 @@ function pagesWire(repo: string, results: Results, busy: boolean | undefined, sa
   if (place.state !== 'ok') return plain('unknown', place.message ?? 'No answer');
   const add: Action = saved ? { label: 'Publish', opens: 'pages' } : open('Publish', newPageUrl(repo, place));
   if (place.closed) return plain('unknown', 'The repository is private or not there', add);
-  if (!place.page) return plain('ready', 'Free and always on, for files without a server', add);
+  if (place.needsBuild) return plain('ready', 'Not for this project. It has to be built first, and Ship does that');
+  if (!place.page) return plain('ready', place.fits === 'pages' && place.why ? `Fits this project. ${place.why}. Free and always on` : 'Free and always on, for files without a server', add);
   const address = place.page.url.replace('https://', '');
   return place.page.online ? { ...plain('on', address, saved ? { label: 'Manage', opens: 'pages' } : undefined), page: open('Open', place.page.url) }
     : plain('todo', 'The workflow is there, but the page is not online yet', open('See its runs', `https://github.com/${repo}/actions/workflows/flisk-pages.yml`));
@@ -62,7 +63,7 @@ function pagesWire(repo: string, results: Results, busy: boolean | undefined, sa
 export const SERVICES: Service[] = [
   {
     id: 'ship', host: 'ship.flisk.si', name: 'Deploy', product: 'Ship', icon: '/marks/ship.svg', group: 'Run',
-    read: ({ repo, ship, login }) => (repo ? shipWire(repo, ship, login) : NEED_REPO),
+    read: ({ repo, ship, login, results }) => (repo ? shipWire(repo, ship, results.place, login) : NEED_REPO),
   },
   {
     id: 'pages', host: 'pages.flisk.si', name: 'Page', product: 'Pages', icon: '/icons/put-my-page-online.svg', group: 'Run',
