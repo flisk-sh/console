@@ -1,6 +1,7 @@
 // The Worker side of every portal: sign-in with login.flisk.si (flisk-sh/connectors ADR 0126 and 0133), the session, and the
 // checks before a portal's own API runs. The pages are static files, so this runs only for /api, /auth and /healthz.
 import { fliskSession } from './flisk-session.js';
+import { failed, traced } from './trace.js';
 
 /** Who a person is, and when they signed in (ms). An action in another service can ask for a fresh sign-in. */
 export interface User { login: string; id: number; since: number }
@@ -31,7 +32,8 @@ const withHeaders = (res: Response) => {
   return res;
 };
 
-export function createWorker<E extends PortalEnv>({ slug, api, open }: { slug: string; api?: Api<E>; open?: OpenApi<E> }) {
+/** `routes` are the fixed paths that an error report names in full, such as /api/check. Any other is cut to its first part. */
+export function createWorker<E extends PortalEnv>({ slug, api, open, routes = [] }: { slug: string; api?: Api<E>; open?: OpenApi<E>; routes?: string[] }) {
   const auth = fliskSession({ slug });
 
   async function handle(req: Request, env: E, ctx: Ctx = { waitUntil() {} }, deps: Deps = {}): Promise<Response> {
@@ -75,13 +77,15 @@ export function createWorker<E extends PortalEnv>({ slug, api, open }: { slug: s
   return {
     handle,
     signedOut,
-    async fetch(req: Request, env: E, ctx?: Ctx): Promise<Response> {
+    /** What is deployed. A problem also goes to traces.flisk.si, when wrangler.toml has the TRACES binding (flisk-sh/connectors ADR 0149). */
+    fetch: traced(async (req: Request, env: E, ctx?: Ctx): Promise<Response> => {
       try {
         return await handle(req, env, ctx);
       } catch (e) {
         console.error('unhandled', e instanceof Error ? e.stack : e);
+        failed(req, e);
         return fail(500, 'Something broke on our side. Try again.');
       }
-    },
+    }, { routes: ['/api/me', '/auth/start', '/auth/done', '/auth/logout', ...routes] }) as (req: Request, env: E, ctx?: Ctx) => Promise<Response>,
   };
 }

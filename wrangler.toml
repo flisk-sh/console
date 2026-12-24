@@ -82,3 +82,14 @@ enabled = true
 [[routes]]
 pattern = "platform.flisk.si"
 custom_domain = true
+
+# Errors go to traces.flisk.si (flisk-sh/connectors ADR 0149). Cloudflare passes the name on, so there is no key.
+[[services]]
+binding = "TRACES"
+service = "flisk-traces"
+entrypoint = "Intake"
+props = { app = "platform" }
+
+# The commit of this version: the shared deploy tags it.
+[version_metadata]
+binding = "CF_VERSION_METADATA"
