@@ -20,6 +20,7 @@ No app yet? [Start a project](https://platform.flisk.si/start) shows how to make
 | **Live check** | Is the site up and how fast, can AI answers cite it, do shared links look right, is the README good, does GEL guard the repository |
 | **Code for this project** | Samples filled in with your own site and repository |
 | **SDK** | [`sdk.js`](public/sdk.js): one file, no dependencies, for AI, agent computers, checks and events |
+| **Ukrainian** | The whole console in Ukrainian or English. Choose under **Language** in the menu ([ADR 0016](docs/adr/0016-the-platform-speaks-ukrainian-when-you-choose-it.md)) |
 | **Compare clouds** | Each Flisk product next to the closest idea in AWS, Google Cloud and Vercel |
 
 ## What it does not do yet
@@ -59,6 +60,7 @@ bun run check  # lint, types, tests and build
 | `src/starts.ts` | The ways to start a project. Run a command before you write it here |
 | `src/services.ts` | The list of services. To add one, add an entry here |
 | `src/setup.ts` | Which step of the setup is done and which one is next, as one pure function |
+| `src/uk-words.ts` | The Ukrainian for each text. A test names the texts that have none |
 | `worker/` | The Cloudflare Worker: projects, live checks, calls to Ship |
 | `kit/` | The frame, the menu, search and sign-in, the same in every Flisk portal. Never edit it here |
 | `docs/adr/` | Why it is built this way |

@@ -4,10 +4,12 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { go } from '../kit/router.ts';
 import { wordsOf } from '../kit/session.tsx';
+import { LANG } from './language.ts';
 import { useProjects } from './projects.tsx';
 
 /** "7 January 2027": the day a practice session ends, in the browser's own time zone. */
-export const endDay = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+// Ukrainian ends a full date with "р.", and the date stands before a full stop.
+export const endDay = (ms: number) => new Date(ms).toLocaleDateString(LANG === 'uk' ? 'uk' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\sр\.$/u, ' року');
 
 export function PracticeBanner() {
   const { practice, practise } = useProjects();

@@ -143,8 +143,8 @@ export function DeployDialog({ repo, login, app, place, start, isOpen, setIsOpen
             {!isOnline && !isPractice && !place?.needsBuild && (
               <RadioList label="Where should it go?" value={where} onChange={(v) => setWhere(v as PlaceId)}>
                 {PLACES.map((p) => (
-                  <RadioListItem key={p.id} value={p.id} aria-label={p.name} description={place?.fits === p.id ? `${p.about} ${place.why}.` : p.about}
-                    label={place?.fits === p.id ? <HStack gap={2} vAlign="center"><Text>{p.name}</Text><Badge variant="success" label="Fits this project" /></HStack> : p.name} />
+                  <RadioListItem key={p.id} value={p.id} aria-label={`Flisk ${p.name}`} description={place?.fits === p.id ? `${p.about} ${place.why}.` : p.about}
+                    label={place?.fits === p.id ? <HStack gap={2} vAlign="center"><Text data-translate="no">{p.name}</Text><Badge variant="success" label="Fits this project" /></HStack> : <Text data-translate="no">{p.name}</Text>} />
                 ))}
               </RadioList>
             )}

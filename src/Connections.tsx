@@ -45,7 +45,7 @@ function Rows({ wires, onOpen, header }: { wires: Connected[]; onOpen?: OnOpen; 
         ];
         return (
           <ListItem key={s.id} startContent={<Avatar src={s.icon} alt="" name={s.product} shape="rounded" size="md" tooltip={false} />}
-            label={<HStack gap={2} vAlign="center" wrap="wrap"><Text weight="semibold">{s.name}</Text><Text type="supporting" color="secondary">{s.product}</Text></HStack>}
+            label={<HStack gap={2} vAlign="center" wrap="wrap"><Text weight="semibold">{s.name}</Text><Text type="supporting" color="secondary" data-translate="no">{s.product}</Text></HStack>}
             description={isPhone ? <VStack gap={2}><Text type="supporting" color="secondary">{s.wire.text}</Text><Status s={s} /></VStack> : s.wire.text}
             endContent={isPhone ? <VStack gap={2} hAlign="end">{buttons}</VStack> : <HStack gap={4} vAlign="center"><Status s={s} /><HStack gap={2}>{buttons}</HStack></HStack>} />
         );

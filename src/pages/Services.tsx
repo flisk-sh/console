@@ -12,12 +12,13 @@ import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { Page } from '../../kit/Page.tsx';
 import { Empty } from '../../kit/states.tsx';
 import catalog from '../data/catalog.json';
+import { say } from '../language.ts';
 
 export default function Services() {
   const [q, setQ] = useState('');
   const groups = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    return catalog.map((g) => ({ ...g, items: g.items.filter((i) => words.every((w) => `${i.name} ${i.text}`.toLowerCase().includes(w))) })).filter((g) => g.items.length);
+    return catalog.map((g) => ({ ...g, items: g.items.filter((i) => words.every((w) => `${i.name} ${i.text} ${say(i.text)}`.toLowerCase().includes(w))) })).filter((g) => g.items.length);
   }, [q]);
   return (
     <Page title="Services" about="Every Flisk product. Each one also works alone."
@@ -34,7 +35,7 @@ export default function Services() {
                     <Avatar src={`/icons/${i.icon}.svg`} alt="" name={i.name} shape="rounded" size="md" tooltip={false} />
                     <StackItem size="fill">
                       <VStack gap={0.5}>
-                        <HStack gap={2} vAlign="center" wrap="wrap"><Text weight="semibold">{i.name}</Text>{i.status === 'experimental' && <Badge label="Experimental" />}</HStack>
+                        <HStack gap={2} vAlign="center" wrap="wrap"><Text weight="semibold" data-translate="no">{i.name}</Text>{i.status === 'experimental' && <Badge label="Experimental" />}</HStack>
                         <Text type="supporting" color="secondary">{i.text}</Text>
                       </VStack>
                     </StackItem>
