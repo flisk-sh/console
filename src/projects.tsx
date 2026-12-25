@@ -48,7 +48,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
     <Projects value={value}>
       {children}
       <AlertDialog isOpen={isSure} onOpenChange={setIsSure} title="Delete your data here?" cancelLabel="Keep it" actionLabel="Delete all"
-        description={problem || 'This removes all your projects from Flisk Platform and signs you out. It cannot be undone. Your apps on Ship and your connections stay.'}
+        description={problem || 'This removes all your projects from Flisk Platform and signs you out. It cannot be undone. Your apps on Ship, your keys, your computers and your connections stay.'}
         onAction={async () => { try { await deleteMyData(); location.assign('/'); } catch (e) { setProblem(wordsOf(e)); } }} />
     </Projects>
   );

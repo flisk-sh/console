@@ -84,6 +84,19 @@ service = "flisk-ranker"
 binding = "SHIP"
 service = "flisk-ship"
 
+# The screens "AI and keys", "Visitors" and "Computers" (docs/adr/0017), with the same key as Ship.
+[[services]]
+binding = "INFERENCE"
+service = "flisk-inference"
+
+[[services]]
+binding = "ANALYTICS"
+service = "analytics"
+
+[[services]]
+binding = "FLEET"
+service = "fleet"
+
 [[ratelimits]]
 name = "CHECK_LIMIT"
 namespace_id = "7401"
