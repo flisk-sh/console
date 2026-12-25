@@ -279,7 +279,7 @@ describe('every route, in practice', () => {
       const path = pattern.replace(':id', id);
       // /api/practice must not end the session for the routes after it.
       if (path === '/api/practice' && method === 'DELETE') continue;
-      const query = kind === 'ship' && method === 'GET' && path === '/api/ship' ? '?repo=a/b' : '';
+      const query = kind === 'ship' && method === 'GET' && (path === '/api/ship' || path === '/api/ship/deployments') ? '?repo=a/b' : '';
       const res = await ana.send(method, path + query, method === 'GET' || method === 'DELETE' ? undefined : { site: 'x.com', repo: 'a/b', name: 'n' });
       if (kind === 'refused') {
         expect([method, path, res.status, res.body.needs]).toEqual([method, path, 403, 'leave-practice']);

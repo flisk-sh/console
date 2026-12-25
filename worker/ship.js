@@ -12,6 +12,7 @@ const SHIP = {
     project_deploy: ['POST', '/api/projects/{id}/deploy'],
     project_stop: ['POST', '/api/projects/{id}/stop'],
     deployment_read: ['GET', '/api/deployments/{id}'],
+    deployment_list: ['GET', '/api/projects/{id}/deployments'],
   },
 };
 
@@ -42,6 +43,13 @@ export function shipClient(env, who, now = Date.now(), practice = null) {
   return {
     find,
     deployment,
+    /** The last deploys of the app of a repository, newest first. */
+    async earlier(repo) {
+      const app = await find(repo);
+      if (!app) return [];
+      const { deployments = [] } = await call('deployment_list', { id: app.id });
+      return deployments.map(({ id, status, startedAt, pushed, woken, commit, reason }) => ({ id, status, startedAt, isPush: Boolean(pushed), isVisit: Boolean(woken), commit: commit ?? null, reason: reason ?? null }));
+    },
     async deploy(repo) {
       const id = (await find(repo))?.id ?? (await call('project_create', { body: { repo } })).id;
       return { deployId: (await call('project_deploy', { id })).id };

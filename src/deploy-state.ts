@@ -1,7 +1,7 @@
 // Where an app is now, in one word: for the Deploy screen and the project page.
 import type { StatusDotVariant } from '@astryxdesign/core/StatusDot';
 import { isShipHost } from '../worker/hosts.js';
-import type { Result, ShipApp } from './api.ts';
+import type { Earlier, Result, ShipApp } from './api.ts';
 import { isBusy, isUp, type Known } from './services.ts';
 
 export interface DeployFacts { app: ShipApp | null; page?: Result['page']; isPractice?: boolean; /** Ship or GitHub did not answer, so "not deployed" would be a guess. */ isUnknown?: boolean; /** The website of the project, when it is on Ship and answers. Ship gives no address with a failed deploy. */ answers?: string }
@@ -17,6 +17,15 @@ export function stateOf({ app, page, isPractice, isUnknown, answers }: DeployFac
   if (app?.status === 'stopped') return { dot: 'neutral', word: 'Stopped' };
   if (page) return { dot: 'warning', word: 'Not online yet' };
   return { dot: 'neutral', word: isUnknown ? 'Could not check' : 'Not deployed' };
+}
+
+const PAST: Record<string, [StatusDotVariant, string]> = { live: ['success', 'Online'], failed: ['error', 'Failed'], queued: ['accent', 'Deploying'], running: ['accent', 'Deploying'], replaced: ['neutral', 'Replaced'] };
+/** What became of one deploy in the list. The last one says what Ship says of the app: its computer may be off while the list still has it as live. */
+export function pastOf({ id, status, isPush, isVisit, commit, reason }: Omit<Earlier, 'startedAt'>, app: Pick<ShipApp, 'deployId' | 'status' | 'sleeping'>, isPractice = false): { dot: StatusDotVariant; word: string; about: string } {
+  const isLast = id === app.deployId;
+  const now = (isLast && app.status) || status;
+  const [dot, word] = isPractice && now === 'live' ? ['neutral', 'Practised'] as const : PAST[now] ?? ['neutral', isLast && app.sleeping ? 'Asleep' : 'Stopped'];
+  return { dot, word, about: [reason, isPush ? 'After a push' : isVisit && 'After a visit', commit && `Commit ${commit.slice(0, 7)}`].filter(Boolean).join(' · ') };
 }
 
 /** The same facts for the project page and the Deploy screen, so the two never say different things. */

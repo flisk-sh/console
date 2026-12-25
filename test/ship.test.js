@@ -29,6 +29,7 @@ function fakeShip({ projects = [], deploy = () => Response.json({ id: 'd'.repeat
       if (path.endsWith('/deploy')) return deploy();
       if (path.endsWith('/stop')) return Response.json({ stopped: true });
       if (path.startsWith('/api/deployments/')) return Response.json({ id: path.split('/')[3], status: 'running', step: 2, reason: null, domain: null, log: 'secret log' });
+      if (path.endsWith('/deployments')) return Response.json({ deployments: [{ id: 'c'.repeat(16), status: 'live', startedAt: '2026-12-25T10:00:00Z', pushed: true, commit: 'a1b2c3d4', reason: null, log: 'secret log' }] });
       if (req.method === 'POST') return Response.json({ id: 'a'.repeat(16) }, { status: 201 });
       return Response.json({ projects, stopAfterMinutes: 30 });
     },
@@ -84,6 +85,14 @@ describe('calls to Ship', () => {
     expect((await call(`/api/ship/deployments/${'c'.repeat(16)}?log=1`, { env: makeEnv(ship) })).body).toEqual({ log: 'secret log' });
     expect(ship.calls).toMatchObject([{ action: 'deployment_read' }]);
     expect((await call(`/api/ship/deployments/${'c'.repeat(16)}?log=1`, { env: makeEnv(ship), anonymous: true })).status).toBe(401);
+  });
+  test('the last deploys of the app of that repository, without a log', async () => {
+    const ship = fakeShip({ projects: [app()] });
+    const list = (repo) => call(`/api/ship/deployments?repo=${repo}`, { env: makeEnv(ship) });
+    expect((await list('ana/shop')).body).toEqual({ deployments: [{ id: 'c'.repeat(16), status: 'live', startedAt: '2026-12-25T10:00:00Z', isPush: true, isVisit: false, commit: 'a1b2c3d4', reason: null }] });
+    expect(ship.calls.map((c) => [c.does, c.action]).at(-1)).toEqual([`GET /api/projects/${'b'.repeat(16)}/deployments`, 'deployment_list']);
+    expect((await list('ana/none')).body).toEqual({ deployments: [] });
+    expect((await list('')).status).toBe(400);
   });
   test('stop acts on the app of that repository only', async () => {
     const ship = fakeShip({ projects: [app()] });

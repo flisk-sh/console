@@ -14,6 +14,8 @@ export interface Project extends Target { id: string; name: string; links: Link[
 /** What can change in a project. Only the fields sent change; '' clears a website or a repository. */
 export interface Edit { name?: string; site?: string; repo?: string; links?: Link[] }
 export interface ShipApp { id: string; target: string; deployId: string; status: string | null; sleeping: boolean; /** Online as finished files that Ship keeps: it does not sleep, and Ship cannot stop it, only delete it. */ isStatic?: boolean; domain: string | null; /** The long address, also when `domain` is a short name. Analytics takes only this one. */ address?: string | null; stopAfterMinutes?: number; step?: number; reason?: string | null }
+/** One deploy of the past, as Ship keeps it. `isPush`, `isVisit`: Ship started it by itself, after a push or after a visit to a sleeping app. */
+export interface Earlier { id: string; status: string; startedAt: string; isPush: boolean; isVisit: boolean; commit: string | null; reason: string | null }
 interface Deployment { id: string; status: string; step?: number; reason?: string | null }
 
 /** One line of the live check. Which fields it has depends on the check. */
