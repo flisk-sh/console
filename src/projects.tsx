@@ -75,7 +75,7 @@ export function useLive(): Live {
   return useMemo(() => ({
     // One app is chosen, and the menu is about it. Choosing another one keeps the screen (docs/adr/0017).
     ...apps.live(projects, path, { label: 'Your project', placeholder: 'Choose a project' }),
-    menu: [{ title: 'Language', items: [{ label: otherLanguage.label, to, icon: LanguageIcon }] }],
+    menu: [{ title: 'Language', items: [{ label: otherLanguage.label, to, icon: LanguageIcon, picture: 'translate' }] }],
     find: [...(projects ?? []).map((p) => ({ id: p.id, label: p.name, group: 'Projects', to: `/p/${p.id}`, icon: FolderIcon, words: [p.site, p.repo] })), ...services],
     account: [{ label: 'Delete my data…', icon: TrashIcon, variant: 'destructive', onClick: askDelete }],
   }), [projects, path, askDelete, to, services]);

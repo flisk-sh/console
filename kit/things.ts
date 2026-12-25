@@ -4,7 +4,7 @@ import type { IconType } from '@astryxdesign/core/Icon';
 import type { Live, MenuItem } from './config.ts';
 
 /** One screen of the chosen thing. `part` is the end of its address, '' for the first one: /p/42 and /p/42/deploy. */
-export interface ThingScreen { part: string; label: string; icon: IconType; selectedIcon?: IconType }
+export interface ThingScreen { part: string; label: string; icon: IconType; selectedIcon?: IconType; picture?: string }
 
 export interface Things {
   screens: readonly ThingScreen[];

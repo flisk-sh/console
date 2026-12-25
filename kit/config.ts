@@ -25,6 +25,8 @@ export interface MenuItem {
   icon?: IconType;
   /** The filled icon, shown on the open page. */
   selectedIcon?: IconType;
+  /** A color picture of the Flisk family in place of the icon, by its file name in https://flisk.si/assets/icons: "chat". Search keeps the icon. */
+  picture?: string;
   /** A number that wants attention: 3 failed deploys. Not decoration. */
   count?: number;
   status?: { variant: StatusDotVariant; label: string };

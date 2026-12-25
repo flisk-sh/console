@@ -5,11 +5,11 @@ import { ChartBarIcon as VisitorsSolid, ChatBubbleLeftRightIcon as ChatSolid, Cl
 import { defineThings } from '../kit/things.ts';
 
 export const apps = defineThings({ base: '/p', screens: [
-  { part: '', label: 'Overview', icon: RectangleStackIcon, selectedIcon: OverviewSolid },
-  { part: 'chat', label: 'Chat', icon: ChatBubbleLeftRightIcon, selectedIcon: ChatSolid },
-  { part: 'deploy', label: 'Deploy', icon: RocketLaunchIcon, selectedIcon: RocketSolid },
-  { part: 'keys', label: 'AI and keys', icon: KeyIcon, selectedIcon: KeysSolid },
-  { part: 'visitors', label: 'Visitors', icon: ChartBarIcon, selectedIcon: VisitorsSolid },
-  { part: 'checks', label: 'Checks', icon: ClipboardDocumentCheckIcon, selectedIcon: ChecksSolid },
-  { part: 'computers', label: 'Computers', icon: ServerStackIcon, selectedIcon: ComputersSolid },
+  { part: '', label: 'Overview', icon: RectangleStackIcon, selectedIcon: OverviewSolid, picture: 'platform' },
+  { part: 'chat', label: 'Chat', icon: ChatBubbleLeftRightIcon, selectedIcon: ChatSolid, picture: 'chat' },
+  { part: 'deploy', label: 'Deploy', icon: RocketLaunchIcon, selectedIcon: RocketSolid, picture: 'ship' },
+  { part: 'keys', label: 'AI and keys', icon: KeyIcon, selectedIcon: KeysSolid, picture: 'flisk-inference' },
+  { part: 'visitors', label: 'Visitors', icon: ChartBarIcon, selectedIcon: VisitorsSolid, picture: 'flisk-analytics' },
+  { part: 'checks', label: 'Checks', icon: ClipboardDocumentCheckIcon, selectedIcon: ChecksSolid, picture: 'checks' },
+  { part: 'computers', label: 'Computers', icon: ServerStackIcon, selectedIcon: ComputersSolid, picture: 'fleet' },
 ] });
