@@ -39,6 +39,7 @@ test('the Deploy screen says only what is known', () => {
 test('a new version that failed leaves the address of the one before it', () => {
   const app = { id: 'a', target: 'fleet', deployId: 'd', sleeping: false, domain: 'a.app.flisk.si', status: 'failed' };
   expect(stateOf({ app })).toMatchObject({ word: 'Failed', address: 'a.app.flisk.si' });
+  expect(stateOf({ app: { ...app, domain: null }, answers: 'a.app.flisk.si' }).address).toBe('a.app.flisk.si');
   expect(stateOf({ app: { ...app, domain: null } }).address).toBeUndefined();
 });
 

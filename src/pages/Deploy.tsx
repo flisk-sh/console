@@ -7,6 +7,7 @@ import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
 import { StatusDot, type StatusDotVariant } from '@astryxdesign/core/StatusDot';
 import { Step, Stepper } from '@astryxdesign/core/Stepper';
 import { Heading, Text } from '@astryxdesign/core/Text';
+import { isShipHost } from '../../worker/hosts.js';
 import { Page } from '../../kit/Page.tsx';
 import { LoadingRows } from '../../kit/states.tsx';
 import { shipHome, shipPage, type Project, type Result, type ShipApp } from '../api.ts';
@@ -18,14 +19,14 @@ import { isBusy, isUp, SHIP_STEPS } from '../services.ts';
 import { TargetInput } from '../TargetInput.tsx';
 import { useProject } from '../useProject.ts';
 
-interface Facts { app: ShipApp | null; page?: Result['page']; isPractice?: boolean; /** Ship or GitHub did not answer, so "not deployed" would be a guess. */ isUnknown?: boolean }
+interface Facts { app: ShipApp | null; page?: Result['page']; isPractice?: boolean; /** Ship or GitHub did not answer, so "not deployed" would be a guess. */ isUnknown?: boolean; /** The website of the project, when it is on Ship and answers. Ship gives no address with a failed deploy. */ answers?: string }
 
 /** Where the app is now, in one word, and its address. A new version that failed leaves the one before it online. */
-export function stateOf({ app, page, isPractice, isUnknown }: Facts): { dot: StatusDotVariant; word: string; address?: string } {
+export function stateOf({ app, page, isPractice, isUnknown, answers }: Facts): { dot: StatusDotVariant; word: string; address?: string } {
   if (isPractice) return isBusy(app?.status) ? { dot: 'accent', word: 'Deploying' } : app?.status === 'failed' ? { dot: 'error', word: 'Failed' } : { dot: 'neutral', word: isUp(app) ? 'Practised' : 'Not deployed' };
   const address = app?.domain ?? (page?.online ? page.url.replace('https://', '') : undefined);
   if (isBusy(app?.status)) return { dot: 'accent', word: 'Deploying', address };
-  if (app?.status === 'failed') return { dot: 'error', word: 'Failed', address };
+  if (app?.status === 'failed') return { dot: 'error', word: 'Failed', address: address ?? answers };
   if (app?.sleeping) return { dot: 'neutral', word: 'Asleep', address };
   if (isUp(app) || page?.online) return { dot: 'success', word: 'Online', address };
   if (app?.status === 'stopped') return { dot: 'neutral', word: 'Stopped' };
@@ -67,6 +68,7 @@ function One({ p }: { p: Project }) {
   // Practice is about Ship's steps only. A real page of the repository is not part of it.
   const page = isPractice ? undefined : place?.page;
   const app = ship?.app ?? null;
+  const answers = isShipHost(p.site) && check.results.site?.state === 'ok' ? p.site : undefined;
   const isWaiting = Boolean(ship?.loading) || (check.busy && !place && !app);
   const start = app || isPractice ? 'ship' : page ? 'pages' : place?.fits ?? 'ship';
   // GitHub did not say if there is a page. Ship knows its own app, so this matters only without one.
@@ -81,11 +83,11 @@ function One({ p }: { p: Project }) {
         {ship.error && <Banner status="error" title="Ship did not answer" description={ship.error} endContent={(
           <HStack gap={2} wrap="wrap"><Button size="sm" label="Try again" clickAction={ship.again} /><Button size="sm" label="Open Ship" href={shipPage(p.repo, login)} target="_blank" rel="noopener" /></HStack>)} />}
         {unread && <Banner status="warning" title={unread} />}
-        <Now app={app} page={page} isPractice={isPractice} login={login} isUnknown={Boolean(ship.error || unread)} />
+        <Now app={app} page={page} isPractice={isPractice} login={login} isUnknown={Boolean(ship.error || unread)} answers={answers} />
         {canDeploy && setup.isHidden && <HiddenRepo repo={p.repo} />}
         {canDeploy && (
           <VStack gap={4}>
-            <Heading level={2}>{app?.domain ? 'Next version' : page && !app ? 'Your page' : 'Put it online'}</Heading>
+            <Heading level={2}>{app?.domain || (app && answers) ? 'Next version' : page && !app ? 'Your page' : 'Put it online'}</Heading>
             <DeployForm key={`${start}-${app?.deployId ?? ''}`} repo={p.repo} login={login} app={app} place={place} start={start} onDone={ship.again} isPractice={isPractice} />
           </VStack>
         )}
