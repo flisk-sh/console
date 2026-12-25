@@ -5,9 +5,10 @@ import { translator } from './translate.ts';
 import { words } from './uk-words.ts';
 
 const ATTRIBUTES = ['aria-label', 'aria-description', 'aria-roledescription', 'aria-valuetext', 'title', 'alt', 'placeholder'];
-// Code, what a person typed, and what says that it is not for translation.
+// Code, what a person typed, and what says that it is not for translation. Not `pre`: CodeBlock is one with its title inside, and its code
+// is in `code`.
 const NAMES = '[translate=no], [data-translate=no]';
-const LEAVE = 'pre, code, textarea, script, style, [contenteditable=true], [translate=no], [data-translate=no]';
+export const LEAVE = 'code, textarea, script, style, [contenteditable=true], [translate=no], [data-translate=no]';
 
 const translate = translator(words, isName);
 const hasLatin = (text: string) => /[A-Za-z]{2}/.test(text);
