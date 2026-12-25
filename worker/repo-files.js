@@ -67,6 +67,7 @@ export async function checkPlace(repo, { fetch: fetchFn = fetch } = {}) {
     return {
       check: 'place', state: 'ok', branch, folder: index?.includes('/') ? index.split('/')[0] : '.',
       ...(isBuilt ? { fits: 'ship', why: 'It has to be built first', needsBuild: true } : server ? { fits: 'ship', why: server } : index && { fits: 'pages', why: `It has ${index} and no server` }),
+      ...(server && !index && !page && { noPage: true }),
       ...(page && { page }),
     };
   } catch {

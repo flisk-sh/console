@@ -72,6 +72,8 @@ function pagesWire(repo: string, results: Results, busy: boolean | undefined, sa
   const add: Action = saved ? { label: 'Publish', opens: 'pages' } : open('Publish', newPageUrl(repo, place));
   if (place.closed) return plain('unknown', 'The repository is private or not there', add);
   if (place.needsBuild) return plain('ready', 'Not for this project. It has to be built first, and Ship does that');
+  // A saved project can still name a folder of its own in the window, such as reports.
+  if (place.noPage && !saved) return plain('ready', 'Not for this project. It has a server and no page file, such as index.html');
   if (!place.page) return plain('ready', place.fits === 'pages' && place.why ? `Fits this project. ${place.why}. Free and always on` : 'Free and always on, for files without a server', add);
   const address = place.page.url.replace('https://', '');
   return place.page.online ? { ...plain('on', address, saved ? { label: 'Manage', opens: 'pages' } : undefined), page: open('Open', place.page.url) }
