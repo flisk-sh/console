@@ -14,6 +14,10 @@ test('every screen of an app opens at its address, and only for signed-in people
   expect(new Set(APP_SCREENS.map((s) => findScreen(portal.screens, appPath('x', s.part))?.screen.path)).size).toBe(APP_SCREENS.length);
 });
 
+test('every screen has an address without an app, for the shared bar, where the person chooses one', () => {
+  for (const { part } of APP_SCREENS) if (part) expect(findScreen(portal.screens, `/${part}`)?.screen.needsSignIn).toBe(true);
+});
+
 test('the app and the screen are read from the address, so changing the app keeps the screen', () => {
   expect(readAppPath('/p/ab12')).toEqual({ id: 'ab12', part: '' });
   expect(readAppPath('/p/ab12/deploy')).toEqual({ id: 'ab12', part: 'deploy' });

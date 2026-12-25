@@ -5,6 +5,8 @@ import { CodeBracketSquareIcon as CodeSolid, HomeIcon as HomeSolid, RocketLaunch
 import { definePortal } from './kit/config.ts';
 import { ProjectsProvider, useLive } from './src/projects.tsx';
 
+const Choose = lazy(() => import('./src/pages/Choose.tsx'));
+
 export default definePortal({
   name: 'Flisk Platform',
   slug: 'platform',
@@ -27,6 +29,8 @@ export default definePortal({
     { path: '/p/:id', title: 'Project', page: lazy(() => import('./src/pages/Project.tsx')), needsSignIn: true },
     { path: '/p/:id/deploy', title: 'Deploy', page: lazy(() => import('./src/pages/Deploy.tsx')), needsSignIn: true },
     { path: '/p/:id/checks', title: 'Checks', page: lazy(() => import('./src/pages/Checks.tsx')), needsSignIn: true },
+    { path: '/deploy', title: 'Deploy', page: Choose, words: ['ship', 'pages', 'publish', 'деплой', 'викласти'], needsSignIn: true },
+    { path: '/checks', title: 'Checks', page: Choose, words: ['score', 'citable', 'readme', 'перевірки'], needsSignIn: true },
     { path: '/services', title: 'Other Flisk sites', page: lazy(() => import('./src/pages/Services.tsx')), words: ['products', 'catalog', 'сервіси', 'продукти'] },
     { path: '/connect', title: 'SDK and API', page: lazy(() => import('./src/pages/Connect.tsx')), words: ['code', 'keys', 'developer', 'код', 'ключі'] },
     { path: '/practice', title: 'Practice', page: lazy(() => import('./src/pages/Practice.tsx')), words: ['try', 'learn', 'sandbox', 'test', 'практика', 'спробувати'], needsSignIn: true },
