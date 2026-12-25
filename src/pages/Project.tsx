@@ -27,7 +27,7 @@ import { PracticeBanner } from '../PracticeBanner.tsx';
 import { TargetInput } from '../TargetInput.tsx';
 import { useProject } from '../useProject.ts';
 
-function One({ p }: { p: Project }) {
+function One({ one: p }: { one: Project }) {
   const { load, practise } = useProjects();
   const { login, isPractice, check, ship, known, setup, problem, setProblem, tryLook, lookNow, add, checkAgain } = useProject(p);
   const { results } = check;

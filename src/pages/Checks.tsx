@@ -15,7 +15,7 @@ import { useProject } from '../useProject.ts';
 
 const head = (title: string, about: string) => <VStack gap={0.5}><Heading level={2}>{title}</Heading><Text color="secondary">{about}</Text></VStack>;
 
-function One({ p }: { p: Project }) {
+function One({ one: p }: { one: Project }) {
   const { check, known, problem, add, checkAgain } = useProject(p);
   // `fixes` puts each advice of the check on its own line. The other screens show the first two in a sentence.
   const { todo, on, more } = splitWires(readWires(known).filter((s) => s.group === 'Check'));
