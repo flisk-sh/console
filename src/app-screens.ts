@@ -1,12 +1,13 @@
 // The screens of a chosen app (docs/adr/0017). The app is in the address, so a link opens the right screen and changing the app keeps it.
 // To add one: a line here, its file in src/pages, and its line in portal.config.tsx. The paths are the ones `platform:` names in
 // _data/catalog.yml of flisk-sh/flisk.si, so a site in the shared bar opens the screen that shows it.
-import { ClipboardDocumentCheckIcon, RocketLaunchIcon, RectangleStackIcon } from '@heroicons/react/24/outline';
-import { ClipboardDocumentCheckIcon as ChecksSolid, RocketLaunchIcon as RocketSolid, RectangleStackIcon as OverviewSolid } from '@heroicons/react/24/solid';
+import { ChatBubbleLeftRightIcon, ClipboardDocumentCheckIcon, RocketLaunchIcon, RectangleStackIcon } from '@heroicons/react/24/outline';
+import { ChatBubbleLeftRightIcon as ChatSolid, ClipboardDocumentCheckIcon as ChecksSolid, RocketLaunchIcon as RocketSolid, RectangleStackIcon as OverviewSolid } from '@heroicons/react/24/solid';
 import type { MenuItem } from '../kit/config.ts';
 
 export const APP_SCREENS = [
   { part: '', label: 'Overview', icon: RectangleStackIcon, selectedIcon: OverviewSolid },
+  { part: 'chat', label: 'Chat', icon: ChatBubbleLeftRightIcon, selectedIcon: ChatSolid },
   { part: 'deploy', label: 'Deploy', icon: RocketLaunchIcon, selectedIcon: RocketSolid },
   { part: 'checks', label: 'Checks', icon: ClipboardDocumentCheckIcon, selectedIcon: ChecksSolid },
 ] as const;

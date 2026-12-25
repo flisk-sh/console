@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import { findScreen } from '../kit/config.ts';
 import portal from '../portal.config.tsx';
 import { appMenu, appPath, APP_SCREENS, readAppPath } from '../src/app-screens.ts';
+import { aboutApp } from '../src/pages/Chat.tsx';
 import { stateOf } from '../src/pages/Deploy.tsx';
 
 test('every screen of an app opens at its address, and only for signed-in people', () => {
@@ -52,4 +53,19 @@ test('practice never has an address and is never online, also when the repositor
   const page = { url: 'https://pages.flisk.si/@a/b/', online: true };
   expect(stateOf({ app, page, isPractice: true })).toEqual({ dot: 'neutral', word: 'Practised' });
   expect(stateOf({ app: null, page, isPractice: true })).toEqual({ dot: 'neutral', word: 'Not deployed' });
+});
+
+test('Chat is told what the app is, and nothing it does not know', () => {
+  const all = aboutApp({ name: 'Shop', site: 'shop.dev', repo: 'ada/shop' });
+  expect(all.context).toBe('The person works on their own app "Shop". Its website: https://shop.dev. Its code: https://github.com/ada/shop.');
+  expect(all.suggestions).toHaveLength(3);
+  const bare = aboutApp({ name: 'Shop', site: '', repo: '' });
+  expect(bare.context).toBe('The person works on their own app "Shop".');
+  expect(bare.suggestions).toEqual(['What should I build next?']);
+});
+
+test('only Flisk Chat may be framed, and the platform by nobody', async () => {
+  const csp = /Content-Security-Policy: (.*)/.exec(await Bun.file('public/_headers').text())?.[1] ?? '';
+  expect(csp).toContain('frame-src https://chat.flisk.si;');
+  expect(csp).toContain("frame-ancestors 'none'");
 });

@@ -14,6 +14,8 @@ We store your projects: a name, a website address, a repository name, its links,
 
 When you open a project, we ask Ship whether its repository is online, in your name. When you press Deploy or Stop, we tell Ship to do it. Ship keeps its own record of your apps. We keep no copy.
 
+The Chat screen shows Flisk Chat in a window. It gets the name, the website and the repository of the project you opened, so its answers can be about them, and nothing else from us. What you write there goes to Flisk Chat, under its own sign-in.
+
 **Delete my data** in the account menu removes all of it at once. It does not stop or delete apps on Ship.
 
 account.flisk.si can ask this site for a copy of your projects, or to delete them, when you ask for that there. For an hour after a deletion we remember its GitHub number, so that a mistake cannot delete many people at once.

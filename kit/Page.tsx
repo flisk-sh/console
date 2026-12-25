@@ -34,6 +34,8 @@ export interface PageProps {
   /** Under the title and always in view: tabs, search, filters. */
   bar?: ReactNode;
   width?: keyof typeof WIDTH;
+  /** The content takes all the room, to the edges: a <Window>. */
+  isFilled?: boolean;
   panel?: PagePanel;
   children: ReactNode;
 }
@@ -50,7 +52,7 @@ function Panel({ title, onClose, children }: Omit<PagePanel, 'isOpen'>) {
   );
 }
 
-export function Page({ title, about, trail, mark, actions, bar, width = 'full', panel, children }: PageProps) {
+export function Page({ title, about, trail, mark, actions, bar, width = 'full', isFilled = false, panel, children }: PageProps) {
   const portal = useContext(PortalName);
   useEffect(() => { document.title = location.pathname === '/' ? homeTitle : `${title} · ${portal}`; }, [title, portal]);
   const isNarrow = useMediaQuery('(max-width: 1024px)');
@@ -62,7 +64,7 @@ export function Page({ title, about, trail, mark, actions, bar, width = 'full', 
     <>
       <Layout height="fill" contentWidth={WIDTH[width]}
         header={(
-          <LayoutHeader padding={padding} paddingBlockEnd={bar ? padding : 0} hasDivider={Boolean(bar)}>
+          <LayoutHeader padding={padding} paddingBlockEnd={bar || isFilled ? padding : 0} hasDivider={Boolean(bar) || isFilled}>
             <VStack gap={4}>
               {trail && <Breadcrumbs>{trail.map((t) => <BreadcrumbItem key={t.to} href={t.to}>{t.label}</BreadcrumbItem>)}<BreadcrumbItem isCurrent>{title}</BreadcrumbItem></Breadcrumbs>}
               <HStack gap={4} vAlign="center" wrap="wrap">
@@ -78,7 +80,7 @@ export function Page({ title, about, trail, mark, actions, bar, width = 'full', 
             </VStack>
           </LayoutHeader>
         )}
-        content={<LayoutContent padding={padding}>{children}</LayoutContent>}
+        content={<LayoutContent padding={isFilled ? 0 : padding}>{children}</LayoutContent>}
         end={panel?.isOpen && !isNarrow ? (
           <>
             <ResizeHandle isReversed hasDivider resizable={side.props} label="Resize the panel" />
