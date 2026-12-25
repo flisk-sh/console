@@ -41,8 +41,15 @@ export interface MenuSection {
 /** One result in search, next to the screens. */
 export interface Findable { id: string; label: string; group: string; to: string; icon: IconType; words?: string[]; about?: string }
 
+/** A choice of one thing. `now` is the address of the chosen one, left out when none is. */
+export interface Scope { label: string; placeholder: string; now?: string; options: { label: string; to: string }[] }
+
 /** What a portal only knows while it runs: a person's own projects, for example. */
 export interface Live {
+  /** What the menu is about right now: one of a person's projects, for example. It sits on top of the menu, and choosing another one opens its address. */
+  scope?: Scope;
+  /** Sections before the fixed menu: the screens of the chosen thing. */
+  first?: MenuSection[];
   /** Sections after the fixed menu. */
   menu?: MenuSection[];
   find?: Findable[];
