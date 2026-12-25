@@ -16,7 +16,7 @@ import { shipDeploy, shipHome, shipPage, shipStop, type PlaceId, type Result, ty
 import { isBuilt, isBusy, isSameDeploy, isUp, SHIP_STEPS } from './services.ts';
 import { folderProblem, newPageUrl, pageAddress, PLACES, slugOf, slugProblem, takeDownUrl } from './places.ts';
 
-interface ShipProps { repo: string; login?: string; app: ShipApp | null; onDone: () => Promise<void>; close: () => void; isPractice?: boolean; place?: Result }
+interface ShipProps { repo: string; login?: string; app: ShipApp | null; onDone: () => Promise<void>; /** Closes the window it is in. Left out on the Deploy screen, which stays. */ close?: () => void; isPractice?: boolean; place?: Result }
 
 /** Ship answered that it has no place to run the app. What that means, what to do there, and the way back (flisk-sh/ship ADR 0029). */
 function NeedsProvider({ repo, login, why, isFiles, onDeploy }: { repo: string; login?: string; why: string; isFiles: boolean; onDeploy: () => Promise<void> }) {
@@ -43,7 +43,7 @@ function ShipPart({ repo, login, app, onDone, close, isPractice, place }: ShipPr
   // The deploy that was there when Ship asked for a provider. A newer one means that it was solved in Ship.
   const [refusedAt, setRefusedAt] = useState<string>();
   const run = (action: (repo: string, isPractice?: boolean) => Promise<unknown>) => async () => {
-    try { await action(repo, isPractice); setProblem(null); await onDone(); close(); } catch (e) {
+    try { await action(repo, isPractice); setProblem(null); await onDone(); close?.(); } catch (e) {
       const refused = e instanceof CallError ? e : new CallError(wordsOf(e));
       setProblem(refused);
       setRefusedAt(app?.deployId);
@@ -55,7 +55,7 @@ function ShipPart({ repo, login, app, onDone, close, isPractice, place }: ShipPr
     return (
       <VStack gap={4}>
         <Banner status="info" title={`${SHIP_STEPS[app?.step ?? 0]}…`} description={isPractice ? 'These are the steps of a deploy. Nothing starts and nothing is public.' : 'Ship is putting it online. It takes a few minutes, and goes on when you leave this page.'} />
-        <HStack><Button variant="primary" label="Close" onClick={close} /></HStack>
+        {close && <HStack><Button variant="primary" label="Close" onClick={close} /></HStack>}
       </VStack>
     );
   }
@@ -128,30 +128,38 @@ function PagesPart({ repo, place }: { repo: string; place?: Result }) {
   );
 }
 
-interface Props { repo: string; login?: string; app: ShipApp | null; place?: Result; start: PlaceId; isOpen: boolean; setIsOpen: (o: boolean) => void; onDone: () => Promise<void>; isPractice?: boolean }
+interface FormProps extends ShipProps { start: PlaceId }
 
-/** No choice of a place in practice (Pages would put a real file in a real repository) and for an app that has to be built first (only Ship can). `start` is the place whose button was pressed. A place that is already online is managed, not chosen again. */
-export function DeployDialog({ repo, login, app, place, start, isOpen, setIsOpen, onDone, isPractice }: Props) {
+const isThere = ({ app, place, start, isPractice }: FormProps) => (isPractice || start === 'ship' ? isUp(app) : Boolean(place?.page));
+
+/** Where to, what that place needs, and the button: in a window on the project page, and as the Deploy screen.
+ *  No choice of a place in practice (Pages would put a real file in a real repository) and for an app that has to be built first (only
+ *  Ship can). `start` is the place whose button was pressed. A place that is already online is managed, not chosen again. */
+export function DeployForm(props: FormProps) {
+  const { repo, place, start, isPractice } = props;
   const [where, setWhere] = useState<PlaceId>(start);
-  const isOnline = isPractice || start === 'ship' ? isUp(app) : Boolean(place?.page);
+  const isOnline = isThere(props);
   const shown = isPractice ? 'ship' : isOnline ? start : where;
   return (
+    <VStack gap={6}>
+      {!isOnline && !isPractice && !place?.needsBuild && (
+        <RadioList label="Where should it go?" value={where} onChange={(v) => setWhere(v as PlaceId)}>
+          {PLACES.map((p) => (
+            <RadioListItem key={p.id} value={p.id} aria-label={`Flisk ${p.name}`} description={place?.fits === p.id ? <>{p.about} {place.why}.</> : p.about}
+              label={place?.fits === p.id ? <HStack gap={2} vAlign="center"><Text data-translate="no">{p.name}</Text><Badge variant="success" label="Fits this project" /></HStack> : <Text data-translate="no">{p.name}</Text>} />
+          ))}
+        </RadioList>
+      )}
+      {shown === 'ship' ? <ShipPart {...props} /> : <PagesPart repo={repo} place={place} />}
+    </VStack>
+  );
+}
+
+export function DeployDialog({ isOpen, setIsOpen, ...form }: FormProps & { isOpen: boolean; setIsOpen: (o: boolean) => void }) {
+  return (
     <Dialog isOpen={isOpen} onOpenChange={setIsOpen} width={520} purpose="form">
-      <Layout header={<DialogHeader title={isOnline ? repo : `Deploy ${repo}`} onOpenChange={setIsOpen} />} content={(
-        <LayoutContent>
-          <VStack gap={6}>
-            {!isOnline && !isPractice && !place?.needsBuild && (
-              <RadioList label="Where should it go?" value={where} onChange={(v) => setWhere(v as PlaceId)}>
-                {PLACES.map((p) => (
-                  <RadioListItem key={p.id} value={p.id} aria-label={`Flisk ${p.name}`} description={place?.fits === p.id ? `${p.about} ${place.why}.` : p.about}
-                    label={place?.fits === p.id ? <HStack gap={2} vAlign="center"><Text data-translate="no">{p.name}</Text><Badge variant="success" label="Fits this project" /></HStack> : <Text data-translate="no">{p.name}</Text>} />
-                ))}
-              </RadioList>
-            )}
-            {shown === 'ship' ? <ShipPart repo={repo} login={login} app={app} onDone={onDone} close={() => setIsOpen(false)} isPractice={isPractice} place={place} /> : <PagesPart repo={repo} place={place} />}
-          </VStack>
-        </LayoutContent>
-      )} />
+      <Layout header={<DialogHeader title={isThere(form) ? form.repo : `Deploy ${form.repo}`} onOpenChange={setIsOpen} />}
+        content={<LayoutContent><DeployForm {...form} close={() => setIsOpen(false)} /></LayoutContent>} />
     </Dialog>
   );
 }

@@ -22,8 +22,8 @@ const plain = (state: WireState, text: string, action?: Action): Wire => ({ stat
 const open = (label: string, href: string): Action => ({ label, href });
 const NEED_REPO = plain('ready', 'Add a repository to use this');
 
-function scored(result: Result | undefined, busy: boolean | undefined, { good, page, noun }: { good: number; page: Action; noun: string }): Wire | null {
-  if (!result) return busy ? plain('wait', 'Checking') : null;
+function scored(result: Result | undefined, busy: boolean | undefined, { good, page, noun }: { good: number; page: Action; noun: string }): Wire {
+  if (!result) return busy ? plain('wait', 'Checking') : plain('ready', 'Not checked yet');
   if (result.state !== 'ok') return plain('unknown', result.message ?? 'No answer');
   const score = result.score ?? 0;
   const fixes = result.fixes?.length ? `Fix first: ${result.fixes.slice(0, 2).join(', ')}` : '';

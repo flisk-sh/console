@@ -16,6 +16,7 @@ import { CheckCircleIcon as CheckSolid } from '@heroicons/react/24/solid';
 import { isShipHost } from '../worker/hosts.js';
 import { AnalyticsSteps, type AnalyticsProps } from './AnalyticsSteps.tsx';
 import { analyticsSite, shipHome, shipPage, type PlaceId, type Project, type Result, type ShipApp, type Target } from './api.ts';
+import { HiddenRepo } from './Connections.tsx';
 import { whereItGoes } from './places.ts';
 import { isBuilt, isBusy, isUp, SHIP_STEPS, stepOf } from './services.ts';
 import type { Setup as Facts, Step, StepState } from './setup.ts';
@@ -58,7 +59,7 @@ function PutOnline({ p, setup, app, login, place, isPractice, onDeploy, onLook, 
   return (
     <VStack gap={4}>
       {setup.online === 'failed' && <Banner status="error" title="The deploy failed" description={setup.problem ?? 'Ship has the log.'} />}
-      {setup.isHidden && <Banner status="warning" title={`GitHub does not show ${p.repo} to visitors`} description="Ship and Pages use public repositories. Check the name, or make the repository public." />}
+      {setup.isHidden && <HiddenRepo repo={p.repo} />}
       {setup.online !== 'failed' && (
         <Text>{isPractice ? 'Ship shows you the steps of a deploy. Nothing starts, and nothing is public.' : whereItGoes(place)}</Text>
       )}

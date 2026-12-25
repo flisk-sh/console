@@ -9,19 +9,23 @@ import { Icon } from '@astryxdesign/core/Icon';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { NavIcon } from '@astryxdesign/core/NavIcon';
 import { NavHeadingMenu, NavHeadingMenuItem } from '@astryxdesign/core/NavMenu';
+import { Selector } from '@astryxdesign/core/Selector';
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection, useSideNavCollapse, useSideNavRenderMode } from '@astryxdesign/core/SideNav';
 import { StatusDot } from '@astryxdesign/core/StatusDot';
 import { VStack } from '@astryxdesign/core/Stack';
 import { TopNav, TopNavHeading, TopNavItem, TopNavMenu } from '@astryxdesign/core/TopNav';
 import { ArrowRightStartOnRectangleIcon, ArrowsRightLeftIcon, ComputerDesktopIcon, MagnifyingGlassIcon, MoonIcon, PlusIcon, SunIcon, UserCircleIcon } from '@heroicons/react/24/outline';
-import type { Live, MenuItem, PortalConfig } from './config.ts';
+import type { Live, MenuItem, PortalConfig, Scope } from './config.ts';
 import { family } from './family.ts';
 import { useLook, type Mode } from './look.tsx';
+import { go } from './router.ts';
 import { signInUrl, switchUrl, useSession } from './session.tsx';
 import { PersonPicture } from './states.tsx';
 
 /** A page inside a section keeps that section's item lit: /projects/42 lights "Projects". */
 export const isOpen = (to: string | undefined, path: string) => Boolean(to) && (to === path || (to !== '/' && path.startsWith(`${to}/`)));
+/** With /p/1 and /p/1/deploy in one list, only the closer one is lit. */
+export const isLit = (to: string | undefined, path: string, list: MenuItem[]) => isOpen(to, path) && !list.some((o) => o.to !== to && o.to?.startsWith(`${to}/`) && isOpen(o.to, path));
 const holds = (item: MenuItem, path: string): boolean => isOpen(item.to, path) || Boolean(item.items?.some((i) => holds(i, path)));
 
 const mark = ({ count, status }: MenuItem) => (count ? <Badge label={count} /> : status ? <StatusDot variant={status.variant} label={status.label} /> : undefined);
@@ -29,7 +33,7 @@ const mark = ({ count, status }: MenuItem) => (count ? <Badge label={count} /> :
 export function MenuItems({ items, path }: { items: MenuItem[]; path: string }) {
   return items.map((item) => (
     <SideNavItem key={item.to ?? item.label} label={item.label} href={item.to} icon={item.icon} selectedIcon={item.selectedIcon}
-      isSelected={isOpen(item.to, path) && !item.items?.some((i) => holds(i, path))} endContent={mark(item)}
+      isSelected={isLit(item.to, path, items) && !item.items?.some((i) => holds(i, path))} endContent={mark(item)}
       collapsible={item.items ? { defaultIsCollapsed: !holds(item, path) } : undefined}>
       {item.items && <MenuItems items={item.items} path={path} />}
     </SideNavItem>
@@ -71,8 +75,17 @@ const Switcher = ({ name }: { name: string }) => (
 
 const Mark = ({ config }: { config: PortalConfig }) => <NavIcon icon={<Icon icon={config.icon} size="sm" />} />;
 
-/** The button and the search on top. A closed sidebar has room for their icons only. */
-function Top({ config, onSearch }: { config: PortalConfig; onSearch: () => void }) {
+/** The chosen thing the menu is about. A closed sidebar has no room for its name, so there it is chosen after opening the sidebar. */
+function Choice({ scope: { label, placeholder, now, options } }: { scope: Scope }) {
+  const { closeMobileNav } = useAppShellMobile();
+  return (
+    <Selector label={label} isLabelHidden placeholder={placeholder} width="100%" value={now} hasSearch={options.length > 8}
+      options={options.map((o) => ({ value: o.to, label: o.label }))} onChange={(to) => { if (to && to !== now) { closeMobileNav(); go(to); } }} />
+  );
+}
+
+/** The choice, the button and the search on top. A closed sidebar has room for icons only. */
+function Top({ config, live, onSearch }: { config: PortalConfig; live: Live; onSearch: () => void }) {
   const { isCollapsed } = useSideNavCollapse();
   const { who } = useSession();
   const create = config.create?.needsSignIn && !who ? undefined : config.create;
@@ -88,6 +101,7 @@ function Top({ config, onSearch }: { config: PortalConfig; onSearch: () => void 
   }
   return (
     <VStack gap={2}>
+      {live.scope && <Choice scope={live.scope} />}
       {create && <Button label={create.label} variant="primary" width="100%" icon={plus} href={create.to} />}
       <Button label="Search" variant="secondary" width="100%" icon={search} onClick={onSearch} tooltip="Command or Ctrl + K" />
     </VStack>
@@ -107,12 +121,12 @@ export function Sidebar({ config, live, path, onSearch, hasHeading = true }: { c
   return (
     <SideNav collapsible resizable={{ defaultWidth: 264, minWidth: 220, maxWidth: 400, autoSaveId: `${config.slug}_sidebar` }}
       header={hasHeading ? <SideNavHeading heading={config.name} headingHref="/" icon={<Mark config={config} />} menu={<Switcher name={config.name} />} /> : undefined}
-      topContent={<Top config={config} onSearch={search} />}
+      topContent={<Top config={config} live={live} onSearch={search} />}
       footer={<Account live={live} />}
       footerIcons={isMobile
         ? <BarSearch onSearch={onSearch} />
         : config.links.map((l) => <IconButton key={l.label} label={l.label} tooltip={l.label} variant="ghost" size="sm" href={l.href} target="_blank" rel="noopener" icon={<Icon icon={l.icon} size="sm" />} />)}>
-      {[...config.menu, ...(live.menu ?? [])].map((section, i) => [
+      {[...(live.first ?? []), ...config.menu, ...(live.menu ?? [])].map((section, i) => [
         i > 0 && section.isTitleHidden && <Divider key={`${section.title}-line`} />,
         <SideNavSection key={section.title} title={section.title} isHeaderHidden={section.isTitleHidden}><MenuItems items={section.items} path={path} /></SideNavSection>,
       ])}

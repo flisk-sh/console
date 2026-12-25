@@ -2,12 +2,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { FolderIcon, LanguageIcon, Squares2X2Icon, TrashIcon } from '@heroicons/react/24/outline';
-import { FolderIcon as FolderSolid } from '@heroicons/react/24/solid';
 import type { Live } from '../kit/config.ts';
 import { go, useRoute } from '../kit/router.ts';
 import { useSession, wordsOf } from '../kit/session.tsx';
 import { addProject, deleteMyData, leavePractice, listProjects, practiceState, resetPractice, startPractice, type PracticeState, type Project, type Target } from './api.ts';
 import catalog from './data/catalog.json';
+import { appMenu, appPath, readAppPath } from './app-screens.ts';
 import { inLanguage, keepNames, otherLanguage, say } from './language.ts';
 
 interface Shared {
@@ -69,15 +69,18 @@ export function useLive(): Live {
   const { path, query } = useRoute();
   const to = inLanguage(otherLanguage.lang, path, query);
   const services = useMemo(findServices, []);
+  const open = readAppPath(path);
+  const app = projects?.find((p) => p.id === open?.id);
+  const part = app ? open?.part : '';
   // The address has another language now: the page is opened again in it (language.ts reads it).
   const asked = query.get('lang');
   useEffect(() => { if (asked === otherLanguage.lang) location.reload(); }, [asked]);
   return useMemo(() => ({
-    menu: [
-      ...(projects?.length ? [{ title: 'Projects', items: projects.map((p) => ({ label: p.name, to: `/p/${p.id}`, icon: FolderIcon, selectedIcon: FolderSolid })) }] : []),
-      { title: 'Language', items: [{ label: otherLanguage.label, to, icon: LanguageIcon }] },
-    ],
+    // One app is chosen, and the menu is about it. Choosing another one keeps the screen (docs/adr/0017).
+    scope: projects?.length ? { label: 'Your project', placeholder: 'Choose a project', now: app && appPath(app.id, part), options: projects.map((p) => ({ label: p.name, to: appPath(p.id, part) })) } : undefined,
+    first: app && [{ title: 'Your project', isTitleHidden: true, items: appMenu(app.id) }],
+    menu: [{ title: 'Language', items: [{ label: otherLanguage.label, to, icon: LanguageIcon }] }],
     find: [...(projects ?? []).map((p) => ({ id: p.id, label: p.name, group: 'Projects', to: `/p/${p.id}`, icon: FolderIcon, words: [p.site, p.repo] })), ...services],
     account: [{ label: 'Delete my data…', icon: TrashIcon, variant: 'destructive', onClick: askDelete }],
-  }), [projects, askDelete, to, services]);
+  }), [projects, app, part, askDelete, to, services]);
 }

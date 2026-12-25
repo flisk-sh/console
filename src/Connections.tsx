@@ -1,6 +1,7 @@
 // The list the platform is built around: every service a site can use, and what the live check says about each.
 import { useState, type ReactNode } from 'react';
 import { Avatar } from '@astryxdesign/core/Avatar';
+import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { List, ListItem } from '@astryxdesign/core/List';
@@ -34,11 +35,14 @@ function Act({ action, s, onOpen }: { action: Action; s: Connected; onOpen?: OnO
   return opens ? <Button {...props} onClick={() => onOpen?.(opens)} /> : <Button {...props} href={action.href} target="_blank" rel="noopener" />;
 }
 
-function Rows({ wires, onOpen, header }: { wires: Connected[]; onOpen?: OnOpen; header?: ReactNode }) {
+/** `fixes`: the live check, to give each advice its own line in place of one sentence with the first two. */
+export function Rows({ wires, onOpen, header, fixes }: { wires: Connected[]; onOpen?: OnOpen; header?: ReactNode; fixes?: Results }) {
   const isPhone = useMediaQuery('(max-width: 767px)');
   return (
     <List hasDividers edge="flush" header={header}>
       {wires.map((s) => {
+        const advice = fixes?.[s.id]?.fixes ?? [];
+        const about = advice.length ? <VStack gap={0.5}><Text type="supporting" color="secondary">To fix:</Text>{advice.map((f) => <Text key={f} type="supporting" color="secondary">{f}</Text>)}</VStack> : <Text type="supporting" color="secondary">{s.wire.text}</Text>;
         const buttons = [
           s.wire.page && <Act key="page" action={s.wire.page} s={s} />,
           s.wire.action && <Act key="action" action={s.wire.action} s={s} onOpen={onOpen} />,
@@ -46,7 +50,7 @@ function Rows({ wires, onOpen, header }: { wires: Connected[]; onOpen?: OnOpen; 
         return (
           <ListItem key={s.id} startContent={<Avatar src={s.icon} alt="" name={s.product} shape="rounded" size="md" tooltip={false} />}
             label={<HStack gap={2} vAlign="center" wrap="wrap"><Text weight="semibold">{s.name}</Text><Text type="supporting" color="secondary" data-translate="no">{s.product}</Text></HStack>}
-            description={isPhone ? <VStack gap={2}><Text type="supporting" color="secondary">{s.wire.text}</Text><Status s={s} /></VStack> : s.wire.text}
+            description={isPhone ? <VStack gap={2}>{about}<Status s={s} /></VStack> : about}
             endContent={isPhone ? <VStack gap={2} hAlign="end">{buttons}</VStack> : <HStack gap={4} vAlign="center"><Status s={s} /><HStack gap={2}>{buttons}</HStack></HStack>} />
         );
       })}
@@ -83,6 +87,11 @@ export function Others({ hide, onOpen, ...known }: Known & { hide: string[]; onO
     </VStack>
   );
 }
+
+/** Ship and Pages read the repository as a visitor does. */
+export const HiddenRepo = ({ repo }: { repo: string }) => (
+  <Banner status="warning" title={`GitHub does not show ${repo} to visitors`} description="Ship and Pages use public repositories. Check the name, or make the repository public." />
+);
 
 /** Is the site up: a dot and a word next to the title. Nothing without a website or before the first answer. */
 export function UpMark({ site, results }: { site: string; results: Results }) {
