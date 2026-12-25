@@ -79,6 +79,12 @@ describe('calls to Ship', () => {
     const { body } = await call(`/api/ship/deployments/${'c'.repeat(16)}`, { env: makeEnv(fakeShip()) });
     expect(body).toEqual({ id: 'c'.repeat(16), status: 'running', step: 2, reason: null, domain: null });
   });
+  test('its log comes only when it is asked for, and nothing else with it', async () => {
+    const ship = fakeShip();
+    expect((await call(`/api/ship/deployments/${'c'.repeat(16)}?log=1`, { env: makeEnv(ship) })).body).toEqual({ log: 'secret log' });
+    expect(ship.calls).toMatchObject([{ action: 'deployment_read' }]);
+    expect((await call(`/api/ship/deployments/${'c'.repeat(16)}?log=1`, { env: makeEnv(ship), anonymous: true })).status).toBe(401);
+  });
   test('stop acts on the app of that repository only', async () => {
     const ship = fakeShip({ projects: [app()] });
     expect((await call('/api/ship/stop', { env: makeEnv(ship), body: { repo: 'ana/shop' } })).body).toEqual({ stopped: true });

@@ -1,5 +1,5 @@
 // What every screen of one project knows: the live check, what Ship says, and the look at the page after a deploy ends here.
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSession, wordsOf } from '../kit/session.tsx';
 import type { Project } from './api.ts';
 import { useProjects } from './projects.tsx';
@@ -41,6 +41,7 @@ export function useProject(p: Project) {
   const isNew = isTagNews(setup, p.tag);
   useEffect(() => { if (isNew) void lookNow(); }, [isNew, lookNow]);
 
-  const checkAgain = () => { check.again(); void ship?.again(); void lookNow(); };
-  return { login: who?.login, isPractice, check, ship, known, setup, problem, setProblem, tryLook, lookNow, add, checkAgain };
+  const [turn, setTurn] = useState(0);
+  const checkAgain = () => { setTurn((n) => n + 1); check.again(); void ship?.again(); void lookNow(); };
+  return { login: who?.login, isPractice, check, ship, known, setup, problem, setProblem, tryLook, lookNow, add, checkAgain, turn };
 }

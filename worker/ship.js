@@ -32,9 +32,11 @@ export function shipClient(env, who, now = Date.now(), practice = null) {
     const p = mine.find((x) => x.target === 'fleet') ?? mine[0];
     return p ? { id: p.id, target: p.target, deployId: p.deployId, status: p.status, sleeping: p.sleeping, isStatic: Boolean(p.static), domain: hostOf(p.shortDomain || p.domain), address: hostOf(p.domain), stopAfterMinutes } : null;
   };
-  const deployment = async (id) => {
+  /** Its state, or with `hasLog` only the end of its log: that is asked for by a press, and not with every look at a running deploy. */
+  const deployment = async (id, hasLog = false) => {
     if (!ID.test(id)) throw new ServiceError(404, 'Not found.');
     const d = await call('deployment_read', { id });
+    if (hasLog) return { log: String(d.log ?? '').slice(-20_000) };
     return { id: d.id, status: d.status, step: d.step, reason: d.reason, domain: hostOf(d.shortDomain || d.domain) };
   };
   return {

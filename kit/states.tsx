@@ -43,15 +43,16 @@ export function Missing() {
   );
 }
 
-export function SignIn({ name, icon, reason }: { name: string; icon: IconType; reason?: string }) {
+/** In place of a page for signed-in people. `title` is that page, so a person who pressed Deploy reads what the sign-in is for. */
+export function SignIn({ name, title, icon }: { name: string; title: string; icon: IconType }) {
   return (
-    <Center axis="both" minHeight="80dvh">
+    <Center axis="both" minHeight="80dvh" padding={4}>
       <Card padding={8} maxWidth={400} width="100%">
         <VStack gap={6} hAlign="center">
           <Icon icon={icon} size="lg" />
           <VStack gap={2} hAlign="center">
-            <Heading level={1} justify="center">Sign in to {name}</Heading>
-            <Text color="secondary" justify="center">{reason ?? 'You need a GitHub account. We see your name there, never your password or email.'}</Text>
+            <Heading level={1} justify="center">{title}</Heading>
+            <Text color="secondary" justify="center">{`Sign in to ${name} to open this page. You need a GitHub account. We see your name there, never your password or email.`}</Text>
           </VStack>
           <Button label="Continue with GitHub" variant="primary" size="lg" width="100%" href={signInUrl()} />
         </VStack>

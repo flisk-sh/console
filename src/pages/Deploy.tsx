@@ -1,41 +1,55 @@
 // Deploy, for the chosen app: where it is, what is going on, and the button. Ship and Pages do the work (docs/adr/0006, 0012 and 0017).
+import { useEffect, useState } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
+import { CodeBlock } from '@astryxdesign/core/CodeBlock';
+import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { Link } from '@astryxdesign/core/Link';
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
-import { StatusDot, type StatusDotVariant } from '@astryxdesign/core/StatusDot';
+import { StatusDot } from '@astryxdesign/core/StatusDot';
 import { Step, Stepper } from '@astryxdesign/core/Stepper';
 import { Heading, Text } from '@astryxdesign/core/Text';
-import { isShipHost } from '../../worker/hosts.js';
 import { Page } from '../../kit/Page.tsx';
-import { LoadingRows } from '../../kit/states.tsx';
-import { shipHome, shipPage, type Project, type Result, type ShipApp } from '../api.ts';
+import { Failed, LoadingRows } from '../../kit/states.tsx';
+import { shipHome, shipPage, type Project } from '../api.ts';
 import { appScreen, trailOf } from '../AppScreen.tsx';
 import { HiddenRepo } from '../Connections.tsx';
 import { DeployForm } from '../DeployDialog.tsx';
+import { deployFacts, stateOf, type DeployFacts } from '../deploy-state.ts';
 import { FailedDeploy } from '../FailedDeploy.tsx';
 import { PracticeBanner } from '../PracticeBanner.tsx';
-import { isBusy, isUp, SHIP_STEPS } from '../services.ts';
+import { isBusy, SHIP_STEPS } from '../services.ts';
+import { useAsked } from '../ServiceScreen.tsx';
 import { TargetInput } from '../TargetInput.tsx';
 import { useProject } from '../useProject.ts';
 
-interface Facts { app: ShipApp | null; page?: Result['page']; isPractice?: boolean; /** Ship or GitHub did not answer, so "not deployed" would be a guess. */ isUnknown?: boolean; /** The website of the project, when it is on Ship and answers. Ship gives no address with a failed deploy. */ answers?: string }
-
-/** Where the app is now, in one word, and its address. A new version that failed leaves the one before it online. */
-export function stateOf({ app, page, isPractice, isUnknown, answers }: Facts): { dot: StatusDotVariant; word: string; address?: string } {
-  if (isPractice) return isBusy(app?.status) ? { dot: 'accent', word: 'Deploying' } : app?.status === 'failed' ? { dot: 'error', word: 'Failed' } : { dot: 'neutral', word: isUp(app) ? 'Practised' : 'Not deployed' };
-  const address = app?.domain ?? (page?.online ? page.url.replace('https://', '') : undefined);
-  if (isBusy(app?.status)) return { dot: 'accent', word: 'Deploying', address };
-  if (app?.status === 'failed') return { dot: 'error', word: 'Failed', address: address ?? answers };
-  if (app?.sleeping) return { dot: 'neutral', word: 'Asleep', address };
-  if (isUp(app) || page?.online) return { dot: 'success', word: 'Online', address };
-  if (app?.status === 'stopped') return { dot: 'neutral', word: 'Stopped' };
-  if (page) return { dot: 'warning', word: 'Not online yet' };
-  return { dot: 'neutral', word: isUnknown ? 'Could not check' : 'Not deployed' };
+const READ_AGAIN_MS = 10_000;
+/** The end of Ship's log for one deploy, read when it is opened, and again and again while the deploy runs. */
+function Log({ id, isRunning }: { id: string; isRunning: boolean }) {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <Collapsible isOpen={isOpen} onOpenChange={setIsOpen} trigger={<Text weight="medium">Log</Text>}>
+      {isOpen && <LogText id={id} isRunning={isRunning} />}
+    </Collapsible>
+  );
+}
+function LogText({ id, isRunning }: { id: string; isRunning: boolean }) {
+  // The end of the deploy is one more turn, for its last lines.
+  const { data, error, load } = useAsked<{ log: string }>(`/api/ship/deployments/${id}?log=1`, isRunning ? 0 : 1);
+  useEffect(() => {
+    if (!isRunning) return undefined;
+    const timer = setInterval(() => { if (!document.hidden) void load(); }, READ_AGAIN_MS);
+    return () => clearInterval(timer);
+  }, [isRunning, load]);
+  if (error && !data) return <Failed message={error} onRetry={() => { void load(); }} />;
+  if (!data) return <LoadingRows rows={3} label="Loading the log" />;
+  return data.log ? <CodeBlock code={data.log} width="100%" isWrapped size="sm" maxHeight={360} hasLanguageLabel={false} /> : <Text color="secondary">The log is empty.</Text>;
 }
 
-function Now({ login, ...facts }: Facts & { login?: string }) {
+const FROM = { name: 'Flisk Ship', picture: 'ship' };
+
+function Now({ login, ...facts }: DeployFacts & { login?: string }) {
   const { app, isPractice, isUnknown } = facts;
   const { dot, word, address } = stateOf(facts);
   const none = isPractice ? 'Practice gives no real address' : isUnknown ? 'It could not be checked if the app is online' : 'No address yet';
@@ -49,7 +63,7 @@ function Now({ login, ...facts }: Facts & { login?: string }) {
               <HStack gap={2} vAlign="center" role="status"><StatusDot variant={dot} label={word} /><Text color="secondary">{word}</Text></HStack>
             </VStack>
           </StackItem>
-          {app && !isPractice && <Button label="Log and earlier deploys in Ship" href={shipHome(login)} target="_blank" rel="noopener" />}
+          {app && !isPractice && <Button label="Earlier deploys in Ship" href={shipHome(login)} target="_blank" rel="noopener" />}
         </HStack>
         {isBusy(app?.status) && (
           <Stepper label="Steps of the deploy" orientation="vertical" activeStep={app?.step ?? 0}>
@@ -58,21 +72,20 @@ function Now({ login, ...facts }: Facts & { login?: string }) {
         )}
         {app?.status === 'failed' && <FailedDeploy reason={app.reason} />}
         {app?.status === 'failed' && address && <Text>The version before it is still online.</Text>}
+        {app?.deployId && <Log key={app.deployId} id={app.deployId} isRunning={isBusy(app.status)} />}
       </VStack>
     </Card>
   );
 }
 
 function One({ one: p }: { one: Project }) {
-  const { login, isPractice, check, ship, setup, problem, add, checkAgain } = useProject(p);
+  const { login, isPractice, check, ship, known, setup, problem, add, checkAgain } = useProject(p);
   const place = check.results.place;
-  // Practice is about Ship's steps only. A real page of the repository is not part of it.
-  const page = isPractice ? undefined : place?.page;
+  const facts = deployFacts(known);
+  const { page, answers } = facts;
   const app = ship?.app ?? null;
-  const answers = isShipHost(p.site) && check.results.site?.state === 'ok' ? p.site : undefined;
   const isWaiting = Boolean(ship?.loading) || (check.busy && !place && !app);
   const start = app || isPractice ? 'ship' : page ? 'pages' : place?.fits ?? 'ship';
-  // GitHub did not say if there is a page. Ship knows its own app, so this matters only without one.
   const unread = !isPractice && !app && place?.state !== 'ok' ? place?.message ?? check.error : '';
   const body = () => {
     if (!p.repo) return <TargetInput label="Add its GitHub repository" description="Ship and Pages take the code from there" placeholder="owner/repo" button="Add" want="repo" onTarget={add} />;
@@ -84,7 +97,7 @@ function One({ one: p }: { one: Project }) {
         {ship.error && <Banner status="error" title="Ship did not answer" description={ship.error} endContent={(
           <HStack gap={2} wrap="wrap"><Button size="sm" label="Try again" clickAction={ship.again} /><Button size="sm" label="Open Ship" href={shipPage(p.repo, login)} target="_blank" rel="noopener" /></HStack>)} />}
         {unread && <Banner status="warning" title={unread} />}
-        <Now app={app} page={page} isPractice={isPractice} login={login} isUnknown={Boolean(ship.error || unread)} answers={answers} />
+        <Now {...facts} login={login} />
         {canDeploy && setup.isHidden && <HiddenRepo repo={p.repo} />}
         {canDeploy && (
           <VStack gap={4}>
@@ -96,7 +109,7 @@ function One({ one: p }: { one: Project }) {
     );
   };
   return (
-    <Page title="Deploy" trail={trailOf(p)} about={p.repo || undefined} width="mixed"
+    <Page title="Deploy" trail={trailOf(p)} about={p.repo || undefined} from={FROM} width="mixed"
       actions={p.repo ? <Button label="Check again" onClick={checkAgain} isDisabled={check.busy} /> : undefined}>
       <VStack gap={8}>
         <PracticeBanner />

@@ -17,10 +17,12 @@ export function aboutApp({ name, site, repo }: Pick<Project, 'name' | 'site' | '
   };
 }
 
+const FROM = { name: 'Flisk Chat', picture: 'chat' };
+
 function One({ one: p }: { one: Project }) {
   const about = useMemo(() => aboutApp(p), [p]);
   return (
-    <Page title="Chat" trail={trailOf(p)} isFilled actions={<Button label="Open Flisk Chat" href="https://chat.flisk.si/" target="_blank" rel="noopener" />}>
+    <Page title="Chat" trail={trailOf(p)} from={FROM} isFilled actions={<Button label="Open Flisk Chat" href="https://chat.flisk.si/" target="_blank" rel="noopener" />}>
       <Window title="Flisk Chat" src="https://chat.flisk.si/embed" tell={about} />
     </Page>
   );

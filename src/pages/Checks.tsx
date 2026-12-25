@@ -15,12 +15,14 @@ import { useProject } from '../useProject.ts';
 
 const head = (title: string, about: string) => <VStack gap={0.5}><Heading level={2}>{title}</Heading><Text color="secondary">{about}</Text></VStack>;
 
+const FROM = { name: 'Citable, Link Preview, README Score, Email Score', picture: 'checks' };
+
 function One({ one: p }: { one: Project }) {
   const { check, known, problem, add, checkAgain } = useProject(p);
   // `fixes` puts each advice of the check on its own line. The other screens show the first two in a sentence.
   const { todo, on, more } = splitWires(readWires(known).filter((s) => s.group === 'Check'));
   return (
-    <Page title="Checks" trail={trailOf(p)} about={lastCheck(known)} mark={<UpMark site={p.site} results={check.results} />} width="mixed"
+    <Page title="Checks" trail={trailOf(p)} about={lastCheck(known)} from={FROM} mark={<UpMark site={p.site} results={check.results} />} width="mixed"
       actions={<Button label="Check again" onClick={checkAgain} isDisabled={check.busy} />}>
       <VStack gap={8}>
         <PracticeBanner />

@@ -86,7 +86,7 @@ function ShipPart({ repo, login, app, onDone, close, isPractice, place }: ShipPr
       <HStack gap={2} wrap="wrap">
         <Button variant="primary" label={up ? 'Deploy again' : 'Deploy'} clickAction={run(shipDeploy)} />
         {app?.status === 'live' && app.target !== 'sevalla' && !app.isStatic && <Button label="Stop the app" clickAction={run(shipStop)} />}
-        {!isPractice && <Button variant="ghost" label={isFiles ? 'Open Ship' : 'Secrets and log in Ship'} href={app ? shipHome(login) : shipPage(repo, login)} target="_blank" rel="noopener" />}
+        {!isPractice && <Button variant="ghost" label={isFiles ? 'Open Ship' : 'Secrets in Ship'} href={app ? shipHome(login) : shipPage(repo, login)} target="_blank" rel="noopener" />}
       </HStack>
     </VStack>
   );

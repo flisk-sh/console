@@ -3,6 +3,7 @@
 //   narrow             the panel opens as a sheet from the bottom
 //   phone (under 768)  the menu is a drawer (AppShell does that)
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
+import { Avatar } from '@astryxdesign/core/Avatar';
 import { BottomSheet } from '@astryxdesign/core/BottomSheet';
 import { BreadcrumbItem, Breadcrumbs } from '@astryxdesign/core/Breadcrumbs';
 import { IconButton } from '@astryxdesign/core/IconButton';
@@ -12,6 +13,7 @@ import { ResizeHandle, useResizable } from '@astryxdesign/core/Resizable';
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
+import { pictureUrl } from './config.ts';
 
 /** Tables and charts take the room there is; text, forms and settings are easier to read when they are narrow. */
 const WIDTH = { full: undefined, mixed: 960, text: 640 } as const;
@@ -27,6 +29,8 @@ export interface PageProps {
   about?: string;
   /** The way back up: [{ label: 'Projects', to: '/projects' }]. The page itself is added. */
   trail?: { label: string; to: string }[];
+  /** The Flisk service that does the work of this page, with its picture as in the menu: { name: 'Flisk Ship', picture: 'ship' }. */
+  from?: { name: string; picture: string };
   /** Next to the title: a status, a label. */
   mark?: ReactNode;
   /** At most one primary button. */
@@ -52,7 +56,7 @@ function Panel({ title, onClose, children }: Omit<PagePanel, 'isOpen'>) {
   );
 }
 
-export function Page({ title, about, trail, mark, actions, bar, width = 'full', isFilled = false, panel, children }: PageProps) {
+export function Page({ title, about, from, trail, mark, actions, bar, width = 'full', isFilled = false, panel, children }: PageProps) {
   const portal = useContext(PortalName);
   useEffect(() => { document.title = location.pathname === '/' ? homeTitle : `${title} · ${portal}`; }, [title, portal]);
   const isNarrow = useMediaQuery('(max-width: 1024px)');
@@ -72,6 +76,7 @@ export function Page({ title, about, trail, mark, actions, bar, width = 'full', 
                   <VStack gap={1}>
                     <HStack gap={3} vAlign="center" wrap="wrap"><Heading level={1}>{title}</Heading>{mark}</HStack>
                     {about && <Text color="secondary">{about}</Text>}
+                    {from && <HStack gap={2} vAlign="center"><Avatar src={pictureUrl(from.picture)} alt="" name={from.name} shape="rounded" size="xsm" tooltip={false} aria-hidden="true" /><Text type="supporting" color="secondary" data-translate="no">{from.name}</Text></HStack>}
                   </VStack>
                 </StackItem>
                 {actions && <HStack gap={2} wrap="wrap">{actions}</HStack>}

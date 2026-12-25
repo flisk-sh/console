@@ -7,7 +7,7 @@ import { whyFailed } from './deploy-reason.ts';
 export function FailedDeploy({ reason }: { reason?: string | null }) {
   const why = whyFailed(reason);
   return (
-    <Banner status="error" title="The deploy failed" description={!reason ? 'Ship has the log.' : (
+    <Banner status="error" title="The deploy failed" description={!reason ? 'The log says why.' : (
       <VStack gap={2}>
         {why && <Text size="sm">{why}</Text>}
         <Text size="sm" data-translate="no">{reason}</Text>

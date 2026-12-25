@@ -8,12 +8,12 @@ import { ServerStackIcon } from '@heroicons/react/24/outline';
 import { Empty } from '../../kit/states.tsx';
 import { stopComputer, type Computer, type ComputersAnswer, type Project } from '../api.ts';
 import { appScreen } from '../AppScreen.tsx';
-import { dayOf } from '../days.ts';
+import { agoOf } from '../days.ts';
 import { useProjects } from '../projects.tsx';
 import { Problem, ServiceScreen, useAsked, useSure } from '../ServiceScreen.tsx';
 
-const SERVICE = { name: 'Fleet', url: 'https://fleet.flisk.si/' };
-export const sizeOf = (c: Computer) => [`${c.cpu} CPU, ${c.ram} GB`, c.pricePerHour === null ? '' : `$${c.pricePerHour} an hour`, `Started ${dayOf(c.started)}`].filter(Boolean).join(' · ');
+const SERVICE = { name: 'Flisk Fleet', url: 'https://fleet.flisk.si/', picture: 'fleet' };
+export const sizeOf = (c: Computer) => [`${c.cpu} CPU, ${c.ram} GB`, c.pricePerHour === null ? '' : `$${c.pricePerHour} an hour`, `Started ${agoOf(c.started)}`].filter(Boolean).join(' · ');
 
 // Fleet keeps every computer it did not see stop, so this list could go back a year.
 const MOST = 10;
