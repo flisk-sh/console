@@ -15,7 +15,8 @@ import { BeakerIcon, CheckCircleIcon, MinusCircleIcon } from '@heroicons/react/2
 import { CheckCircleIcon as CheckSolid } from '@heroicons/react/24/solid';
 import { isShipHost } from '../worker/hosts.js';
 import { AnalyticsSteps, type AnalyticsProps } from './AnalyticsSteps.tsx';
-import { analyticsSite, shipHome, shipPage, type PlaceId, type Project, type Result, type ShipApp, type Target } from './api.ts';
+import { shipPage, type PlaceId, type Project, type Result, type ShipApp, type Target } from './api.ts';
+import { apps } from './app-screens.ts';
 import { HiddenRepo } from './Connections.tsx';
 import { whereItGoes } from './places.ts';
 import { isBuilt, isBusy, isUp, SHIP_STEPS, stepOf } from './services.ts';
@@ -40,7 +41,7 @@ const mark = (state: StepState): ReactNode => (state === 'done' ? <Icon icon={Ch
 
 function PutOnline({ p, setup, app, login, place, isPractice, onDeploy, onLook, onAskShip }: Props) {
   const start = setup.fits ?? 'ship';
-  const log = <Button variant="ghost" label="Open the log in Ship" href={shipHome(login)} target="_blank" rel="noopener" />;
+  const log = <Button variant="ghost" label="See the log" href={apps.path(p.id, 'deploy')} />;
   if (setup.online === 'working') {
     const at = app?.step ?? 0;
     return <HStack gap={3} vAlign="center"><Spinner size="sm" aria-label="Ship is working" /><Text>{`Step ${at + 1} of ${SHIP_STEPS.length}: ${SHIP_STEPS[at]?.toLowerCase()}. It takes a few minutes, and goes on when you leave this page.`}</Text></HStack>;
@@ -58,7 +59,7 @@ function PutOnline({ p, setup, app, login, place, isPractice, onDeploy, onLook, 
   }
   return (
     <VStack gap={4}>
-      {setup.online === 'failed' && <Banner status="error" title="The deploy failed" description={setup.problem ?? 'Ship has the log.'} />}
+      {setup.online === 'failed' && <Banner status="error" title="The deploy failed" description={setup.problem ?? 'The log says why.'} />}
       {setup.isHidden && <HiddenRepo repo={p.repo} />}
       {setup.online !== 'failed' && (
         <Text>{isPractice ? 'Ship shows you the steps of a deploy. Nothing starts, and nothing is public.' : whereItGoes(place)}</Text>
@@ -115,7 +116,7 @@ function Done({ p, setup, isPractice, onLeavePractice, children }: Props & { chi
           <VStack gap={0.5}><Heading level={2}>{doneTitle(setup, isPractice)}</Heading><Text color="secondary">{text}</Text></VStack>
           <HStack gap={2} wrap="wrap">
             {isPractice ? <Button variant="primary" label="Leave practice" onClick={onLeavePractice} /> : <Button variant="primary" label="Open the website" href={`https://${p.site}`} target="_blank" rel="noopener" />}
-            {setup.isMeasured && <Button label="See the visits" href={analyticsSite(setup.countedAs)} target="_blank" rel="noopener" />}
+            {setup.isMeasured && <Button label="See the visits" href={apps.path(p.id, 'visitors')} />}
             {children}
           </HStack>
         </VStack>

@@ -1,6 +1,6 @@
 # 0017. One menu: the screens move in, the services stay
 
-Status: Accepted (2026-12-25, by the owner, who saw it as a clickable mock). Built step by step, see "Order of work". Builds on [0001](0001-one-console-for-developers.md), [0010](0010-edit-and-share-projects.md) and [0014](0014-the-platform-starts-from-the-developers-app.md), and on the calls that [connectors ADR 0132](https://github.com/flisk-sh/connectors/blob/main/docs/adr/0132-platform-acts-for-a-person.md) already allows.
+Status: Accepted (2026-12-25, by the owner, who saw it as a clickable mock). Built step by step, see "Order of work". The project page and the look of the screens: [0018](0018-the-project-page-says-how-the-app-is-now.md). Builds on [0001](0001-one-console-for-developers.md), [0010](0010-edit-and-share-projects.md) and [0014](0014-the-platform-starts-from-the-developers-app.md), and on the calls that [connectors ADR 0132](https://github.com/flisk-sh/connectors/blob/main/docs/adr/0132-platform-acts-for-a-person.md) already allows.
 
 ## In short
 

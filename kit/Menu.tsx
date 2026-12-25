@@ -16,7 +16,7 @@ import { StatusDot } from '@astryxdesign/core/StatusDot';
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
 import { TopNav, TopNavHeading, TopNavItem, TopNavMenu } from '@astryxdesign/core/TopNav';
 import { ArrowRightStartOnRectangleIcon, ArrowsRightLeftIcon, ComputerDesktopIcon, MagnifyingGlassIcon, MoonIcon, PlusIcon, SunIcon, UserCircleIcon } from '@heroicons/react/24/outline';
-import type { Live, MenuItem, PortalConfig, Scope } from './config.ts';
+import { pictureUrl, type Live, type MenuItem, type PortalConfig, type Scope } from './config.ts';
 import { family } from './family.ts';
 import { useLook, type Mode } from './look.tsx';
 import { go } from './router.ts';
@@ -32,7 +32,7 @@ const holds = (item: MenuItem, path: string): boolean => isOpen(item.to, path) |
 const mark = ({ count, status }: MenuItem) => (count ? <Badge label={count} /> : status ? <StatusDot variant={status.variant} label={status.label} /> : undefined);
 
 const drawn = ({ label, icon, selectedIcon, picture }: MenuItem) => (picture
-  ? { icon: <Avatar src={`https://flisk.si/assets/icons/${picture}.svg`} alt="" name={label} shape="rounded" size={24} tooltip={false} aria-hidden="true" /> }
+  ? { icon: <Avatar src={pictureUrl(picture)} alt="" name={label} shape="rounded" size={24} tooltip={false} aria-hidden="true" /> }
   : { icon, selectedIcon });
 
 export function MenuItems({ items, path }: { items: MenuItem[]; path: string }) {

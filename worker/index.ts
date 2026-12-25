@@ -130,7 +130,7 @@ async function ship({ req, env, user, url, now }: ApiCall<Env>, practiceId: stri
   if (!canCallShip(env)) return fail(503, 'Deploying from here is not set up yet. Open Ship to deploy.');
   const client = shipClient(env, user, now, practiceId);
   try {
-    if (reading && what.startsWith('/deployments/')) return json(await client.deployment(what.slice('/deployments/'.length)));
+    if (reading && what.startsWith('/deployments/')) return json(await client.deployment(what.slice('/deployments/'.length), url.searchParams.has('log')));
     if (!(reading && what === '') && !(req.method === 'POST' && (what === '/deploy' || what === '/stop'))) return fail(405, 'Method not allowed.');
     const body = reading ? null : await req.json().catch(() => null) as { repo?: string; isPractice?: boolean } | null;
     // The page still says that nothing is real, and practice was left in another tab or ended. Then nothing real may start or stop.

@@ -18,6 +18,7 @@ import { lastCheck, Others, UpMark } from '../Connections.tsx';
 import { DeployDialog } from '../DeployDialog.tsx';
 import { Design } from '../Design.tsx';
 import { EditDialog } from '../EditDialog.tsx';
+import { Glance, saidHere } from '../Glance.tsx';
 import { useProjects } from '../projects.tsx';
 import { Samples } from '../Samples.tsx';
 import { isBuilt, isUp } from '../services.ts';
@@ -29,7 +30,7 @@ import { useProject } from '../useProject.ts';
 
 function One({ one: p }: { one: Project }) {
   const { load, practise } = useProjects();
-  const { login, isPractice, check, ship, known, setup, problem, setProblem, tryLook, lookNow, add, checkAgain } = useProject(p);
+  const { login, isPractice, check, ship, known, setup, problem, setProblem, tryLook, lookNow, add, checkAgain, turn } = useProject(p);
   const { results } = check;
   const [tab, setTab] = useState('connections');
   // `turn` makes each opening of the dialog a new one, so it starts with the place whose button was pressed.
@@ -38,7 +39,7 @@ function One({ one: p }: { one: Project }) {
   const [isEditing, setIsEditing] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
 
-  const hidden = shownBySetup(setup, Boolean(p.site));
+  const hidden = [...shownBySetup(setup, Boolean(p.site)), ...saidHere(known)];
 
   const design = check.results.design?.found ? check.results.design : undefined;
   const shown = tab === 'design' && !design ? 'connections' : tab;
@@ -71,6 +72,7 @@ function One({ one: p }: { one: Project }) {
           <>
             <Setup p={p} setup={setup} app={ship?.app} login={login} place={results.place} isPractice={isPractice} onDeploy={openDeploy} onAdd={add} onEdit={() => setIsEditing(true)}
               onLook={lookNow} onRead={tryLook} onAskShip={async () => { await ship?.again(); }} onLeavePractice={() => { practise('leave').then(() => go('/'), (e: unknown) => setProblem(wordsOf(e))); }} />
+            <Glance p={p} known={known} turn={turn} />
             {!p.repo && setup.current !== 'repo' && !setup.isWaiting && <TargetInput label="Add its GitHub repository" description="Turns on deploy, README and pull request checks" placeholder="owner/repo" button="Add" want="repo" isQuiet onTarget={add} />}
             {p.links.length > 0 && (
               <HStack gap={2} wrap="wrap" aria-label="Links">

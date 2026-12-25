@@ -26,7 +26,7 @@ function Screens({ config, path }: { config: PortalConfig; path: string }) {
   if (!found) return <Missing />;
   const { screen, params } = found;
   if (screen.needsSignIn && who === undefined) return <Waiting title={screen.title} />;
-  if (screen.needsSignIn && !who) return <SignIn name={config.name} icon={config.icon} />;
+  if (screen.needsSignIn && !who) return <SignIn name={config.name} title={screen.title} icon={config.icon} />;
   const Screen = screen.page;
   return <Guard key={path} title={screen.title}><Suspense fallback={<Waiting title={screen.title} />}><Screen params={params} /></Suspense></Guard>;
 }

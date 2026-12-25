@@ -4,7 +4,7 @@ import { findScreen } from '../kit/config.ts';
 import portal from '../portal.config.tsx';
 import { apps } from '../src/app-screens.ts';
 import { aboutApp } from '../src/pages/Chat.tsx';
-import { stateOf } from '../src/pages/Deploy.tsx';
+import { stateOf } from '../src/deploy-state.ts';
 
 test('every screen of an app opens at its address, and only for signed-in people', () => {
   for (const item of apps.menu('ab12')) {

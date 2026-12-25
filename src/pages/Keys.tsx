@@ -12,11 +12,14 @@ import { KeyIcon } from '@heroicons/react/24/outline';
 import { Empty } from '../../kit/states.tsx';
 import { createKey, removeKey, type AiKey, type KeysAnswer, type Project } from '../api.ts';
 import { appScreen } from '../AppScreen.tsx';
-import { dayOf } from '../days.ts';
+import { agoOf } from '../days.ts';
 import { useProjects } from '../projects.tsx';
 import { Problem, ServiceScreen, useAsked, useSure } from '../ServiceScreen.tsx';
 
-const SERVICE = { name: 'Flisk Inference', url: 'https://inference.flisk.si/' };
+const SERVICE = { name: 'Flisk Inference', url: 'https://inference.flisk.si/', picture: 'flisk-inference' };
+
+/** Inference counts a day in UTC. */
+const today = () => new Date().toISOString().slice(0, 10);
 
 /** The project's name, with a number when a key has it already. */
 export function nextName(project: string, taken: string[]) {
@@ -55,12 +58,12 @@ function One({ one: p }: { one: Project }) {
             <List hasDividers edge="flush" header={<Heading level={2}>Keys</Heading>}>
               {keys.map((k) => (
                 <ListItem key={k.id} label={<Text weight="semibold" data-translate="no">{k.name}</Text>}
-                  description={<VStack gap={0.5}><Text type="supporting" color="secondary" data-translate="no" hasTabularNumbers>{`${k.prefix}…${k.last4}`}</Text><Text type="supporting" color="secondary">{k.lastUsed ? `Last used ${dayOf(k.lastUsed)}` : 'Not used yet'}</Text></VStack>}
+                  description={<VStack gap={0.5}><Text type="supporting" color="secondary" data-translate="no" hasTabularNumbers>{`${k.prefix}…${k.last4}`}</Text><Text type="supporting" color="secondary">{k.lastUsed ? `Last used ${agoOf(k.lastUsed)}` : 'Not used yet'}</Text></VStack>}
                   endContent={<Button size="sm" label="Revoke" aria-label={`Revoke ${k.name}`} onClick={() => ask(k)} />} />
               ))}
             </List>
           )}
-          {usage && keys.length > 0 && <Text>{`Requests in the last 30 days: ${usage.daily.reduce((sum, d) => sum + d.requests, 0)}`}</Text>}
+          {usage && keys.length > 0 && <VStack gap={0.5}><Text hasTabularNumbers>{`Requests today: ${usage.daily.find((d) => d.date === today())?.requests ?? 0}`}</Text><Text color="secondary" hasTabularNumbers>{`Requests in the last 30 days: ${usage.daily.reduce((sum, d) => sum + d.requests, 0)}`}</Text></VStack>}
           <Text color="secondary">How to call the model is in <Link href="/connect">SDK and API</Link>. Models, limits and usage of each key are in <Link href={SERVICE.url} isExternalLink>Flisk Inference</Link>.</Text>
           <AlertDialog {...dialog} title="Revoke this key?" cancelLabel="Keep it" actionLabel="Revoke"
             description={`Apps that use ${going?.name ?? ''} stop getting answers at once. It cannot be undone.`} />

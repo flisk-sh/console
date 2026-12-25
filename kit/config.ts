@@ -111,3 +111,6 @@ export function findScreen(screens: Screen[], path: string): { screen: Screen; p
   }
   return null;
 }
+
+/** A color picture of the Flisk family, by its file name: 'ship'. */
+export const pictureUrl = (name: string) => `https://flisk.si/assets/icons/${name}.svg`;

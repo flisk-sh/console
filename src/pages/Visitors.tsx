@@ -6,7 +6,7 @@ import { List, ListItem } from '@astryxdesign/core/List';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { ChartBarIcon } from '@heroicons/react/24/outline';
-import { analyticsDomain, isSharedHost, isShortHost } from '../../worker/hosts.js';
+import { analyticsDomain, isSharedHost } from '../../worker/hosts.js';
 import { Empty, LoadingRows } from '../../kit/states.tsx';
 import { analyticsNew, analyticsSite, type Project, type VisitorsAnswer } from '../api.ts';
 import { apps } from '../app-screens.ts';
@@ -16,6 +16,7 @@ import { useProjects } from '../projects.tsx';
 import { ServiceScreen, useAsked } from '../ServiceScreen.tsx';
 import { TargetInput } from '../TargetInput.tsx';
 import { useAddTarget } from '../useAddTarget.ts';
+import { visitorsPath } from '../visitors.ts';
 
 const Chart = lazy(() => import('../../kit/Chart.tsx'));
 
@@ -59,10 +60,11 @@ function Numbers({ domain, stats, isWhole }: { domain: string; stats: NonNullabl
 function One({ one: p }: { one: Project }) {
   const { practice } = useProjects();
   const { problem, add } = useAddTarget(p);
-  const canCount = Boolean(p.site) && !isSharedHost(p.site) && !isShortHost(p.site);
-  const asked = useAsked<VisitorsAnswer>(practice && !practice.active && canCount ? `/api/visitors?${new URLSearchParams({ site: p.site })}` : '');
+  const path = visitorsPath(p.site);
+  const canCount = Boolean(path);
+  const asked = useAsked<VisitorsAnswer>(practice && !practice.active ? path : '');
   const domain = analyticsDomain(p.site);
-  const service = { name: 'Flisk Analytics', url: 'https://analytics.flisk.si/' };
+  const service = { name: 'Flisk Analytics', url: 'https://analytics.flisk.si/', picture: 'flisk-analytics' };
   // Without a website that can be counted there is nothing to ask, and the screen says what is missing.
   const shown = canCount ? asked : { data: { domain, stats: null }, error: '', load: asked.load };
   return (
