@@ -131,12 +131,14 @@ async function ship({ req, env, user, url, now }: ApiCall<Env>, practiceId: stri
   const client = shipClient(env, user, now, practiceId);
   try {
     if (reading && what.startsWith('/deployments/')) return json(await client.deployment(what.slice('/deployments/'.length), url.searchParams.has('log')));
-    if (!(reading && what === '') && !(req.method === 'POST' && (what === '/deploy' || what === '/stop'))) return fail(405, 'Method not allowed.');
+    const isList = reading && what === '/deployments';
+    if (!isList && !(reading && what === '') && !(req.method === 'POST' && (what === '/deploy' || what === '/stop'))) return fail(405, 'Method not allowed.');
     const body = reading ? null : await req.json().catch(() => null) as { repo?: string; isPractice?: boolean } | null;
     // The page still says that nothing is real, and practice was left in another tab or ended. Then nothing real may start or stop.
     if (body?.isPractice && !practiceId) return fail(409, 'Practice has ended, so nothing was done. Reload this page to see your own projects.');
     const repo = parseRepo(reading ? url.searchParams.get('repo') : body?.repo);
     if (!repo) return fail(400, 'Write the repository as owner/name.');
+    if (isList) return json({ deployments: await client.earlier(repo) });
     if (reading) return json({ app: await client.find(repo) });
     // Nothing in practice is real, so it asks for no fresh sign-in.
     if (!practiceId && now - user.since > FRESH_MS) return fail(401, 'Sign in again first. For your safety, this needs a sign-in from the last 24 hours.', 'signin');

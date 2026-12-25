@@ -4,7 +4,7 @@ import { findScreen } from '../kit/config.ts';
 import portal from '../portal.config.tsx';
 import { apps } from '../src/app-screens.ts';
 import { aboutApp } from '../src/pages/Chat.tsx';
-import { stateOf } from '../src/deploy-state.ts';
+import { pastOf, stateOf } from '../src/deploy-state.ts';
 
 test('every screen of an app opens at its address, and only for signed-in people', () => {
   for (const item of apps.menu('ab12')) {
@@ -44,6 +44,14 @@ test('the Deploy screen says only what is known', () => {
   expect(stateOf({ app: null, isUnknown: true }).word).toBe('Could not check');
   expect(stateOf({ app: null, page: { ...page, online: false } }).word).toBe('Not online yet');
   expect(stateOf({ app: null, page, isUnknown: true })).toMatchObject({ word: 'Online', address: 'pages.flisk.si/@a/b/' });
+});
+
+test('an earlier deploy says what became of it, who started it and which commit it was', () => {
+  const past = (status: string, over = {}) => pastOf({ status, isPush: false, commit: null, reason: null, ...over });
+  expect(['live', 'failed', 'running', 'replaced', 'stopped'].map((s) => past(s).word)).toEqual(['Online', 'Failed', 'Deploying', 'Replaced', 'Stopped']);
+  expect(pastOf({ status: 'stopped', isPush: false, commit: null, reason: null }, true).word).toBe('Asleep');
+  expect(past('replaced', { isPush: true, commit: 'a1b2c3d4e5' }).about).toBe('After a push · Commit a1b2c3d');
+  expect(past('failed', { reason: 'no package.json' }).about).toBe('no package.json · By a press');
 });
 
 test('a new version that failed leaves the address of the one before it', () => {

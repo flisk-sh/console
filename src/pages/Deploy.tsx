@@ -6,17 +6,19 @@ import { Card } from '@astryxdesign/core/Card';
 import { CodeBlock } from '@astryxdesign/core/CodeBlock';
 import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { Link } from '@astryxdesign/core/Link';
+import { List, ListItem } from '@astryxdesign/core/List';
 import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
 import { StatusDot } from '@astryxdesign/core/StatusDot';
 import { Step, Stepper } from '@astryxdesign/core/Stepper';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { Page } from '../../kit/Page.tsx';
 import { Failed, LoadingRows } from '../../kit/states.tsx';
-import { shipHome, shipPage, type Project } from '../api.ts';
+import { shipHome, shipPage, type Earlier, type Project, type ShipApp } from '../api.ts';
 import { appScreen, trailOf } from '../AppScreen.tsx';
 import { HiddenRepo } from '../Connections.tsx';
 import { DeployForm } from '../DeployDialog.tsx';
-import { deployFacts, stateOf, type DeployFacts } from '../deploy-state.ts';
+import { agoOf } from '../days.ts';
+import { deployFacts, pastOf, stateOf, type DeployFacts } from '../deploy-state.ts';
 import { PracticeBanner } from '../PracticeBanner.tsx';
 import { isBusy, SHIP_STEPS } from '../services.ts';
 import { useAsked } from '../ServiceScreen.tsx';
@@ -48,7 +50,25 @@ function LogText({ id, isRunning }: { id: string; isRunning: boolean }) {
 
 const FROM = { name: 'Flisk Ship', picture: 'ship' };
 
-function Now({ login, ...facts }: DeployFacts & { login?: string }) {
+/** The last deploys, newest first. Without them the rest of the screen works, and Ship has them. */
+function Past({ repo, login, turn, app }: { repo: string; login?: string; turn: number; app: ShipApp }) {
+  const { data, error, load } = useAsked<{ deployments: Earlier[] }>(`/api/ship/deployments?${new URLSearchParams({ repo })}`, turn);
+  if (error && !data) return <Banner status="warning" title="The earlier deploys did not load" description={error} endContent={<HStack gap={2} wrap="wrap"><Button size="sm" label="Try again" clickAction={load} /><Button size="sm" label="Open Ship" href={shipHome(login)} target="_blank" rel="noopener" /></HStack>} />;
+  if (!data) return <LoadingRows rows={3} label="Loading the deploys" />;
+  return (
+    <List hasDividers edge="flush" header={<Heading level={2}>Last deploys</Heading>}>
+      {data.deployments.map((d) => {
+        const { dot, word, about } = pastOf(d, app.sleeping && d.id === app.deployId);
+        return (
+          <ListItem key={d.id} label={<Text weight="semibold">{agoOf(d.startedAt)}</Text>} description={<Text type="supporting" color="secondary" wordBreak="break-word">{about}</Text>}
+            endContent={<HStack gap={2} vAlign="center"><StatusDot variant={dot} label={word} aria-hidden="true" /><Text>{word}</Text></HStack>} />
+        );
+      })}
+    </List>
+  );
+}
+
+function Now(facts: DeployFacts) {
   const { app, isPractice, isUnknown } = facts;
   const { dot, word, address } = stateOf(facts);
   const none = isPractice ? 'Practice gives no real address' : isUnknown ? 'It could not be checked if the app is online' : 'No address yet';
@@ -62,7 +82,6 @@ function Now({ login, ...facts }: DeployFacts & { login?: string }) {
               <HStack gap={2} vAlign="center" role="status"><StatusDot variant={dot} label={word} /><Text color="secondary">{word}</Text></HStack>
             </VStack>
           </StackItem>
-          {app && !isPractice && <Button label="Earlier deploys in Ship" href={shipHome(login)} target="_blank" rel="noopener" />}
         </HStack>
         {isBusy(app?.status) && (
           <Stepper label="Steps of the deploy" orientation="vertical" activeStep={app?.step ?? 0}>
@@ -78,7 +97,7 @@ function Now({ login, ...facts }: DeployFacts & { login?: string }) {
 }
 
 function One({ one: p }: { one: Project }) {
-  const { login, isPractice, check, ship, known, setup, problem, add, checkAgain } = useProject(p);
+  const { login, isPractice, check, ship, known, setup, problem, add, checkAgain, turn } = useProject(p);
   const place = check.results.place;
   const facts = deployFacts(known);
   const { page, answers } = facts;
@@ -96,7 +115,7 @@ function One({ one: p }: { one: Project }) {
         {ship.error && <Banner status="error" title="Ship did not answer" description={ship.error} endContent={(
           <HStack gap={2} wrap="wrap"><Button size="sm" label="Try again" clickAction={ship.again} /><Button size="sm" label="Open Ship" href={shipPage(p.repo, login)} target="_blank" rel="noopener" /></HStack>)} />}
         {unread && <Banner status="warning" title={unread} />}
-        <Now {...facts} login={login} />
+        <Now {...facts} />
         {canDeploy && setup.isHidden && <HiddenRepo repo={p.repo} />}
         {canDeploy && (
           <VStack gap={4}>
@@ -104,6 +123,7 @@ function One({ one: p }: { one: Project }) {
             <DeployForm key={`${start}-${app?.deployId ?? ''}`} repo={p.repo} login={login} app={app} place={place} start={start} onDone={ship.again} isPractice={isPractice} />
           </VStack>
         )}
+        {app?.deployId && <Past key={`${app.deployId}-${app.status}`} repo={p.repo} login={login} turn={turn} app={app} />}
       </>
     );
   };

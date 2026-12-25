@@ -19,6 +19,7 @@ export const ROUTES = [
   // Ship has a practice target (lane B3). The call carries a practice token for this session, so Ship answers with rows of its own and
   // starts nothing. Platform never sends a GitHub id for it.
   ['GET', '/api/ship', 'ship'],
+  ['GET', '/api/ship/deployments', 'ship'],
   ['GET', '/api/ship/deployments/:id', 'ship'],
   ['POST', '/api/ship/deploy', 'ship'],
   ['POST', '/api/ship/stop', 'ship'],

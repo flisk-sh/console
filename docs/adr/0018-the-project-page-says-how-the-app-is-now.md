@@ -20,7 +20,8 @@ Status: Accepted (2026-12-25, by the owner, as part of the approved mock of [001
 3. **"Online" is about the address, not about Ship.** A website that answers from another place is online too.
 4. **The setup stays on top** (0015). A person who is not done sees the next step first.
 5. **The log is asked for by a press,** with the action that Platform has already, `deployment_read`. It is the end of the log, as Ship shows it to the same person. It is not stored, and it does not come with the calls that follow a running deploy.
-6. **In practice** the three lines about real data say "Not in practice", and nothing is asked.
+6. **The last deploys are on the Deploy screen too:** when, by a press or after a push, which commit, and why one failed. Ship gives them with a new action, `deployment_list` ([ship ADR 0037](https://github.com/flisk-sh/ship/blob/main/docs/adr/0037-the-platform-may-list-the-last-deploys.md)). If they do not load, the rest of the screen works.
+7. **In practice** the three lines about real data say "Not in practice", and nothing is asked.
 
 ## Considered options
 
