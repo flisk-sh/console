@@ -71,6 +71,11 @@ test('a translation has the parts of its English text, and says nothing about he
   }
 });
 
+test('a translation keeps the numbers of its English text, such as how long an app stays awake', () => {
+  const numbers = (text: string) => (text.replace(/\{[^}]*\}/g, '').replace(/(?<=\d)[,\s](?=\d{3})/g, '').match(/\d+/g) ?? []).sort();
+  for (const [from, to] of Object.entries(words)) expect(numbers(to), from).toEqual(numbers(from));
+});
+
 test('the name of a project is never translated, also inside a sentence', () => {
   const own = translator(words, (t) => t === 'Links');
   expect(own('Links')).toBeUndefined();
