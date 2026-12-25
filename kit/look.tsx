@@ -9,7 +9,7 @@ export interface Frame {
   menu: 'side' | 'top' | 'both';
   background: 'section' | 'wash' | 'surface' | 'elevated';
 }
-export const FAMILY_FRAME: Frame = { menu: 'side', background: 'section' };
+export const FAMILY_FRAME: Frame = { menu: 'side', background: 'elevated' };
 
 const Look = createContext<{ mode: Mode; setMode: (m: Mode) => void; frame: Frame; setFrame: (f: Frame) => void } | null>(null);
 

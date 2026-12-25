@@ -14,11 +14,11 @@ export default definePortal({
   create: { label: 'Add a project', to: '/new', needsSignIn: true },
   menu: [
     { title: 'Platform', isTitleHidden: true, items: [
-      { label: 'Home', to: '/', icon: HomeIcon, selectedIcon: HomeSolid },
-      { label: 'Start a project', to: '/start', icon: RocketLaunchIcon, selectedIcon: RocketSolid },
-      { label: 'Tools for developers', icon: CodeBracketSquareIcon, selectedIcon: CodeSolid, items: [
+      { label: 'Home', to: '/', icon: HomeIcon, selectedIcon: HomeSolid, picture: 'websites' },
+      { label: 'Start a project', to: '/start', icon: RocketLaunchIcon, selectedIcon: RocketSolid, picture: 'build-me-an-app' },
+      { label: 'Tools for developers', icon: CodeBracketSquareIcon, selectedIcon: CodeSolid, picture: 'code', items: [
         { label: 'SDK and API', to: '/connect' }, { label: 'Compare clouds', to: '/compare' }, { label: 'Practice', to: '/practice' }] },
-      { label: 'Other Flisk sites', to: '/services', icon: Squares2X2Icon, selectedIcon: SquaresSolid },
+      { label: 'Other Flisk sites', to: '/services', icon: Squares2X2Icon, selectedIcon: SquaresSolid, picture: 'flisk-tools' },
     ] },
   ],
   screens: [

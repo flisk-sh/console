@@ -1,6 +1,7 @@
 // The menu, drawn as a sidebar or as a bar on top. Both come from the same list in portal.config.tsx.
 import type { MouseEvent } from 'react';
 import { useAppShellMobile } from '@astryxdesign/core/AppShell';
+import { Avatar } from '@astryxdesign/core/Avatar';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Divider } from '@astryxdesign/core/Divider';
@@ -12,7 +13,7 @@ import { NavHeadingMenu, NavHeadingMenuItem } from '@astryxdesign/core/NavMenu';
 import { Selector } from '@astryxdesign/core/Selector';
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection, useSideNavCollapse, useSideNavRenderMode } from '@astryxdesign/core/SideNav';
 import { StatusDot } from '@astryxdesign/core/StatusDot';
-import { VStack } from '@astryxdesign/core/Stack';
+import { HStack, StackItem, VStack } from '@astryxdesign/core/Stack';
 import { TopNav, TopNavHeading, TopNavItem, TopNavMenu } from '@astryxdesign/core/TopNav';
 import { ArrowRightStartOnRectangleIcon, ArrowsRightLeftIcon, ComputerDesktopIcon, MagnifyingGlassIcon, MoonIcon, PlusIcon, SunIcon, UserCircleIcon } from '@heroicons/react/24/outline';
 import type { Live, MenuItem, PortalConfig, Scope } from './config.ts';
@@ -30,9 +31,13 @@ const holds = (item: MenuItem, path: string): boolean => isOpen(item.to, path) |
 
 const mark = ({ count, status }: MenuItem) => (count ? <Badge label={count} /> : status ? <StatusDot variant={status.variant} label={status.label} /> : undefined);
 
+const drawn = ({ label, icon, selectedIcon, picture }: MenuItem) => (picture
+  ? { icon: <Avatar src={`https://flisk.si/assets/icons/${picture}.svg`} alt="" name={label} shape="rounded" size={24} tooltip={false} aria-hidden="true" /> }
+  : { icon, selectedIcon });
+
 export function MenuItems({ items, path }: { items: MenuItem[]; path: string }) {
   return items.map((item) => (
-    <SideNavItem key={item.to ?? item.label} label={item.label} href={item.to} icon={item.icon} selectedIcon={item.selectedIcon}
+    <SideNavItem key={item.to ?? item.label} label={item.label} href={item.to} size="lg" {...drawn(item)}
       isSelected={isLit(item.to, path, items) && !item.items?.some((i) => holds(i, path))} endContent={mark(item)}
       collapsible={item.items ? { defaultIsCollapsed: !holds(item, path) } : undefined}>
       {item.items && <MenuItems items={item.items} path={path} />}
@@ -79,7 +84,7 @@ const Mark = ({ config }: { config: PortalConfig }) => <NavIcon icon={<Icon icon
 function Choice({ scope: { label, placeholder, now, options } }: { scope: Scope }) {
   const { closeMobileNav } = useAppShellMobile();
   return (
-    <Selector label={label} isLabelHidden placeholder={placeholder} width="100%" value={now} hasSearch={options.length > 8}
+    <Selector label={label} placeholder={placeholder} width="100%" size="lg" value={now} hasSearch={options.length > 8}
       options={options.map((o) => ({ value: o.to, label: o.label }))} onChange={(to) => { if (to && to !== now) { closeMobileNav(); go(to); } }} />
   );
 }
@@ -102,8 +107,14 @@ function Top({ config, live, onSearch }: { config: PortalConfig; live: Live; onS
   return (
     <VStack gap={2}>
       {live.scope && <Choice scope={live.scope} />}
-      {create && <Button label={create.label} variant="primary" width="100%" icon={plus} href={create.to} />}
-      <Button label="Search" variant="secondary" width="100%" icon={search} onClick={onSearch} tooltip="Command or Ctrl + K" />
+      {create
+        ? (
+          <HStack gap={2}>
+            <StackItem size="fill"><Button label={create.label} variant="primary" width="100%" icon={plus} href={create.to} /></StackItem>
+            <IconButton label="Search" tooltip="Search: Command or Ctrl + K" variant="secondary" icon={search} onClick={onSearch} />
+          </HStack>
+        )
+        : <Button label="Search" variant="secondary" width="100%" icon={search} onClick={onSearch} tooltip="Command or Ctrl + K" />}
     </VStack>
   );
 }
