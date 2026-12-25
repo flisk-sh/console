@@ -47,7 +47,8 @@ describe('AI and keys', () => {
   test('shows the keys and the usage, and nothing else that Inference says', async () => {
     const INFERENCE = inference();
     expect((await call('GET', '/api/keys', makeEnv({ INFERENCE }))).body).toEqual({ keys: [aKey], usage: { requests: 5, daily: [{ date: '2027-01-14', requests: 5 }] } });
-    const { jwt } = INFERENCE.calls[0];
+    // the keys and the usage are asked for at the same time, so either call can arrive first
+    const { jwt } = INFERENCE.calls.find((c) => c.action === 'key_list');
     const callers = callersWithKeys({ platform: { actions: ['key_list'], why: ['person'] } }, { [`FS1_PUB_PLATFORM_${KID}`]: pub });
     expect(await verifyServiceJwt(jwt, { callers, aud: 'https://inference.flisk.si', action: 'key_list', now: NOW / 1000 })).toMatchObject({ login: 'ana', githubId: 7, why: 'person' });
   });
