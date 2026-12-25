@@ -3,6 +3,7 @@
 // falls asleep a minute after a deploy, one named "flaky" fails its second deploy, one named "first" is refused once because no
 // provider is connected, and one named "my-app", the name on /start, is kept as finished files, as Ship keeps a Vite app.
 // Its apps answer on their address here, in this process only: without the Analytics tag after the first deploy, with it after the second.
+// Inference, Analytics and Fleet are stand-ins too, with invented numbers.
 // Projects are kept in memory, in the real class over SQLite. The key is made for this run.
 import { Practice, PracticeDesk } from '../worker/practice.js';
 import { Account } from '../worker/projects.js';
@@ -92,7 +93,48 @@ const SHIP = {
   },
 };
 
+// Keys, visitors and computers: invented, kept in memory. A website named "new.example" is not in Analytics.
+const madeKeys: { id: string; name: string; prefix: string; last4: string; created: string; lastUsed: string | null }[] = [];
+const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+const DAY = 86_400_000;
+const INFERENCE = {
+  async fetch(req: Request) {
+    const id = new URL(req.url).pathname.split('/')[3];
+    if (req.url.endsWith('/usage')) return Response.json({ totals: { requests: 412, input: 9000, output: 4000 }, daily: Array.from({ length: 30 }, (_, i) => ({ date: ago((29 - i) * DAY).slice(0, 10), requests: i })) });
+    if (req.method === 'DELETE') { const at = madeKeys.findIndex((k) => k.id === id); return at < 0 ? Response.json({ error: 'no such key' }, { status: 404 }) : (madeKeys.splice(at, 1), Response.json({ ok: true })); }
+    if (req.method !== 'POST') return Response.json(madeKeys);
+    if (madeKeys.length >= 10) return Response.json({ error: 'limit of 10 active keys' }, { status: 400 });
+    const key = `fi-not-real-${crypto.randomUUID().replaceAll('-', '')}`;
+    const made = { id: crypto.randomUUID().slice(0, 8), name: (await req.json() as { name: string }).name, prefix: key.slice(0, 5), last4: key.slice(-4), created: ago(0), lastUsed: null };
+    madeKeys.push(made);
+    return Response.json({ id: made.id, name: made.name, key }, { status: 201 });
+  },
+};
+const ANALYTICS = {
+  async fetch(req: Request) {
+    const url = new URL(req.url);
+    if (url.pathname === '/api/sites') return Response.json({ sites: [] });
+    if (url.searchParams.get('site') === 'new.example') return Response.json({ error: 'site not found', code: 'site_not_found' }, { status: 404 });
+    const visits = [31, 28, 44, 52, 39, 61, 47];
+    return Response.json({ current: { visitors: 268, pageviews: 540 }, previous: { visitors: 231, pageviews: 480 }, step: 'day',
+      series: visits.map((v, i) => ({ t: `${ago((6 - i) * DAY).slice(0, 10)} 00:00:00`, v, pv: v * 2 })),
+      panels: { pages: [{ k: '/', v: 190 }, { k: '/prices', v: 61 }, { k: '/blog/how-we-moved-our-whole-shop-to-another-country-in-a-week', v: 17 }], channels: [{ k: 'Direct', v: 120 }, { k: 'Organic Search', v: 98 }, { k: 'Social', v: 50 }] } });
+  },
+};
+let pods = [
+  { id: 'daytona-5f2c9a1e-7b3d-4c11-9d2e-0a6b8c4d2e1f', provider: 'daytona', cpu: 2, ram: 4, pricePerHour: 0.166, started: ago(DAY / 96), status: 'running' },
+  { id: 'e2b-i8x2k1m9q4', provider: 'e2b', cpu: 1, ram: 2, pricePerHour: 0.083, started: ago(DAY * 2), status: 'likely-stopped' },
+];
+const FLEET = {
+  async fetch(req: Request) {
+    const { pathname } = new URL(req.url);
+    if (pathname === '/v1/connections') return Response.json({ connections: { daytona: { hint: '…a1b2', created: ago(DAY) } } });
+    if (req.method === 'DELETE') { pods = pods.filter((p) => p.id !== pathname.split('/')[3]); return Response.json({ stopped: true }); }
+    return Response.json({ pods });
+  },
+};
+
 export async function devEnv() {
   const caller = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']) as CryptoKeyPair;
-  return { ACCOUNTS, PRACTICE, PRACTICE_DESK, SHIP, CITABLE: live, LINK_PREVIEW: live, README: live, MAIL: live, PINS: live, VERSIONS: live, RANKER: live, FS1_KEY_202612220000: b64u(await crypto.subtle.exportKey('pkcs8', caller.privateKey) as ArrayBuffer) };
+  return { ACCOUNTS, PRACTICE, PRACTICE_DESK, SHIP, INFERENCE, ANALYTICS, FLEET, CITABLE: live, LINK_PREVIEW: live, README: live, MAIL: live, PINS: live, VERSIONS: live, RANKER: live, FS1_KEY_202612220000: b64u(await crypto.subtle.exportKey('pkcs8', caller.privateKey) as ArrayBuffer) };
 }

@@ -1,21 +1,27 @@
 // The platform in Ukrainian (docs/adr/0016): nothing that a person can read is forgotten, and a name stays a name.
+import { CodeBlock } from '@astryxdesign/core/CodeBlock';
 import { expect, test } from 'bun:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { analyticsTag, samples } from '../src/samples.ts';
 import { inLanguage, pickLanguage } from '../src/language.ts';
 import { translator } from '../src/translate.ts';
+import { LEAVE } from '../src/uk.ts';
 import { words } from '../src/uk-words.ts';
 import { allTexts } from './texts.ts';
 
 const translate = translator(words);
 
 // Not for a visitor: SQL, headers, what goes to the log or to another service, and the messages of the linter and the build.
-const INSIDE = /^(?:SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP) |Path=\/|^\{\}=|_(?:mode|sidebar|practice)$|flisk_\{\}|"alg"|Ed25519|EdDSA|Bearer|max-age|SESSION_SECRET|ServiceJwtError|service token|the store answered|^a (?:request|practice session|secret)|^(?:no|not|give|too many)\b(?! practice)[a-z ]*$|remove\(\)|\{\{|Astryx|stylesheet|index\.html has no|needs (?:the Portal|ProjectsProvider)|have no screen|^#|^git init|^np[mx] |^Error$/;
+const INSIDE = /^The person works on |^Its (?:website|code): |^(?:SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP) |Path=\/|^\{\}=|_(?:mode|sidebar|practice)$|flisk_\{\}|"alg"|Ed25519|EdDSA|Bearer|max-age|SESSION_SECRET|ServiceJwtError|service token|the store answered|^a (?:request|practice session|secret)|^(?:no|not|give|too many)\b(?! practice)[a-z ]*$|remove\(\)|\{\{|Astryx|stylesheet|index\.html has no|needs (?:the Portal|ProjectsProvider)|have no screen|^base is one part|^The first screen has part|^#|^git init|^np[mx] |^Error$/;
 // Answers for account.flisk.si and other services, never on a screen of the platform.
 const FOR_SERVICES = new Set(['Method not allowed.', 'Use GET or POST.', 'Use POST or DELETE.', 'Use GET or DELETE.', 'This token is not accepted here.', 'Only account.flisk.si can ask this.', 'The token does not say the GitHub id.', 'The data could not be read.', 'This token was used before.', 'Too many deletions in this hour. Try again later.', 'Not everything could be stopped or deleted. Try again.', "Copies in our provider's backups", 'They cannot be deleted one by one. They expire by themselves.', 'Links must be a list.', 'Send the fields to change.']);
 // Names of products and companies.
-const NAMES = new Set(['LinkedIn', 'YouTube', 'Instagram', 'Mastodon', 'Google Cloud', 'Vercel', 'Netlify', 'Render', 'Fly.io', 'GitHub Pages', 'Cloudflare', 'Flisk', 'Flisk Platform', 'Flisk Business', 'React', 'Next.js', 'React + API', 'Vue', 'Angular', 'AdonisJS', 'GitHub CLI', 'Ship', 'Dockerfile', 'Citable', 'Link Preview', 'README Score', 'Email Domain Score', 'Actions Pin Check', 'Still Supported', 'Ranker', 'Українська', 'English', 'Flisk {}', 'Remove {}' /* the title of an issue on GitHub */]);
+const NAMES = new Set(['Flisk Chat', 'Flisk Inference', 'Flisk Analytics', 'Fleet', 'LinkedIn', 'YouTube', 'Instagram', 'Mastodon', 'Google Cloud', 'Vercel', 'Netlify', 'Render', 'Fly.io', 'GitHub Pages', 'Cloudflare', 'Flisk', 'Flisk Platform', 'Flisk Business', 'React', 'Next.js', 'React + API', 'Vue', 'Angular', 'AdonisJS', 'GitHub CLI', 'Ship', 'Dockerfile', 'Citable', 'Link Preview', 'README Score', 'Email Domain Score', 'Actions Pin Check', 'Still Supported', 'Ranker', 'Українська', 'English', 'Flisk {}', 'Remove {}' /* the title of an issue on GitHub */]);
 // Sentences that the code puts together from the pieces on the left. Each is written as a person reads it.
 const JOINED: Record<string, string[]> = {
+  '{} more than in the 7 days before': ['12 more than in the 7 days before'],
+  '{} fewer than in the 7 days before': ['12 fewer than in the 7 days before'],
   '{} answers{}': ['ada.dev answers', 'ada.dev answers, from Vercel'],
   '. New version: {}': ['On Ship: a-b.app.flisk.si. New version: building…'],
   'On Ship, asleep until the next visit': ['On Ship, asleep until the next visit: a-b.app.flisk.si'],
@@ -62,6 +68,17 @@ test('the words around the code to copy are translated, and the code is not touc
   expect(translate(analyticsTag('ada.dev'))).toBeUndefined();
 });
 
+test('the title of a code block is translated, and its code is not', () => {
+  const html = renderToStaticMarkup(createElement(CodeBlock, { title: 'A second terminal, in the folder my-app', language: 'bash', code: 'git-init' }));
+  const isLeft = (part: string) => {
+    const open: string[] = [];
+    for (const [, end, tag] of html.slice(0, html.indexOf(part)).matchAll(/<(\/?)([a-z][a-z0-9]*)[^>]*>/g)) if (end) open.pop(); else if (tag && !['img', 'br', 'input'].includes(tag)) open.push(tag);
+    return open.some((tag) => LEAVE.split(', ').includes(tag));
+  };
+  expect(isLeft('A second terminal')).toBe(false);
+  expect(isLeft('git-init')).toBe(true);
+});
+
 test('a translation has the parts of its English text, and says nothing about he or she', () => {
   for (const [from, to] of Object.entries(words)) {
     const parts = (from.match(/\{n?\}/g) ?? []).length;
@@ -69,6 +86,11 @@ test('a translation has the parts of its English text, and says nothing about he
     for (const [, i] of to.matchAll(/\{(\d)/g)) expect(Number(i), from).toBeLessThan(parts);
     expect(to, from).not.toMatch(/(?<!\p{L})[Тт]и (?:не )?\p{L}+(?:в|ла|вся|лася)(?!\p{L})/u);
   }
+});
+
+test('a translation keeps the numbers of its English text, such as how long an app stays awake', () => {
+  const numbers = (text: string) => (text.replace(/\{[^}]*\}/g, '').replace(/(?<=\d)[,\s](?=\d{3})/g, '').match(/\d+/g) ?? []).sort();
+  for (const [from, to] of Object.entries(words)) expect(numbers(to), from).toEqual(numbers(from));
 });
 
 test('the name of a project is never translated, also inside a sentence', () => {

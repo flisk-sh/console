@@ -11,7 +11,9 @@ import { projectCalls } from './project-calls.js';
 import { readEdit, readNew } from './project-input.js';
 import { personRoutes } from './person.js';
 import { checkPlace } from './repo-files.js';
-import { canCallShip, ShipError, shipClient } from './ship.js';
+import { ServiceError } from './service-call.js';
+import { computers, keys, visitors } from './service-screens.js';
+import { canCallShip, shipClient } from './ship.js';
 
 export { Deletions } from './person.js';
 export { Practice, PracticeDesk } from './practice.js';
@@ -21,7 +23,7 @@ interface Service { fetch(req: Request): Promise<Response> }
 interface Objects { idFromName(name: string): unknown; get(id: unknown): { fetch(url: string, init?: RequestInit): Promise<Response> } }
 export interface Env extends PortalEnv {
   ACCOUNTS: Objects; DELETIONS: Objects; PRACTICE: Objects; PRACTICE_DESK: Objects;
-  CITABLE: Service; LINK_PREVIEW: Service; README: Service; MAIL: Service; PINS: Service; VERSIONS: Service; RANKER: Service; SHIP?: Service;
+  CITABLE: Service; LINK_PREVIEW: Service; README: Service; MAIL: Service; PINS: Service; VERSIONS: Service; RANKER: Service; SHIP?: Service; INFERENCE?: Service; ANALYTICS?: Service; FLEET?: Service;
   CHECK_LIMIT?: { limit(of: { key: string }): Promise<{ success: boolean }> };
 }
 
@@ -140,7 +142,26 @@ async function ship({ req, env, user, url, now }: ApiCall<Env>, practiceId: stri
     if (!practiceId && now - user.since > FRESH_MS) return fail(401, 'Sign in again first. For your safety, this needs a sign-in from the last 24 hours.', 'signin');
     return what === '/deploy' ? json(await client.deploy(repo), 202) : json(await client.stop(repo));
   } catch (e) {
-    if (e instanceof ShipError) return fail(e.status, e.message, e.needs);
+    if (e instanceof ServiceError) return fail(e.status, e.message, e.needs);
+    throw e;
+  }
+}
+
+// The screens "AI and keys", "Visitors" and "Computers" (docs/adr/0017): each reads its service in the person's name, and changes
+// something only when they press a button. The service keeps the data; nothing is stored or logged here, above all not a new key.
+const SCREENS = { keys, visitors, computers };
+const SCREEN = /^\/api\/(keys|visitors|computers)(?:\/([\w.:%~-]{1,300}))?$/;
+async function screen({ req, env, user, url, now }: ApiCall<Env>, name: keyof typeof SCREENS, id: string) {
+  const acts = SCREENS[name](env, user, now);
+  const act = req.method === 'GET' && !id ? 'read' : req.method === 'POST' && !id ? 'create' : req.method === 'DELETE' && id ? 'remove' : '';
+  const run = act ? acts[act] : undefined;
+  if (!run) return fail(405, 'Method not allowed.');
+  if (act !== 'read' && now - user.since > FRESH_MS) return fail(401, 'Sign in again first. For your safety, this needs a sign-in from the last 24 hours.', 'signin');
+  const body = act === 'create' ? await req.json().catch(() => null) : null;
+  try {
+    return json(await run({ id, body, site: url.searchParams.get('site') }), act === 'create' ? 201 : 200);
+  } catch (e) {
+    if (e instanceof ServiceError) return fail(e.status, e.message, e.needs);
     throw e;
   }
 }
@@ -202,6 +223,12 @@ const worker = createWorker<Env>({
     }
     if (pathname === '/api/ship' || pathname.startsWith('/api/ship/')) return ship(call);
     if (pathname === '/api/projects' || pathname.startsWith('/api/projects/')) return projects(call);
+    const [, name, id = ''] = SCREEN.exec(pathname) ?? [];
+    if (name) {
+      let named = '';
+      try { named = decodeURIComponent(id); } catch { return fail(404, 'Not found.'); }
+      return screen(call, name as keyof typeof SCREENS, named);
+    }
     return null;
   },
 });

@@ -80,3 +80,16 @@ export async function runCheck(target: Target, onResult: (r: Result) => void, si
     items.forEach(onResult);
   }
 }
+
+// The screens of other services (docs/adr/0017). Keys and computers belong to the person, not to one project.
+export interface AiKey { id: string; name: string; prefix: string; last4: string; created: string; lastUsed: string | null }
+export interface KeysAnswer { keys: AiKey[]; /** null: the numbers could not be read. */ usage: { requests: number; daily: { date: string; requests: number }[] } | null }
+export const createKey = (name: string) => call<{ id: string; name: string; /** Shown once, and kept nowhere. */ key: string }>('/api/keys', { method: 'POST', body: { name } });
+export const removeKey = (id: string) => call<{ removed: true }>(`/api/keys/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+interface Top { name: string; visitors: number }
+export interface VisitorsAnswer { domain: string; /** null: this person has not added the website in Analytics. */ stats: { visitors: number; before: number | null; series: { day: string; visitors: number }[]; pages: Top[]; channels: Top[] } | null }
+
+export interface Computer { id: string; provider: string; cpu: number; ram: number; pricePerHour: number | null; started: string; /** It was started long ago, and its provider may have stopped it. */ isUnsure: boolean }
+export interface ComputersAnswer { computers: Computer[]; hasProvider: boolean | null }
+export const stopComputer = (id: string) => call<{ stopped: true }>(`/api/computers/${encodeURIComponent(id)}`, { method: 'DELETE' });

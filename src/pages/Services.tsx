@@ -21,7 +21,7 @@ export default function Services() {
     return catalog.map((g) => ({ ...g, items: g.items.filter((i) => words.every((w) => `${i.name} ${i.text} ${say(i.text)}`.toLowerCase().includes(w))) })).filter((g) => g.items.length);
   }, [q]);
   return (
-    <Page title="Services" about="Every Flisk product. Each one also works alone."
+    <Page title="Other Flisk sites" about="Every Flisk product. Each one also works alone."
       bar={<TextInput label="Search services" isLabelHidden type="search" placeholder="Search services" startIcon="search" value={q} onChange={setQ} hasClear width="100%" />}>
       <VStack gap={8}>
         {groups.length === 0 && <Empty icon={MagnifyingGlassIcon} title="No service matches" message="Try one word, like deploy or README." action={<Button label="Show all" onClick={() => setQ('')} />} />}

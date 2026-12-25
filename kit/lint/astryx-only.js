@@ -1,5 +1,5 @@
 // The rules behind "100% Astryx": no HTML, no styles of our own, no other UI library (docs/adr/0002-only-astryx.md).
-// They have no options and no exceptions, and eslint.config.js switches off eslint-disable comments.
+// They have no options. Two files of the kit may use one thing more: Chart.tsx Recharts, Window.tsx a frame. And eslint.config.js switches off eslint-disable comments.
 
 const HTML = 'Use an Astryx component. HTML is not allowed in a portal: run `bunx astryx search <what you need>`.';
 const nameOf = (node) => (node?.type === 'JSXMemberExpression' ? nameOf(node.property) : node?.type === 'JSXNamespacedName' ? node.name.name : node?.name);
@@ -28,6 +28,7 @@ const noHtml = {
     return {
       JSXOpeningElement(node) {
         const name = nameOf(node.name);
+        if (name === 'iframe' && /kit[\\/]Window\.tsx$/.test(context.filename)) return;
         if (/^[a-z]/.test(name)) return report(node);
         // const Tag = 'div'; <Tag />
         if (node.name.type !== 'JSXIdentifier') return;

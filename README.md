@@ -21,6 +21,7 @@ No app yet? [Start a project](https://platform.flisk.si/start) shows how to make
 | **Code for this project** | Samples filled in with your own site and repository |
 | **SDK** | [`sdk.js`](public/sdk.js): one file, no dependencies, for AI, agent computers, checks and events |
 | **Ukrainian** | The whole console in Ukrainian or English. Choose under **Language** in the menu ([ADR 0016](docs/adr/0016-the-platform-speaks-ukrainian-when-you-choose-it.md)) |
+| **One menu** | Choose an app on top of the menu. Its Overview, Chat, Deploy, AI and keys, Visitors, Checks and Computers open right here, and changing the app keeps the screen ([ADR 0017](docs/adr/0017-one-menu-the-screens-move-in-the-services-stay.md)) |
 | **Compare clouds** | Each Flisk product next to the closest idea in AWS, Google Cloud and Vercel |
 
 ## What it does not do yet
@@ -58,6 +59,8 @@ bun run check  # lint, types, tests and build
 | `portal.config.tsx` | The menu, the screens and the links |
 | `src/` | The screens, made of [Astryx](https://astryx.atmeta.com) only. The lint refuses HTML |
 | `src/starts.ts` | The ways to start a project. Run a command before you write it here |
+| `src/app-screens.ts` | The screens of a chosen app. To add one, add a line here |
+| `kit/things.ts`, `kit/ThingScreen.tsx` | The menu about one chosen app, its addresses and the page to choose one. The same in every Flisk portal |
 | `src/services.ts` | The list of services. To add one, add an entry here |
 | `src/setup.ts` | Which step of the setup is done and which one is next, as one pure function |
 | `src/uk-words.ts` | The Ukrainian for each text. A test names the texts that have none |
