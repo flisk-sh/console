@@ -19,6 +19,11 @@ test('every screen has an address without an app, for the shared bar, where the 
   for (const { part } of apps.screens) if (part) expect(findScreen(portal.screens, `/${part}`)?.screen.needsSignIn).toBe(true);
 });
 
+test('a visitor sees the screens in the menu before choosing an app', () => {
+  const words = { label: 'Your project', placeholder: 'Choose a project' };
+  for (const none of [null, []]) expect(apps.live(none, '/', words).first?.[0]?.items.map((i) => i.to)).toEqual(['/chat', '/deploy', '/keys', '/visitors', '/checks', '/computers']);
+});
+
 test('the app and the screen are read from the address, so changing the app keeps the screen', () => {
   expect(apps.read('/p/ab12')).toEqual({ id: 'ab12', part: '' });
   expect(apps.read('/p/ab12/deploy')).toEqual({ id: 'ab12', part: 'deploy' });

@@ -4,7 +4,7 @@ Status: Accepted (2026-12-25, by the owner, who saw it as a clickable mock). Bui
 
 ## In short
 
-- Platform gets one menu for the app you chose: Overview, Chat, Deploy, AI and keys, Visitors, Checks, Computers. Pressing one changes the screen, not the website.
+- Platform gets one menu for the app you chose: Overview, Chat, Deploy, AI and keys, Visitors, Checks, Computers. Pressing one changes the screen, not the website. The screens are in the menu for everyone: with no app chosen, or signed out, pressing one asks which app.
 - The services do not move. Ship, Inference, Analytics and Fleet keep their own server, data and site. Platform shows a screen and asks the service.
 - Chat is a whole app, so it opens in a window inside Platform. Its `/embed` page exists already, for Grow.
 - The header that every Flisk site shares stays as it was, and Platform shows it too, above its own menu.
