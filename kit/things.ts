@@ -12,7 +12,7 @@ export interface Things {
   /** The chosen thing and its open screen, from an address. null on a page that is not about one thing. */
   read: (path: string) => { id: string; part: string } | null;
   menu: (id: string) => MenuItem[];
-  /** The choice on top of the menu and the screens under it, for `useLive` of a portal. */
+  /** The choice on top of the menu and the screens under it, for `useLive` of a portal. The screens are there for everyone, also signed out or with nothing chosen. */
   live: (all: readonly { id: string; name: string }[] | null, path: string, words: { label: string; placeholder: string }) => Pick<Live, 'scope' | 'first'>;
 }
 
@@ -28,16 +28,19 @@ export function defineThings({ base, screens }: { base: string; screens: readonl
     try { return { id: decodeURIComponent(id), part }; } catch { return null; }
   };
   const menu = (id: string) => screens.map(({ part, ...item }) => ({ ...item, to: path(id, part) }));
+  // Nothing is chosen yet: the same screens at /deploy, where `Choose` of ThingScreen.tsx asks which one. The first screen is only about a thing.
+  const unchosen = screens.filter((s) => s.part).map(({ part, ...item }) => ({ ...item, to: `/${part}` }));
   return {
     screens, path, read, menu,
     live(all, address, { label, placeholder }) {
-      if (!all?.length) return {};
       const open = read(address);
-      const one = all.find((t) => t.id === open?.id);
-      const part = one ? open?.part : '';
+      const one = all?.find((t) => t.id === open?.id);
+      // Until the list is read, the address is believed, so the menu does not jump.
+      const id = one?.id ?? (all ? undefined : open?.id);
+      const part = id === undefined ? screens.find((s) => s.part && `/${s.part}` === address.replace(/\/$/, ''))?.part : open?.part;
       return {
-        scope: { label, placeholder, now: one && path(one.id, part), options: all.map((t) => ({ label: t.name, to: path(t.id, part) })) },
-        first: one && [{ title: label, isTitleHidden: true, items: menu(one.id) }],
+        scope: all?.length ? { label, placeholder, now: one && path(one.id, part), options: all.map((t) => ({ label: t.name, to: path(t.id, part) })) } : undefined,
+        first: [{ title: label, isTitleHidden: id !== undefined, items: id === undefined ? unchosen : menu(id) }],
       };
     },
   };
