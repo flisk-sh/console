@@ -778,4 +778,8 @@ export const words: Record<string, string> = {
   'Add its website': 'Додай сайт проєкту',
   'Turns on the checks of a public page': 'Вмикає перевірки публічної сторінки',
   'Turns on the checks of the code': 'Вмикає перевірки коду',
+  'Open Flisk Chat': 'Відкрити Flisk Chat',
+  'What should I improve on my website?': 'Що покращити на моєму сайті?',
+  'Explain what my repository does': 'Поясни, що робить мій репозиторій',
+  'What should I build next?': 'Що мені збудувати далі?',
 };
