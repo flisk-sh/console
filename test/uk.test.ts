@@ -1,8 +1,12 @@
 // The platform in Ukrainian (docs/adr/0016): nothing that a person can read is forgotten, and a name stays a name.
+import { CodeBlock } from '@astryxdesign/core/CodeBlock';
 import { expect, test } from 'bun:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { analyticsTag, samples } from '../src/samples.ts';
 import { inLanguage, pickLanguage } from '../src/language.ts';
 import { translator } from '../src/translate.ts';
+import { LEAVE } from '../src/uk.ts';
 import { words } from '../src/uk-words.ts';
 import { allTexts } from './texts.ts';
 
@@ -60,6 +64,17 @@ test('the words around the code to copy are translated, and the code is not touc
     for (const t of [s.name, s.text, s.link?.label, ...s.code.map((c) => c.title)]) if (t && !/^[\w.]+\.js$/.test(t)) expect([t, isUkrainian(t)]).toEqual([t, true]);
   }
   expect(translate(analyticsTag('ada.dev'))).toBeUndefined();
+});
+
+test('the title of a code block is translated, and its code is not', () => {
+  const html = renderToStaticMarkup(createElement(CodeBlock, { title: 'A second terminal, in the folder my-app', language: 'bash', code: 'git-init' }));
+  const isLeft = (part: string) => {
+    const open: string[] = [];
+    for (const [, end, tag] of html.slice(0, html.indexOf(part)).matchAll(/<(\/?)([a-z][a-z0-9]*)[^>]*>/g)) if (end) open.pop(); else if (tag && !['img', 'br', 'input'].includes(tag)) open.push(tag);
+    return open.some((tag) => LEAVE.split(', ').includes(tag));
+  };
+  expect(isLeft('A second terminal')).toBe(false);
+  expect(isLeft('git-init')).toBe(true);
 });
 
 test('a translation has the parts of its English text, and says nothing about he or she', () => {
