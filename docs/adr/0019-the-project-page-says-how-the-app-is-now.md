@@ -1,4 +1,4 @@
-# 0018. The project page says how the app is now
+# 0019. The project page says how the app is now
 
 Status: Accepted (2026-12-25, by the owner, as part of the approved mock of [0017](0017-one-menu-the-screens-move-in-the-services-stay.md)). Changes the lists below the setup of [0015](0015-a-project-sets-itself-up-step-by-step.md), and what [0006](0006-deploy-from-the-console.md) shows of a deploy.
 

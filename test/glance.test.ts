@@ -1,4 +1,4 @@
-// "Your app now" on the project page (docs/adr/0018): a line never says more than a service did.
+// "Your app now" on the project page (docs/adr/0019): a line never says more than a service did.
 import { expect, test } from 'bun:test';
 import { agoOf } from '../src/days.ts';
 import { readGlance, saidHere, type Facts } from '../src/Glance.tsx';

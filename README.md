@@ -63,6 +63,7 @@ bun run check  # lint, types, tests and build
 | `kit/things.ts`, `kit/ThingScreen.tsx` | The menu about one chosen app, its addresses and the page to choose one. The same in every Flisk portal |
 | `src/services.ts` | The list of services. To add one, add an entry here |
 | `src/setup.ts` | Which step of the setup is done and which one is next, as one pure function |
+| `src/deploy-reason.ts` | What a failed deploy means, from the line that Ship gives ([ADR 0018](docs/adr/0018-say-why-a-deploy-failed.md)) |
 | `src/uk-words.ts` | The Ukrainian for each text. A test names the texts that have none |
 | `worker/` | The Cloudflare Worker: projects, live checks, calls to Ship |
 | `kit/` | The frame, the menu, search and sign-in, the same in every Flisk portal. Never edit it here |
