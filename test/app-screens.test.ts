@@ -79,9 +79,11 @@ test('Chat is told what the app is, and nothing it does not know', () => {
   const all = aboutApp({ name: 'Shop', site: 'shop.dev', repo: 'ada/shop' });
   expect(all.context).toBe('The person works on their own app "Shop". Its website: https://shop.dev. Its code: https://github.com/ada/shop.');
   expect(all.suggestions).toHaveLength(3);
+  expect(all.repo).toBe('ada/shop');
   const bare = aboutApp({ name: 'Shop', site: '', repo: '' });
   expect(bare.context).toBe('The person works on their own app "Shop".');
   expect(bare.suggestions).toEqual(['What should I build next?']);
+  expect('repo' in bare).toBe(false);
 });
 
 test('only Flisk Chat may be framed, and the platform by nobody', async () => {
