@@ -1,13 +1,14 @@
 // A person's projects, shared by all screens, the menu and search.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AlertDialog } from '@astryxdesign/core/AlertDialog';
-import { FolderIcon, Squares2X2Icon, TrashIcon } from '@heroicons/react/24/outline';
+import { FolderIcon, LanguageIcon, Squares2X2Icon, TrashIcon } from '@heroicons/react/24/outline';
 import { FolderIcon as FolderSolid } from '@heroicons/react/24/solid';
 import type { Live } from '../kit/config.ts';
-import { go } from '../kit/router.ts';
+import { go, useRoute } from '../kit/router.ts';
 import { useSession, wordsOf } from '../kit/session.tsx';
 import { addProject, deleteMyData, leavePractice, listProjects, practiceState, resetPractice, startPractice, type PracticeState, type Project, type Target } from './api.ts';
 import catalog from './data/catalog.json';
+import { inLanguage, keepNames, otherLanguage, say } from './language.ts';
 
 interface Shared {
   /** null: not read yet. */
@@ -32,7 +33,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   const [isSure, setIsSure] = useState(false);
   const [problem, setProblem] = useState('');
   const load = useCallback(async () => {
-    try { setProjects(await listProjects()); setError(''); } catch (e) { setProjects((old) => old ?? []); setError(wordsOf(e)); }
+    try { const all = await listProjects(); keepNames(all.map((p) => p.name)); setProjects(all); setError(''); } catch (e) { setProjects((old) => old ?? []); setError(wordsOf(e)); }
   }, []);
   // Practice first: it decides whose projects `load` reads.
   useEffect(() => { if (who) void practiceState().then(setPractice, () => setPractice({ active: false })).then(load); }, [who, load]);
@@ -59,14 +60,24 @@ export function useProjects() {
   return shared;
 }
 
-const services = catalog.flatMap((g) => g.items.map((i) => ({ id: `${g.id}:${i.name}`, label: i.name, group: 'Services', to: i.url, icon: Squares2X2Icon, words: [i.text], about: i.text })));
+// A function, because the words of the language are there only when the portal opens.
+const findServices = () => catalog.flatMap((g) => g.items.map((i) => ({ id: `${g.id}:${i.name}`, label: i.name, group: 'Services', to: i.url, icon: Squares2X2Icon, words: [i.text, say(i.text)], about: i.text })));
 
-/** What the kit shows next to the fixed menu: the projects, everything search can find, and "Delete my data". */
+/** What the kit shows next to the fixed menu: the projects, the other language, everything search can find, and "Delete my data". */
 export function useLive(): Live {
   const { projects, askDelete } = useProjects();
+  const { path, query } = useRoute();
+  const to = inLanguage(otherLanguage.lang, path, query);
+  const services = useMemo(findServices, []);
+  // The address has another language now: the page is opened again in it (language.ts reads it).
+  const asked = query.get('lang');
+  useEffect(() => { if (asked === otherLanguage.lang) location.reload(); }, [asked]);
   return useMemo(() => ({
-    menu: projects?.length ? [{ title: 'Projects', items: projects.map((p) => ({ label: p.name, to: `/p/${p.id}`, icon: FolderIcon, selectedIcon: FolderSolid })) }] : [],
+    menu: [
+      ...(projects?.length ? [{ title: 'Projects', items: projects.map((p) => ({ label: p.name, to: `/p/${p.id}`, icon: FolderIcon, selectedIcon: FolderSolid })) }] : []),
+      { title: 'Language', items: [{ label: otherLanguage.label, to, icon: LanguageIcon }] },
+    ],
     find: [...(projects ?? []).map((p) => ({ id: p.id, label: p.name, group: 'Projects', to: `/p/${p.id}`, icon: FolderIcon, words: [p.site, p.repo] })), ...services],
     account: [{ label: 'Delete my data…', icon: TrashIcon, variant: 'destructive', onClick: askDelete }],
-  }), [projects, askDelete]);
+  }), [projects, askDelete, to, services]);
 }

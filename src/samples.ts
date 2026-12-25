@@ -1,9 +1,10 @@
 // The code a developer copies, filled in with their own site and repository. test/web.test.js checks that every SDK call here exists.
 import { analyticsDomain } from '../worker/hosts.js';
 import { analyticsNew, type Target } from './api.ts';
+import { LANG } from './language.ts';
 
 /** The course for a person who has nothing to add yet (flisk-sh/learn, course id node-react). */
-export const COURSE_URL = 'https://learn.flisk.si/courses/node-react';
+export const COURSE_URL = `https://learn.flisk.si${LANG === 'uk' ? '/uk' : ''}/courses/node-react`;
 
 export interface Sample { id: string; name: string; text: string; link?: { label: string; href: string }; code: { title: string; language: string; code: string }[] }
 
