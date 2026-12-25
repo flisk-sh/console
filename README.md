@@ -21,7 +21,7 @@ No app yet? [Start a project](https://platform.flisk.si/start) shows how to make
 | **Code for this project** | Samples filled in with your own site and repository |
 | **SDK** | [`sdk.js`](public/sdk.js): one file, no dependencies, for AI, agent computers, checks and events |
 | **Ukrainian** | The whole console in Ukrainian or English. Choose under **Language** in the menu ([ADR 0016](docs/adr/0016-the-platform-speaks-ukrainian-when-you-choose-it.md)) |
-| **One menu** | Choose an app on top of the menu. Its Overview, Deploy and Checks open right here, and changing the app keeps the screen ([ADR 0017](docs/adr/0017-one-menu-the-screens-move-in-the-services-stay.md)) |
+| **One menu** | Choose an app on top of the menu. Its Overview, Chat, Deploy, AI and keys, Visitors, Checks and Computers open right here, and changing the app keeps the screen ([ADR 0017](docs/adr/0017-one-menu-the-screens-move-in-the-services-stay.md)) |
 | **Compare clouds** | Each Flisk product next to the closest idea in AWS, Google Cloud and Vercel |
 
 ## What it does not do yet

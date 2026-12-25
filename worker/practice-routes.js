@@ -22,6 +22,13 @@ export const ROUTES = [
   ['GET', '/api/ship/deployments/:id', 'ship'],
   ['POST', '/api/ship/deploy', 'ship'],
   ['POST', '/api/ship/stop', 'ship'],
+  // Real keys, real visitors and real computers. These services have no practice of their own.
+  ['GET', '/api/keys', 'refused'],
+  ['POST', '/api/keys', 'refused'],
+  ['DELETE', '/api/keys/:id', 'refused'],
+  ['GET', '/api/visitors', 'refused'],
+  ['GET', '/api/computers', 'refused'],
+  ['DELETE', '/api/computers/:id', 'refused'],
   // Deletes the person's real data and signs them out.
   ['DELETE', '/api/me', 'refused'],
 ];
