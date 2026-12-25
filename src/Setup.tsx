@@ -1,7 +1,6 @@
 // "Set up your project" on the project page: what is done, what is next, and the one main button for it (docs/adr/0015).
 // Which step is which is decided in setup.ts. This file only shows it.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { Icon } from '@astryxdesign/core/Icon';
@@ -17,6 +16,8 @@ import { isShipHost } from '../worker/hosts.js';
 import { AnalyticsSteps, type AnalyticsProps } from './AnalyticsSteps.tsx';
 import { analyticsSite, shipHome, shipPage, type PlaceId, type Project, type Result, type ShipApp, type Target } from './api.ts';
 import { HiddenRepo } from './Connections.tsx';
+import { whyFailed } from './deploy-reason.ts';
+import { FailedDeploy } from './FailedDeploy.tsx';
 import { whereItGoes } from './places.ts';
 import { isBuilt, isBusy, isUp, SHIP_STEPS, stepOf } from './services.ts';
 import type { Setup as Facts, Step, StepState } from './setup.ts';
@@ -58,7 +59,7 @@ function PutOnline({ p, setup, app, login, place, isPractice, onDeploy, onLook, 
   }
   return (
     <VStack gap={4}>
-      {setup.online === 'failed' && <Banner status="error" title="The deploy failed" description={setup.problem ?? 'Ship has the log.'} />}
+      {setup.online === 'failed' && <FailedDeploy reason={setup.problem} />}
       {setup.isHidden && <HiddenRepo repo={p.repo} />}
       {setup.online !== 'failed' && (
         <Text>{isPractice ? 'Ship shows you the steps of a deploy. Nothing starts, and nothing is public.' : whereItGoes(place)}</Text>
@@ -97,7 +98,7 @@ function Now(props: Props) {
     );
   }
   if (setup.current === 'analytics') return <AnalyticsSteps site={p.site} tag={setup.tag} tagFor={setup.tagFor} isOnShip={isUp(app) || hasFailed} isAlwaysOn={isBuilt(app, place)} deploying={isBusy(app?.status) ? stepOf(app) : undefined}
-    failed={hasFailed ? `${app.reason ?? 'Ship has the log'}.` : undefined} onLook={onRead} onDeploy={() => onDeploy('ship')} />;
+    failed={hasFailed ? whyFailed(app.reason) ?? `${app.reason ?? 'Ship has the log'}.` : undefined} onLook={onRead} onDeploy={() => onDeploy('ship')} />;
   return null;
 }
 
