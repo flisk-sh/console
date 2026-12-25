@@ -48,7 +48,7 @@ export function shipClient(env, who, now = Date.now(), practice = null) {
       const app = await find(repo);
       if (!app) return [];
       const { deployments = [] } = await call('deployment_list', { id: app.id });
-      return deployments.map(({ id, status, startedAt, pushed, commit, reason }) => ({ id, status, startedAt, isPush: Boolean(pushed), commit: commit ?? null, reason: reason ?? null }));
+      return deployments.map(({ id, status, startedAt, pushed, woken, commit, reason }) => ({ id, status, startedAt, isPush: Boolean(pushed), isVisit: Boolean(woken), commit: commit ?? null, reason: reason ?? null }));
     },
     async deploy(repo) {
       const id = (await find(repo))?.id ?? (await call('project_create', { body: { repo } })).id;

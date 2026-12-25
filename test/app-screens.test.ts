@@ -46,12 +46,19 @@ test('the Deploy screen says only what is known', () => {
   expect(stateOf({ app: null, page, isUnknown: true })).toMatchObject({ word: 'Online', address: 'pages.flisk.si/@a/b/' });
 });
 
-test('an earlier deploy says what became of it, who started it and which commit it was', () => {
-  const past = (status: string, over = {}) => pastOf({ status, isPush: false, commit: null, reason: null, ...over });
-  expect(['live', 'failed', 'running', 'replaced', 'stopped'].map((s) => past(s).word)).toEqual(['Online', 'Failed', 'Deploying', 'Replaced', 'Stopped']);
-  expect(pastOf({ status: 'stopped', isPush: false, commit: null, reason: null }, true).word).toBe('Asleep');
-  expect(past('replaced', { isPush: true, commit: 'a1b2c3d4e5' }).about).toBe('After a push · Commit a1b2c3d');
-  expect(past('failed', { reason: 'no package.json' }).about).toBe('no package.json · By a press');
+test('an earlier deploy says what became of it, what started it and which commit it was', () => {
+  const app = { deployId: 'last', status: 'live', sleeping: false };
+  const past = (over: object, of: object = {}, isPractice = false) => pastOf({ id: 'old', status: 'replaced', isPush: false, isVisit: false, commit: null, reason: null, ...over }, { ...app, ...of }, isPractice);
+  expect(['live', 'failed', 'running', 'replaced', 'stopped'].map((status) => past({ status }).word)).toEqual(['Online', 'Failed', 'Deploying', 'Replaced', 'Stopped']);
+  expect(past({ isPush: true, commit: 'a1b2c3d4e5' }).about).toBe('After a push · Commit a1b2c3d');
+  expect(past({ isVisit: true }).about).toBe('After a visit');
+  // Nobody knows what started it, so nothing is said.
+  expect(past({ status: 'failed', reason: 'no package.json' }).about).toBe('no package.json');
+  // The list and the card above it say the same about the last one.
+  const last = { id: 'last', status: 'live' };
+  expect(past(last, { status: 'stopped' }).word).toBe('Stopped');
+  expect(past(last, { status: 'stopped', sleeping: true }).word).toBe('Asleep');
+  expect(past({ ...last, status: 'live' }, {}, true)).toMatchObject({ dot: 'neutral', word: 'Practised' });
 });
 
 test('a new version that failed leaves the address of the one before it', () => {

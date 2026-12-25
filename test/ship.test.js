@@ -89,7 +89,7 @@ describe('calls to Ship', () => {
   test('the last deploys of the app of that repository, without a log', async () => {
     const ship = fakeShip({ projects: [app()] });
     const list = (repo) => call(`/api/ship/deployments?repo=${repo}`, { env: makeEnv(ship) });
-    expect((await list('ana/shop')).body).toEqual({ deployments: [{ id: 'c'.repeat(16), status: 'live', startedAt: '2026-12-25T10:00:00Z', isPush: true, commit: 'a1b2c3d4', reason: null }] });
+    expect((await list('ana/shop')).body).toEqual({ deployments: [{ id: 'c'.repeat(16), status: 'live', startedAt: '2026-12-25T10:00:00Z', isPush: true, isVisit: false, commit: 'a1b2c3d4', reason: null }] });
     expect(ship.calls.map((c) => [c.does, c.action]).at(-1)).toEqual([`GET /api/projects/${'b'.repeat(16)}/deployments`, 'deployment_list']);
     expect((await list('ana/none')).body).toEqual({ deployments: [] });
     expect((await list('')).status).toBe(400);

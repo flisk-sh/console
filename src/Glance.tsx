@@ -1,4 +1,4 @@
-// The first thing on a project page: how the app is doing, one line for each screen of the menu (docs/adr/0018). A line opens its screen.
+// The first thing on a project page: how the app is doing, one line for each screen of the menu (docs/adr/0019). A line opens its screen.
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Spinner } from '@astryxdesign/core/Spinner';

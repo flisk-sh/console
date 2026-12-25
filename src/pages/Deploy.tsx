@@ -19,6 +19,7 @@ import { HiddenRepo } from '../Connections.tsx';
 import { DeployForm } from '../DeployDialog.tsx';
 import { agoOf } from '../days.ts';
 import { deployFacts, pastOf, stateOf, type DeployFacts } from '../deploy-state.ts';
+import { FailedDeploy } from '../FailedDeploy.tsx';
 import { PracticeBanner } from '../PracticeBanner.tsx';
 import { isBusy, SHIP_STEPS } from '../services.ts';
 import { useAsked } from '../ServiceScreen.tsx';
@@ -51,20 +52,28 @@ function LogText({ id, isRunning }: { id: string; isRunning: boolean }) {
 const FROM = { name: 'Flisk Ship', picture: 'ship' };
 
 /** The last deploys, newest first. Without them the rest of the screen works, and Ship has them. */
-function Past({ repo, login, turn, app }: { repo: string; login?: string; turn: number; app: ShipApp }) {
+function Past({ repo, login, turn, app, isPractice }: { repo: string; login?: string; turn: number; app: ShipApp; isPractice: boolean }) {
   const { data, error, load } = useAsked<{ deployments: Earlier[] }>(`/api/ship/deployments?${new URLSearchParams({ repo })}`, turn);
   if (error && !data) return <Banner status="warning" title="The earlier deploys did not load" description={error} endContent={<HStack gap={2} wrap="wrap"><Button size="sm" label="Try again" clickAction={load} /><Button size="sm" label="Open Ship" href={shipHome(login)} target="_blank" rel="noopener" /></HStack>} />;
   if (!data) return <LoadingRows rows={3} label="Loading the deploys" />;
   return (
-    <List hasDividers edge="flush" header={<Heading level={2}>Last deploys</Heading>}>
-      {data.deployments.map((d) => {
-        const { dot, word, about } = pastOf(d, app.sleeping && d.id === app.deployId);
-        return (
-          <ListItem key={d.id} label={<Text weight="semibold">{agoOf(d.startedAt)}</Text>} description={<Text type="supporting" color="secondary" wordBreak="break-word">{about}</Text>}
-            endContent={<HStack gap={2} vAlign="center"><StatusDot variant={dot} label={word} aria-hidden="true" /><Text>{word}</Text></HStack>} />
-        );
-      })}
-    </List>
+    <VStack gap={3}>
+      <List hasDividers edge="flush" header={<Heading level={2}>Last deploys</Heading>}>
+        {data.deployments.map((d) => {
+          const { dot, word, about } = pastOf(d, app, isPractice);
+          return (
+            <ListItem key={d.id} label={<Text weight="semibold">{agoOf(d.startedAt)}</Text>} description={(
+              <VStack gap={2}>
+                {about && <Text type="supporting" color="secondary" wordBreak="break-word">{about}</Text>}
+                {d.id !== app.deployId && <Log id={d.id} isRunning={false} />}
+              </VStack>
+            )}
+              endContent={<HStack gap={2} vAlign="center"><StatusDot variant={dot} label={word} aria-hidden="true" /><Text>{word}</Text></HStack>} />
+          );
+        })}
+      </List>
+      {!isPractice && <HStack><Button size="sm" label="All deploys in Ship" href={shipHome(login)} target="_blank" rel="noopener" /></HStack>}
+    </VStack>
   );
 }
 
@@ -88,7 +97,7 @@ function Now(facts: DeployFacts) {
             {SHIP_STEPS.map((s, i) => <Step key={s} step={i} label={s} />)}
           </Stepper>
         )}
-        {app?.status === 'failed' && <Banner status="error" title="The deploy failed" description={app.reason ?? 'The log says why.'} />}
+        {app?.status === 'failed' && <FailedDeploy reason={app.reason} />}
         {app?.status === 'failed' && address && <Text>The version before it is still online.</Text>}
         {app?.deployId && <Log key={app.deployId} id={app.deployId} isRunning={isBusy(app.status)} />}
       </VStack>
@@ -123,7 +132,7 @@ function One({ one: p }: { one: Project }) {
             <DeployForm key={`${start}-${app?.deployId ?? ''}`} repo={p.repo} login={login} app={app} place={place} start={start} onDone={ship.again} isPractice={isPractice} />
           </VStack>
         )}
-        {app?.deployId && <Past key={`${app.deployId}-${app.status}`} repo={p.repo} login={login} turn={turn} app={app} />}
+        {app?.deployId && <Past key={`${app.deployId}-${app.status}`} repo={p.repo} login={login} turn={turn} app={app} isPractice={isPractice} />}
       </>
     );
   };
