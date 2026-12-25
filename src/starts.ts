@@ -24,14 +24,14 @@ export const STARTS: Start[] = [
     create: 'npx create-next-app@latest my-app --yes\ncd my-app\nnpm run dev', address: 'http://localhost:3000',
     push: PUSH,
     example: 'flisk-sh/flisk-template-next-app',
-    after: 'Its server sleeps 30 minutes after a deploy and wakes when someone visits.',
+    after: 'Its server sleeps 30 minutes after a deploy. The next visit wakes it, which takes a few minutes.',
   },
   {
     id: 'api', name: 'React + API', about: 'A website and its server, started together. Made with Flisk CLI. It needs Bun, and no Docker.',
     create: 'npx @flisk-sh/flisk create my-app --yes\ncd my-app\nbun install\nnpx @flisk-sh/flisk up', address: 'http://localhost:3000',
     push: PUSH,
     example: 'flisk-sh/flisk-template-bati',
-    after: 'Both parts get one address. They sleep 30 minutes after a deploy and wake when someone visits. Data that the app keeps itself is lost when it sleeps.',
+    after: 'Both parts get one address. They sleep 30 minutes after a deploy. The next visit wakes them, which takes a few minutes. Data that the app keeps itself is lost when it sleeps.',
     warning: 'Deploying the two parts together is new, and we have not tried it on a live computer yet. If it fails, Ship shows the reason.',
   },
 ];
