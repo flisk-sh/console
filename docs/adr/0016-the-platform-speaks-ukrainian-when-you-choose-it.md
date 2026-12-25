@@ -28,7 +28,7 @@ The texts are in about 40 files: the screens, the pure functions behind them, th
 
 ## What stays in English
 
-- The reason that Ship gives when a build fails. It comes from the build itself.
+- The reason that Ship gives when a build fails. It comes from the build itself. Above it stands an explanation in the language of the page ([0018](0018-say-why-a-deploy-failed.md)).
 - Code, commands, and names of products and companies.
 - The page for a reader without JavaScript, `llms.txt`, the preview of a shared link and the Flisk bar at the top, which other repositories own.
 - The product pages that open from here. Learn is the one that has Ukrainian too, and the link goes to it.

@@ -14,6 +14,7 @@ import { shipHome, shipPage, type Project, type Result, type ShipApp } from '../
 import { appScreen, trailOf } from '../AppScreen.tsx';
 import { HiddenRepo } from '../Connections.tsx';
 import { DeployForm } from '../DeployDialog.tsx';
+import { FailedDeploy } from '../FailedDeploy.tsx';
 import { PracticeBanner } from '../PracticeBanner.tsx';
 import { isBusy, isUp, SHIP_STEPS } from '../services.ts';
 import { TargetInput } from '../TargetInput.tsx';
@@ -55,7 +56,7 @@ function Now({ login, ...facts }: Facts & { login?: string }) {
             {SHIP_STEPS.map((s, i) => <Step key={s} step={i} label={s} />)}
           </Stepper>
         )}
-        {app?.status === 'failed' && <Banner status="error" title="The deploy failed" description={app.reason ?? 'Ship has the log.'} />}
+        {app?.status === 'failed' && <FailedDeploy reason={app.reason} />}
         {app?.status === 'failed' && address && <Text>The version before it is still online.</Text>}
       </VStack>
     </Card>

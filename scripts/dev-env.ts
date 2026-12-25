@@ -80,7 +80,7 @@ const SHIP = {
     const [, , kind, id = '', act] = new URL(req.url).pathname.split('/');
     const practice = /practice/.test(JSON.parse(Buffer.from(((req.headers.get('authorization') ?? '').split('.')[0] ?? '').replace('Bearer ', ''), 'base64url').toString() || '{}').typ ?? '');
     const app = apps.get(id);
-    if (kind === 'deployments' && app) return Response.json({ id, ...stateOf(app), reason: stateOf(app).status === 'failed' ? 'npm run build ended with 1' : null });
+    if (kind === 'deployments' && app) return Response.json({ id, ...stateOf(app), reason: stateOf(app).status === 'failed' ? 'build failed: sh: 1: vite: not found' : null });
     if (act === 'deploy' && app?.repo.endsWith('/first') && !app.practice && !app.refused) { app.refused = true; return Response.json({ error: 'connect a free provider first; your app runs there', needs: 'provider' }, { status: 409 }); }
     if (act === 'deploy' && app) { app.old = stateOf(app).status === 'live' || (app.old && stateOf(app).status === 'failed'); app.at = Date.now(); app.stopped = false; app.deploys = (app.deploys ?? 0) + 1; return Response.json({ id }, { status: 202 }); }
     if (act === 'stop' && app) { app.stopped = true; return Response.json({ stopped: true }); }

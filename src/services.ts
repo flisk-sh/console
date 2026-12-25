@@ -5,6 +5,7 @@
 //          'closed' (not open to everyone) · 'unknown' (could not be checked) · 'wait' (being checked)
 import { analyticsDomain, isSharedHost, isShortHost, tagCounts } from '../worker/hosts.js';
 import { analyticsNew, analyticsSite, shipPage, type PlaceId, type Result, type Results, type ShipApp } from './api.ts';
+import { whyFailed } from './deploy-reason.ts';
 import { newPageUrl } from './places.ts';
 
 export type WireState = 'on' | 'todo' | 'ready' | 'closed' | 'unknown' | 'wait';
@@ -57,7 +58,7 @@ function shipWire({ repo = '', ship, login, isPractice, results }: Known): Wire 
   if (ship.error) return plain('unknown', ship.error, link);
   const { app } = ship;
   if (app?.status === 'queued' || app?.status === 'running') return plain('wait', `${SHIP_STEPS[app.step ?? 0]}…`);
-  if (app?.status === 'failed') return { ...plain('todo', app.reason || 'Ship has the log', ask('Try again')), word: 'Failed' };
+  if (app?.status === 'failed') return { ...plain('todo', whyFailed(app.reason) ?? (app.reason || 'Ship has the log'), ask('Try again')), word: 'Failed' };
   if (isPractice && isUp(app)) return plain('ready', 'You saw the steps of a deploy. Nothing is online', ask('Look again'));
   if (app?.status === 'live' || app?.sleeping) return { ...plain('on', app.sleeping ? `Asleep, wakes on a visit: ${app.domain}` : app.domain ?? 'Online', ask('Manage')), page: open('Open', `https://${app.domain}`) };
   if (app?.status === 'stopped') return plain('ready', 'Stopped. Deploy to put it online again', ask('Deploy'));
