@@ -1,21 +1,18 @@
-// Finds the project of the address for a screen of one app, and says so when it is loading, gone or not readable.
-import type { ComponentType } from 'react';
-import type { Params } from '../kit/config.ts';
-import { Page } from '../kit/Page.tsx';
-import { Failed, LoadingRows, Missing } from '../kit/states.tsx';
+// The pages around the chosen app: finding it for a screen, and choosing one when the address names none, such as /deploy from the
+// shared bar of the other Flisk sites (docs/adr/0017).
+import { Button } from '@astryxdesign/core/Button';
+import { FolderIcon } from '@heroicons/react/24/outline';
+import { Empty } from '../kit/states.tsx';
+import { thingPages } from '../kit/ThingScreen.tsx';
 import type { Project } from './api.ts';
-import { appPath } from './app-screens.ts';
+import { apps } from './app-screens.ts';
 import { useProjects } from './projects.tsx';
 
-export const TRAIL = [{ label: 'Your projects', to: '/' }];
-export const trailOf = (p: Project) => [...TRAIL, { label: p.name, to: appPath(p.id) }];
-
-export function appScreen(title: string, One: ComponentType<{ p: Project }>) {
-  return function AppScreen({ params }: { params: Params }) {
-    const { projects, error, load } = useProjects();
-    if (!projects) return <Page title={title} trail={TRAIL} width="mixed"><LoadingRows label="Loading the project" /></Page>;
-    const p = projects.find((x) => x.id === params.id);
-    if (p) return <One key={p.id} p={p} />;
-    return error ? <Page title={title} trail={TRAIL}><Failed message={error} onRetry={() => { void load(); }} /></Page> : <Missing />;
-  };
-}
+const list = { label: 'Your projects', to: '/' };
+export const TRAIL = [list];
+export const { screen: appScreen, Choose, trailOf } = thingPages<Project>({
+  things: apps, list, nameOf: (p) => p.name, aboutOf: (p) => [p.site, p.repo].filter(Boolean).join(' · '),
+  useAll: () => { const { projects, error, load } = useProjects(); return { all: projects, error, load }; },
+  words: { loading: 'Loading the project', loadingAll: 'Loading your projects', choose: 'Choose a project' },
+  empty: <Empty icon={FolderIcon} title="No projects yet" message="Start with React, or add a repository or a website that you already have." action={<Button variant="primary" label="Add a project" href="/new" />} />,
+});

@@ -62,7 +62,7 @@ function Now({ login, ...facts }: Facts & { login?: string }) {
   );
 }
 
-function One({ p }: { p: Project }) {
+function One({ one: p }: { one: Project }) {
   const { login, isPractice, check, ship, setup, problem, add, checkAgain } = useProject(p);
   const place = check.results.place;
   // Practice is about Ship's steps only. A real page of the repository is not part of it.

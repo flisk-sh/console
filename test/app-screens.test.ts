@@ -2,29 +2,29 @@
 import { expect, test } from 'bun:test';
 import { findScreen } from '../kit/config.ts';
 import portal from '../portal.config.tsx';
-import { appMenu, appPath, APP_SCREENS, readAppPath } from '../src/app-screens.ts';
+import { apps } from '../src/app-screens.ts';
 import { aboutApp } from '../src/pages/Chat.tsx';
 import { stateOf } from '../src/pages/Deploy.tsx';
 
 test('every screen of an app opens at its address, and only for signed-in people', () => {
-  for (const item of appMenu('ab12')) {
+  for (const item of apps.menu('ab12')) {
     const found = findScreen(portal.screens, item.to ?? '');
     expect(found?.params).toEqual({ id: 'ab12' });
     expect(found?.screen.needsSignIn).toBe(true);
   }
-  expect(new Set(APP_SCREENS.map((s) => findScreen(portal.screens, appPath('x', s.part))?.screen.path)).size).toBe(APP_SCREENS.length);
+  expect(new Set(apps.screens.map((s) => findScreen(portal.screens, apps.path('x', s.part))?.screen.path)).size).toBe(apps.screens.length);
 });
 
 test('every screen has an address without an app, for the shared bar, where the person chooses one', () => {
-  for (const { part } of APP_SCREENS) if (part) expect(findScreen(portal.screens, `/${part}`)?.screen.needsSignIn).toBe(true);
+  for (const { part } of apps.screens) if (part) expect(findScreen(portal.screens, `/${part}`)?.screen.needsSignIn).toBe(true);
 });
 
 test('the app and the screen are read from the address, so changing the app keeps the screen', () => {
-  expect(readAppPath('/p/ab12')).toEqual({ id: 'ab12', part: '' });
-  expect(readAppPath('/p/ab12/deploy')).toEqual({ id: 'ab12', part: 'deploy' });
-  expect(readAppPath('/p/ab12/deploy/')).toEqual({ id: 'ab12', part: 'deploy' });
-  for (const other of ['/', '/start', '/p', '/p/', '/p/ab12/deploy/7']) expect(readAppPath(other)).toBeNull();
-  expect(appPath('cd34', readAppPath('/p/ab12/deploy')?.part)).toBe('/p/cd34/deploy');
+  expect(apps.read('/p/ab12')).toEqual({ id: 'ab12', part: '' });
+  expect(apps.read('/p/ab12/deploy')).toEqual({ id: 'ab12', part: 'deploy' });
+  expect(apps.read('/p/ab12/deploy/')).toEqual({ id: 'ab12', part: 'deploy' });
+  for (const other of ['/', '/start', '/p', '/p/', '/p/ab12/deploy/7']) expect(apps.read(other)).toBeNull();
+  expect(apps.path('cd34', apps.read('/p/ab12/deploy')?.part)).toBe('/p/cd34/deploy');
 });
 
 test('the Deploy screen says only what is known', () => {

@@ -9,7 +9,7 @@ import { ChartBarIcon } from '@heroicons/react/24/outline';
 import { analyticsDomain, isSharedHost, isShortHost } from '../../worker/hosts.js';
 import { Empty, LoadingRows } from '../../kit/states.tsx';
 import { analyticsNew, analyticsSite, type Project, type VisitorsAnswer } from '../api.ts';
-import { appPath } from '../app-screens.ts';
+import { apps } from '../app-screens.ts';
 import { appScreen } from '../AppScreen.tsx';
 import { shortDay } from '../days.ts';
 import { useProjects } from '../projects.tsx';
@@ -56,7 +56,7 @@ function Numbers({ domain, stats, isWhole }: { domain: string; stats: NonNullabl
   );
 }
 
-function One({ p }: { p: Project }) {
+function One({ one: p }: { one: Project }) {
   const { practice } = useProjects();
   const { problem, add } = useAddTarget(p);
   const canCount = Boolean(p.site) && !isSharedHost(p.site) && !isShortHost(p.site);
@@ -70,7 +70,7 @@ function One({ p }: { p: Project }) {
       actions={asked.data?.stats ? <Button label="More in Flisk Analytics" href={analyticsSite(asked.data.domain)} target="_blank" rel="noopener" /> : undefined}>
       {(data) => {
         if (!p.site) return <VStack gap={3}><TargetInput label="Add its website" description="Then its visitors can be counted" placeholder="example.com" button="Add" want="site" onTarget={add} />{problem && <Text>{problem}</Text>}</VStack>;
-        if (!canCount) return <Empty icon={ChartBarIcon} title="This address cannot be counted" message={isSharedHost(p.site) ? 'Needs a domain of your own. Many people share this one' : 'Needs the long address of the app, not its short name'} action={<Button label="See the project" href={appPath(p.id)} />} />;
+        if (!canCount) return <Empty icon={ChartBarIcon} title="This address cannot be counted" message={isSharedHost(p.site) ? 'Needs a domain of your own. Many people share this one' : 'Needs the long address of the app, not its short name'} action={<Button label="See the project" href={apps.path(p.id)} />} />;
         if (!data.stats) return <Empty icon={ChartBarIcon} title="Not counted yet" message={`${domain} is not in your Flisk Analytics. Add it there, then put the tag in your page. It is free and sets no cookies.`} action={<Button variant="primary" label="Add it in Flisk Analytics" href={analyticsNew(domain)} target="_blank" rel="noopener" />} />;
         return <Numbers domain={data.domain} stats={data.stats} isWhole={data.domain !== domain} />;
       }}

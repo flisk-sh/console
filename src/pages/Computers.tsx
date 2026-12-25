@@ -28,7 +28,7 @@ const Rows = ({ title, about, computers, onStop }: { title: string; about?: stri
   </List>
 );
 
-function One({ p }: { p: Project }) {
+function One({ one: p }: { one: Project }) {
   const { practice } = useProjects();
   const asked = useAsked<ComputersAnswer>(practice && !practice.active ? '/api/computers' : '');
   const { problem, ask, dialog } = useSure(async (c: Computer) => { await stopComputer(c.id); await asked.load(); });

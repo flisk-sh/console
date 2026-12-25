@@ -5,7 +5,7 @@ import { CodeBracketSquareIcon as CodeSolid, HomeIcon as HomeSolid, RocketLaunch
 import { definePortal } from './kit/config.ts';
 import { ProjectsProvider, useLive } from './src/projects.tsx';
 
-const Choose = lazy(() => import('./src/pages/Choose.tsx'));
+const Choose = lazy(() => import('./src/AppScreen.tsx').then((m) => ({ default: m.Choose })));
 
 export default definePortal({
   name: 'Flisk Platform',

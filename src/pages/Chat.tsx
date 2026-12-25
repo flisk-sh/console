@@ -17,7 +17,7 @@ export function aboutApp({ name, site, repo }: Pick<Project, 'name' | 'site' | '
   };
 }
 
-function One({ p }: { p: Project }) {
+function One({ one: p }: { one: Project }) {
   const about = useMemo(() => aboutApp(p), [p]);
   return (
     <Page title="Chat" trail={trailOf(p)} isFilled actions={<Button label="Open Flisk Chat" href="https://chat.flisk.si/" target="_blank" rel="noopener" />}>

@@ -60,6 +60,7 @@ bun run check  # lint, types, tests and build
 | `src/` | The screens, made of [Astryx](https://astryx.atmeta.com) only. The lint refuses HTML |
 | `src/starts.ts` | The ways to start a project. Run a command before you write it here |
 | `src/app-screens.ts` | The screens of a chosen app. To add one, add a line here |
+| `kit/things.ts`, `kit/ThingScreen.tsx` | The menu about one chosen app, its addresses and the page to choose one. The same in every Flisk portal |
 | `src/services.ts` | The list of services. To add one, add an entry here |
 | `src/setup.ts` | Which step of the setup is done and which one is next, as one pure function |
 | `src/uk-words.ts` | The Ukrainian for each text. A test names the texts that have none |

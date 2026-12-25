@@ -26,7 +26,7 @@ export function nextName(project: string, taken: string[]) {
   return name;
 }
 
-function One({ p }: { p: Project }) {
+function One({ one: p }: { one: Project }) {
   const { practice } = useProjects();
   const asked = useAsked<KeysAnswer>(practice && !practice.active ? '/api/keys' : '');
   const [fresh, setFresh] = useState<{ id: string; name: string; key: string } | null>(null);
