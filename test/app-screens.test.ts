@@ -69,3 +69,8 @@ test('only Flisk Chat may be framed, and the platform by nobody', async () => {
   expect(csp).toContain('frame-src https://chat.flisk.si;');
   expect(csp).toContain("frame-ancestors 'none'");
 });
+
+test('the header of all Flisk sites is on the page, and the policy lets it run', async () => {
+  expect(await Bun.file('index.html').text()).toContain('<script src="https://flisk.si/assets/bar.js" defer></script>');
+  expect(await Bun.file('public/_headers').text()).toMatch(/script-src [^;]*https:\/\/flisk\.si[ ;]/);
+});

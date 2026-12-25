@@ -7,7 +7,7 @@ Status: Accepted (2026-12-25, by the owner, who saw it as a clickable mock). Bui
 - Platform gets one menu for the app you chose: Overview, Chat, Deploy, AI and keys, Visitors, Checks, Computers. Pressing one changes the screen, not the website.
 - The services do not move. Ship, Inference, Analytics and Fleet keep their own server, data and site. Platform shows a screen and asks the service.
 - Chat is a whole app, so it opens in a window inside Platform. Its `/embed` page exists already, for Grow.
-- The menu on top of the other Flisk sites shrinks from 41 links to the same short list, and it leads to Platform.
+- The header that every Flisk site shares stays as it was, and Platform shows it too, above its own menu.
 
 ## Context
 
@@ -32,8 +32,8 @@ What we found that day:
 
 3. **A screen uses a signed call** for one person and one action (connectors ADR 0129). The browser never gets a token. The actions are the ones in the table of 0132 and no others.
 4. **The window has its own rules.** Chat lets exactly `https://platform.flisk.si` frame `/embed`, and Platform's policy lets it frame exactly `https://chat.flisk.si`. Platform sends Chat no token and stays impossible to frame. GitHub refuses to be shown in a frame, so signing in to Chat happens in the full page and comes back.
-5. **One list.** `_data/catalog.yml` in flisk-sh/flisk.si gets one field that names a product's screen in Platform. The shared bar and Platform's weekly sync both read it, so the menu is changed in one place.
-6. **The shared bar becomes short:** the site's own card, "All services" with the six jobs, and "Open in Platform". The full list stays on flisk.si. Platform itself shows no bar, because its menu does that work. This needs a line in [gel ADR 0030](https://github.com/flisk-sh/gel/blob/main/docs/adr/0030-every-flisk-page-carries-the-shared-header.md).
+5. **One list.** The screens of an app are one list in `src/app-screens.ts`. `/deploy`, `/keys` and the like open a screen without naming the app, so another site can link to it.
+6. **The shared bar stays as it is** (changed 2026-12-25, after the owner missed it: [flisk.si ADR 0005](https://github.com/flisk-sh/flisk.si/blob/main/docs/adr/0005-the-full-bar-comes-back.md)). Every Flisk site shows it, Platform included. For half a day it was a short list of six jobs, and Platform had none.
 7. **One failure stays one failure.** If a service does not answer, its screen says so and links to the service's site. The other screens work. If Platform is down, every service still works on its own site.
 
 This keeps rule 4 of 0001. Only the screens come together.
@@ -54,7 +54,7 @@ Scored 1 to 10 for impact, confidence and ease. The scores are our judgement, no
 
 Each step is its own pull request and useful alone.
 
-1. The menu, the addresses, and the two screens whose calls exist: Deploy and Checks. The short bar.
+1. The menu, the addresses, and the two screens whose calls exist: Deploy and Checks.
 2. Chat in a window.
 3. AI and keys. Inference does not accept calls from Platform yet.
 4. Visitors. Analytics accepts such calls from Connectors and Business, not from Platform yet.
@@ -70,7 +70,7 @@ Bad:
 
 - Platform becomes a better target. Whoever takes it over can do every action in the table of 0132 as any person, until its keys are removed. Today that is true for Ship only.
 - A screen can lag behind its service. It shows the everyday part and links to the rest.
-- Old habits break: people who used the long menu to reach Maps or Games now go through flisk.si.
+- Two menus on one page: the shared header leads to other sites, the menu on the left stays with your app.
 
 ## To check before step 2
 
