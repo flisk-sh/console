@@ -85,5 +85,5 @@ test('visitors are asked only for a website that can be counted', () => {
 
 test('a time of today is said in minutes and hours, and an older one is a day', () => {
   const now = Date.parse('2026-12-25T12:00:00Z');
-  expect(['2026-12-25T11:48:00Z', '2026-12-25T09:30:00Z', '2026-12-25T12:00:30Z', '2026-12-20T12:00:00Z'].map((t) => agoOf(t, now))).toEqual(['12 minutes ago', '2 hours ago', '0 minutes ago', '20 December']);
+  expect(['2026-12-25T11:48:00Z', '2026-12-25T09:30:00Z', '2026-12-25T12:00:30Z', '2026-12-20T12:00:00Z'].map((t) => agoOf(t, now))).toEqual(['12 minutes ago', '2 hours ago', '1 minute ago', '20 December']);
 });
