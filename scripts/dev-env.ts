@@ -79,8 +79,15 @@ const SHIP = {
   async fetch(req: Request) {
     const [, , kind, id = '', act] = new URL(req.url).pathname.split('/');
     const practice = /practice/.test(JSON.parse(Buffer.from(((req.headers.get('authorization') ?? '').split('.')[0] ?? '').replace('Bearer ', ''), 'base64url').toString() || '{}').typ ?? '');
-    const app = apps.get(id);
-    if (kind === 'deployments' && app) return Response.json({ id, ...stateOf(app), reason: stateOf(app).status === 'failed' ? 'build failed: sh: 1: vite: not found' : null });
+    // The deploys before the last one have the id of the app with another first character.
+    const app = apps.get(id) ?? [...apps.values()].find((a) => a.id.slice(1) === id.slice(1));
+    const reason = (status: string | null) => (status === 'failed' ? 'build failed: sh: 1: vite: not found' : null);
+    if (kind === 'projects' && act === 'deployments' && app) {
+      const { status } = stateOf(app);
+      return Response.json({ deployments: Array.from({ length: app.at ? Math.min(app.deploys ?? 1, 10) : 0 }, (_, i) => ({
+        id: i ? `${i}${app.id.slice(1)}` : app.id, status: i ? 'replaced' : status, startedAt: new Date(app.at - i * 3_600_000).toISOString(), pushed: false, commit: 'a1b2c3d4e5', reason: i ? null : reason(status) })) });
+    }
+    if (kind === 'deployments' && app) return Response.json({ id, ...stateOf(app), reason: reason(stateOf(app).status), log: 'start pod\nget the code\nbuild\nstart the app\n' });
     if (act === 'deploy' && app?.repo.endsWith('/first') && !app.practice && !app.refused) { app.refused = true; return Response.json({ error: 'connect a free provider first; your app runs there', needs: 'provider' }, { status: 409 }); }
     if (act === 'deploy' && app) { app.old = stateOf(app).status === 'live' || (app.old && stateOf(app).status === 'failed'); app.at = Date.now(); app.stopped = false; app.deploys = (app.deploys ?? 0) + 1; return Response.json({ id }, { status: 202 }); }
     if (act === 'stop' && app) { app.stopped = true; return Response.json({ stopped: true }); }
