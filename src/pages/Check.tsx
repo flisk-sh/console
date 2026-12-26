@@ -27,7 +27,7 @@ export default function Check() {
   const save = async () => { setProblem(''); try { await add({ site, repo }); } catch (e) { setProblem(wordsOf(e)); } };
   const known = { site, repo, results: check.results, busy: check.busy, login: who?.login };
   return (
-    <Page title={site || repo} about={summary(known)} mark={<UpMark site={site} results={check.results} />} width="mixed"
+    <Page title={site || repo} isThing about={summary(known)} mark={<UpMark site={site} results={check.results} />} width="mixed"
       actions={(
         <>
           <Button label="Check again" onClick={check.again} isDisabled={check.busy} />

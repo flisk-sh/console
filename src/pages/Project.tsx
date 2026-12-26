@@ -50,7 +50,7 @@ function One({ one: p }: { one: Project }) {
   };
 
   return (
-    <Page title={p.name} trail={TRAIL} about={lastCheck(known)} mark={<UpMark site={p.site} results={check.results} />} width="mixed"
+    <Page title={p.name} isThing trail={TRAIL} about={lastCheck(known)} mark={<UpMark site={p.site} results={check.results} />} width="mixed"
       actions={(
         <>
           <Button label="Check again" onClick={checkAgain} isDisabled={check.busy} />
