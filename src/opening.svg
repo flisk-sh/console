@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 400">
+  <!-- An app on a platform, with the services it needs plugged in. The colour behind it is the opening's own (kit/show.css). -->
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .tile { animation: in .6s cubic-bezier(.2, .9, .3, 1.1) backwards }
+      .t2 { animation-delay: .1s } .t3 { animation-delay: .2s } .t4 { animation-delay: .3s }
+      .wire { stroke-dasharray: 200; animation: plug .7s .35s ease-out backwards }
+    }
+    @keyframes in { from { transform: translateY(-50px); opacity: 0 } }
+    @keyframes plug { from { stroke-dashoffset: 200 } }
+  </style>
+  <g fill="none" stroke="#12382a" stroke-width="9" stroke-linecap="round">
+    <path class="wire" d="M84 108c0 56 16 72 58 72"/><path class="wire" d="M396 92c0 60-16 78-58 78"/>
+    <path class="wire" d="M72 260c10 24 34 20 70-6"/><path class="wire" d="M410 252c-10 26-38 22-72-4"/>
+  </g>
+  <g class="tile"><rect x="40" y="28" width="88" height="88" rx="22" fill="#fff"/><path d="M84 46c16 12 18 30 10 46H74c-8-16-6-34 10-46z" fill="#2f7be0"/><circle cx="84" cy="70" r="6" fill="#fff"/><path d="M76 98h16l-8 10z" fill="#ff7a4d"/></g>
+  <g class="tile t2"><rect x="352" y="12" width="88" height="88" rx="22" fill="#ffd766"/><g fill="#12382a"><rect x="372" y="54" width="12" height="26" rx="3"/><rect x="390" y="42" width="12" height="38" rx="3"/><rect x="408" y="30" width="12" height="50" rx="3"/></g></g>
+  <g class="tile t3"><rect x="24" y="184" width="88" height="88" rx="22" fill="#ff8fb8"/><path d="M68 200c4 20 8 24 28 28-20 4-24 8-28 28-4-20-8-24-28-28 20-4 24-8 28-28z" fill="#fff"/></g>
+  <g class="tile t4"><rect x="368" y="176" width="88" height="88" rx="22" fill="#12382a"/><path d="M392 222l14 14 28-32" fill="none" stroke="#93db9c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <rect x="136" y="104" width="208" height="210" rx="18" fill="#fff"/>
+  <path d="M154 104h172a18 18 0 0 1 18 18v20H136v-20a18 18 0 0 1 18-18z" fill="#12382a"/>
+  <g><circle cx="156" cy="123" r="5" fill="#ff7a4d"/><circle cx="172" cy="123" r="5" fill="#ffd766"/><circle cx="188" cy="123" r="5" fill="#93db9c"/></g>
+  <rect x="156" y="162" width="168" height="66" rx="10" fill="#c5eccb"/><path d="M156 218l44-34 34 26 26-18 64 36h-158a10 10 0 0 1-10-10z" fill="#4db36a"/><circle cx="292" cy="182" r="9" fill="#ffd766"/>
+  <rect x="156" y="242" width="112" height="12" rx="6" fill="#12382a"/><rect x="156" y="264" width="80" height="10" rx="5" fill="#c3d2ca"/>
+  <rect x="256" y="264" width="68" height="28" rx="14" fill="#ff7a4d"/>
+  <path d="M60 314h360l34 34H26z" fill="#1c5a43"/><path d="M26 348h428v60H26z" fill="#12382a"/>
+  <g fill="#93db9c"><circle cx="58" cy="376" r="6"/><circle cx="80" cy="376" r="6"/><circle cx="102" cy="376" r="6"/></g><rect x="330" y="369" width="92" height="14" rx="7" fill="#1c5a43"/>
+</svg>

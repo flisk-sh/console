@@ -11,6 +11,7 @@ export default definePortal({
   name: 'Flisk Platform',
   slug: 'platform',
   icon: CommandLineIcon,
+  picture: 'platform',
   create: { label: 'Add a project', to: '/new', needsSignIn: true },
   menu: [
     { title: 'Platform', isTitleHidden: true, items: [

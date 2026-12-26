@@ -5,6 +5,7 @@
 export const words: Record<string, string> = {
   // ---- the frame: menu, search, account, sign-in, loading and failing (kit/, portal.config.tsx)
   Home: 'Головна',
+  'Back to {}': 'Назад: {0}',
   Platform: 'Платформа',
   'Start a project': 'Почати проєкт',
   'Add a project': 'Додати проєкт',
