@@ -13,7 +13,7 @@ Steps for each: https://platform.flisk.si/start
 
 ## API
 
-- GET https://platform.flisk.si/api/check?site=example.com&repo=owner/name: the live check. One JSON object per line, each with `check` (site, citable, preview, readme, gel) and `state` (ok, bad, unknown). 20 checks a minute. Results are kept for 5 minutes.
+- GET https://platform.flisk.si/api/check?site=example.com&repo=owner/name: the live check. One JSON object per line, each with `check` (site and domain checks: site (up, speed, host, tracker), citable (robots, sitemap, llms.txt), preview (link cards), mail (SPF, DKIM, DMARC); repository checks: readme (README score), gel (.gel rules), pins (Actions pinning), versions (supported versions), stars (repository stars), place (deployment fit), design (design tokens)) and `state` (ok, bad, unknown). 20 checks a minute. Results are kept for 5 minutes.
 
 ## SDK
 
