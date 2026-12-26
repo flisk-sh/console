@@ -35,7 +35,7 @@ function Start() {
   const { query } = useRoute();
   const [isFailed] = useState(() => query.get('signin') === 'failed');
   return (
-    <OpeningPage title="Put your app online, then connect what it needs" lead="For developers. Start with React or bring your own code. Your code stays in your GitHub." color="green" picture={app}
+    <OpeningPage title="Put your app online, then connect what it needs" lead="For developers. Start with React or bring your own code. Your code stays in your GitHub." picture={app}
       notice={isFailed && <Banner status="error" title="Sign-in did not finish" description="The sign-in link works for one minute, in the browser that started it. Try again." endContent={<Button size="sm" label="Sign in" href={signInUrl('/')} />} />}
       action={<TargetInput label="Your GitHub repository or website" description="See where it can run and what to fix. Free, no sign-in." placeholder="owner/repo or example.com" button="Check it" size="lg" onTarget={(t) => go(checkUrl(t))} />}>
       <Part title="Start something new">

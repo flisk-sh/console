@@ -12,6 +12,7 @@ export default definePortal({
   slug: 'platform',
   icon: CommandLineIcon,
   picture: 'platform',
+  color: 'green',
   create: { label: 'Add a project', to: '/new', needsSignIn: true },
   menu: [
     { title: 'Platform', isTitleHidden: true, items: [
