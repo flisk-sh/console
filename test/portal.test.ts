@@ -29,9 +29,9 @@ test('a file that flisk-sh/gel renews does not change the fingerprint, any other
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('there is no stylesheet and no page of HTML except the empty index.html and the one typeface file of the kit', () => {
+test('there is no stylesheet and no page of HTML except the empty index.html and the two sheets of the kit', () => {
   const files = ['src', 'kit', 'worker', 'public'].flatMap((d) => readdirSync(d, { recursive: true }).map((f) => `${d}/${f}`));
-  expect(files.filter((f) => /\.(css|scss|less|html?)$/.test(f))).toEqual(['kit/flisk-sans.css']);
+  expect(files.filter((f) => /\.(css|scss|less|html?)$/.test(f)).sort()).toEqual(['kit/flisk-sans.css', 'kit/show.css']);
 });
 
 test('the typeface is Flisk Sans: the stylesheet is linked, the policy allows it, the theme own font is gone', () => {
@@ -97,4 +97,12 @@ test('a missing script file reloads the page once, not forever', () => {
 });
 test('script files are asked for again, so a wrong answer during a deploy does not stay in a browser', async () => {
   expect(await Bun.file('public/_headers').text()).not.toContain('immutable');
+});
+
+test('the drawing of the first page is safe, small and still for a person who asked for less motion', () => {
+  const svg = readFileSync(new URL('../src/opening.svg', import.meta.url), 'utf8');
+  expect(svg).toStartWith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 400">');
+  expect(svg).not.toMatch(/<script|<image|href=|\son\w+=/);
+  expect(svg.length).toBeLessThan(8000);
+  expect((svg.split('prefers-reduced-motion: no-preference')[0] ?? '')).not.toContain('animation');
 });
